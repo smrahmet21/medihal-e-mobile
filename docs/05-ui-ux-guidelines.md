@@ -1,3 +1,5 @@
+| `FormSayfasi` | Bütün formların yerleşimi ve gönderme davranışı. Aşağıdaki "Formlar" kurallarını uygular |
+| `SifreAlani` | Göster/gizle düğmesi olan şifre alanı |
 # 5. Ekranlar ve Arayüz Kuralları
 
 ## Ekran listesi

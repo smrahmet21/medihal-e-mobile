@@ -80,11 +80,13 @@ lib/
   widgets/
 supabase/migrations/     veritabanı: tablolar, güvenlik, fonksiyonlar, sabit veri
 tool/ornek_veri.dart     örnek hesapları ve ihaleleri oluşturur
+tool/testler.dart        bütün testleri çalıştırır, kapsamı yazar
 assets/gorsel/           ürün fotoğrafları (web projesinden)
 env/                     bağlantı ayarları, repoya girmez
 test/birim/              iş mantığı testleri
 test/widget/             ekran testleri
 test/backend/            gerçek Supabase'e karşı kural ve yetki testleri
+test/destek/             testlerin ortak adımları ve sahteleri
 integration_test/        emülatörde uçtan uca testler
 ```
 

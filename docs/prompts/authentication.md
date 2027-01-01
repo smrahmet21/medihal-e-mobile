@@ -63,6 +63,8 @@ screens/giris/ içine giris_screen.dart, kayit_screen.dart ve hesap_durumu_scree
 TESTLER
 - test/widget/giris_test.dart: boş form, geçersiz e-posta, yanlış şifre mesajı, gönderirken kapalı düğme,
   hesap türüne göre değişen alanlar. Sahte AuthService kullan.
+- test/backend/oturum_test.dart: auth_service ve repository kodu gerçek test projesiyle denenir. Doğru ve yanlış giriş,
+  kayıt, kullanılmış vergi numarası, dört rolün yetkileri, sunucuya ulaşılamaması.
 - test/backend/hesap_test.dart içine ekle: rol olarak yonetici gönderilen kayıt hesap oluşturmaz (G21),
   yeni hesap beklemede başlar ve ihale listesini boş görür (G20).
 ```

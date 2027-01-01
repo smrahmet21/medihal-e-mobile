@@ -24,6 +24,8 @@
 
 ## Test türleri
 
+Hepsini birlikte çalıştırmak ve kapsamı görmek için `dart run tool/testler.dart`. Yazım kuralları [test/README.md](../../test/README.md) dosyasındadır.
+
 | Tür | Klasör | Neyi doğrular? | Komut |
 |---|---|---|---|
 | Birim | `test/birim/` | Para, tarih, form sınırları, yönlendirme | `flutter test test/birim` |

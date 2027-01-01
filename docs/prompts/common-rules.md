@@ -67,10 +67,13 @@ Flutter 3.50.4, Dart 3.14.4. Eski sürümün kodunu yazma:
 - Her modül kendi testleriyle birlikte teslim edilir. Senaryolar modül dokümanının "Test senaryoları" bölümündedir.
 - Kural ve yetki testleri `test/backend/` içinde gerçek test projesine karşı çalışır, sahte istemci kullanmaz.
 - Kalan testi geçirmek için testi veya kuralı gevşetme. Nedenini bul ve söyle.
+- Kuralı doğrulayan testin adı numarasıyla başlar: `G14 rakip firma teklifi göremez`. Sınırlar altı, kendisi ve üstüyle denenir.
+- Her yeni ekran `test/destek/ekran.dart` içindeki `ekranKurallari` ile denenir. Ortak adım ve sahteler `test/destek/` içindedir, teste kopyalanmaz.
+- Yeni kuralın testi yazılınca kod bilerek bozulur ve testin kaldığı görülür. Ayrıntısı `test/README.md` dosyasındadır.
 
 ## Bitirirken
 
-1. `dart format .`, `flutter analyze` ve ilgili testleri çalıştır. Sonucu olduğu gibi yaz, çalıştıramadığını belirt.
+1. `dart run tool/testler.dart` çalıştır. Biçimi, kod denetimini ve bütün testleri kapsar. Sonucu olduğu gibi yaz, çalıştıramadığını belirt.
 2. Değişen dosyaları ve kabul ölçütlerinin durumunu listele.
 3. Dokümandan ayrıldığın yer varsa söyle.
 4. `docs/prompts/prompt-log.md` için bir satır öner.

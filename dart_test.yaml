@@ -1,0 +1,4 @@
+# Backend testleri internete çıkar, ayrı çalıştırılır ve daha uzun sürebilir.
+tags:
+  backend:
+    timeout: 2m

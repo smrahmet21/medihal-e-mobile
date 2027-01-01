@@ -1,0 +1,121 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../models/oturum.dart';
+import '../models/rol.dart';
+import '../providers/oturum_provider.dart';
+import '../screens/gecici_screen.dart';
+import '../screens/giris/giris_screen.dart';
+import '../screens/giris/hesap_durumu_screen.dart';
+import '../screens/giris/kayit_screen.dart';
+import '../widgets/uygulama_iskeleti.dart';
+import 'yetkiler.dart';
+
+const _giris = '/giris';
+const _kayit = '/kayit';
+const _hesapDurumu = '/hesap-durumu';
+const _anaSayfa = '/ana-sayfa';
+
+/// 30 ekranın adresleri (docs/05 "Ekran listesi").
+/// `/urunlerim/yeni`, `/urunlerim/:id` kalıbına da uyduğu için ondan önce yazılır.
+final ekranlar = <String, GoRouterWidgetBuilder>{
+  _giris: (_, _) => const GirisScreen(), // E01
+  _kayit: (_, _) => const KayitScreen(), // E02
+  _hesapDurumu: (_, _) => const HesapDurumuScreen(), // E03
+  _anaSayfa: (_, _) => const GeciciScreen('Ana Sayfa', sekme: true), // E04
+  '/ihaleler': (_, _) => const GeciciScreen('İhaleler', sekme: true), // E05
+  '/ihaleler/:id': (_, _) => const GeciciScreen('İhale Detayı'), // E06
+  '/ihaleler/:id/sorular': (_, _) =>
+      const GeciciScreen('İhale Soruları'), // E07
+  '/firmalar': (_, _) => const GeciciScreen('Firmalar'), // E08
+  '/firmalar/:id': (_, _) => const GeciciScreen('Firma Detayı'), // E09
+  '/bildirimler': (_, _) => const GeciciScreen('Bildirimler'), // E10
+  '/profil': (_, _) => const GeciciScreen('Profil', sekme: true), // E11
+  '/profil/duzenle': (_, _) => const GeciciScreen('Profil Düzenle'), // E12
+  '/ayarlar': (_, _) => const GeciciScreen('Ayarlar'), // E13
+  '/ayarlar/sifre': (_, _) => const GeciciScreen('Şifre Değiştir'), // E14
+  '/ihalelerim': (_, _) => const GeciciScreen('İhalelerim', sekme: true), // E15
+  '/ihalelerim/yeni': (_, _) => const GeciciScreen('İhale Formu'), // E16
+  '/ihalelerim/:id/duzenle': (_, _) => const GeciciScreen('İhale Formu'), // E16
+  '/ihaleler/:id/teklifler': (_, _) =>
+      const GeciciScreen('Gelen Teklifler'), // E17
+  '/ihaleler/:id/kazanan': (_, _) =>
+      const GeciciScreen('Kazanan Seçimi'), // E18
+  '/urunlerim': (_, _) => const GeciciScreen('Ürünlerim'), // E19
+  '/urunlerim/yeni': (_, _) => const GeciciScreen('Ürün Formu'), // E20
+  '/urunlerim/:id': (_, _) => const GeciciScreen('Ürün Formu'), // E20
+  '/ihaleler/:id/teklif': (_, _) => const GeciciScreen('Teklif Formu'), // E21
+  '/tekliflerim': (_, _) =>
+      const GeciciScreen('Tekliflerim', sekme: true), // E22
+  '/teklifler/:id': (_, _) => const GeciciScreen('Teklif Detayı'), // E23
+  '/takip': (_, _) => const GeciciScreen('Takip Ettiklerim'), // E24
+  '/yonetim/kullanicilar': (_, _) =>
+      const GeciciScreen('Kullanıcılar', sekme: true), // E25
+  '/yonetim/kullanicilar/:id': (_, _) =>
+      const GeciciScreen('Kullanıcı Detayı'), // E26
+  '/yonetim/roller': (_, _) => const GeciciScreen('Roller ve Yetkiler'), // E27
+  '/yonetim/kategoriler': (_, _) =>
+      const GeciciScreen('Kategoriler ve Ürün Türleri'), // E28
+  '/denetim/kayitlar': (_, _) => const GeciciScreen('İşlem Kayıtları'), // E29
+  '/raporlar': (_, _) => const GeciciScreen('Raporlar', sekme: true), // E30
+};
+
+/// Açılmak istenen adres bu oturuma uygunsa `null`, değilse gidilecek adres.
+String? yonlendir(Oturum oturum, String yol) => switch (oturum) {
+  OturumYok() => yol == _giris || yol == _kayit ? null : _giris,
+  OturumBekliyor() => yol == _hesapDurumu ? null : _hesapDurumu, // G20
+  OturumAcik(:final yetkiler) => adresAcikMi(yol, yetkiler) ? null : _anaSayfa,
+};
+
+final routerProvider = Provider<GoRouter>((ref) {
+  // Rol değişince yönlendirici baştan kurulur. Sekmeler role göredir ve çıkış yapan kullanıcının
+  // açık sayfaları sonrakine kalmamalıdır.
+  final rol = ref.watch(
+    oturumProvider.select(
+      (oturum) => switch (oturum.value) {
+        OturumAcik(:final rol) => rol,
+        _ => null,
+      },
+    ),
+  );
+  final oturum = ValueNotifier(ref.read(oturumProvider).value);
+  ref.listen(oturumProvider, (_, yeni) => oturum.value = yeni.value);
+
+  final router = GoRouter(
+    initialLocation: _anaSayfa,
+    refreshListenable: oturum,
+    redirect: (_, durum) => switch (oturum.value) {
+      null => null,
+      final acik => yonlendir(acik, durum.uri.path),
+    },
+    routes: _rotalar(rol),
+  );
+  ref.onDispose(() {
+    router.dispose();
+    oturum.dispose();
+  });
+  return router;
+});
+
+/// Rolün sekmeleri alt çubuğun içinde, diğer ekranlar onun üstünde tam ekran açılır.
+List<RouteBase> _rotalar(Rol? rol) {
+  GoRoute rota(String adres) => GoRoute(path: adres, builder: ekranlar[adres]);
+
+  final sekmeAdresleri = [
+    if (rol != null)
+      for (final sekme in sekmeler[rol]!) sekme.adres,
+  ];
+  return [
+    if (rol != null)
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, icerik) => UygulamaIskeleti(rol: rol, icerik: icerik),
+        branches: [
+          for (final adres in sekmeAdresleri)
+            StatefulShellBranch(routes: [rota(adres)]),
+        ],
+      ),
+    for (final adres in ekranlar.keys)
+      if (!sekmeAdresleri.contains(adres)) rota(adres),
+  ];
+}

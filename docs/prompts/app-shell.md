@@ -33,11 +33,12 @@ lib/core/bicim.dart
 - paraYaz(int kurus): "225.000,00 TL".
 - tarihYaz(DateTime): "4 Ocak 2027". sayiYaz(int): "5.000".
 - turkceKucult(String): İ -> i, I -> ı, sonra toLowerCase. Veritabanındaki ozel.kucult ile aynı sonucu vermeli.
+- turkceKarsilastir(a, b): Türk alfabesine göre sıralama. Veritabanı ı ile i harfini aynı yere koyar.
 
 lib/core/dogrulama.dart
 - Her alan için String? döndüren fonksiyonlar: baslik (G1), aciklama (G2), miktar (G9),
   tarihler (G4, G5, G8), birimFiyat (G12), teslimGunu, urunAdi, urunAciklamasi, adSoyad, eposta,
-  sifre, vergiNo, telefon, soru, yanit, gerekce, neden.
+  kurumAdi, firmaAdi, sifre, vergiNo, telefon, soru, yanit, gerekce, iptalNedeni (10-500), askiNedeni (5-300).
 - Sınırlar docs/04'teki check kısıtlarıyla aynı olmalı. Mesaj sınırı söyler:
   "Başlık 3 ile 150 karakter arasında olmalı."
 
@@ -74,6 +75,8 @@ lib/widgets/
   ekranda kalır. BaglantiHatasi ve BeklenmeyenHata'da Yeniden dene düğmesi vardır.
 - FormSayfasi: kaydırılabilir, en çok 560 dp genişliğinde, üstte sunucu hatası kutusu, altta gönder
   düğmesi olan ortak form yerleşimi. Değiştirilmiş form kapatılırken sorar.
+  Gönderme, düğmeyi kapatma ve sunucu hatasını gösterme işi de buradadır, ekranlar yalnızca alanlarını ve
+  gönderilecek işlemi verir.
 
 TESTLER: test/widget/uc_durum_test.dart
 - Dört durum, yeniden dene düğmesi, 360 dp genişlik ve 1,3 yazı boyutunda taşma olmaması.

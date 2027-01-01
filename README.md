@@ -2,7 +2,7 @@
 
 Hastanelerin ihale açtığı, medikal firmaların kapalı teklif verdiği Flutter uygulaması. Firmalar birbirinin teklifini göremez, geçmiş ihalelere göre hesaplanan bir teklif aralığı önerisi alır. [MEDİHAL-E web uygulamasının](https://github.com/smrahmet21/medihal-e) mobil sürümüdür.
 
-**Durum:** Veritabanı hazır: 20 tablo, satır güvenliği, işlem fonksiyonları ve 40 backend testi. Sırada giriş ekranları var.
+**Durum:** Veritabanı, giriş, kayıt ve role göre gezinme çalışıyor. Sırada ürün, firma ve profil ekranları var.
 
 | | |
 |---|---|
@@ -27,3 +27,4 @@ Proje, kod yazılmadan önce hazırlanan dokümanlara göre geliştirilir.
 | [Modüller](docs/modules) | 11 modülün ayrıntılı gereksinimleri |
 | [Prompt'lar](docs/prompts/README.md) | Yapay zekâya verilen komutlar ve kullanım sırası |
 | [Prompt günlüğü](docs/prompts/prompt-log.md) | Hangi aşamada ne istendi, ne çıktı |
+| [Test rehberi](test/README.md) | Testler nasıl çalışır, neyi doğrular |

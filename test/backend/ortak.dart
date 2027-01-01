@@ -10,7 +10,9 @@ import 'package:supabase/supabase.dart';
 const _url = String.fromEnvironment('SUPABASE_URL');
 const _acikAnahtar = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
 const _gizliAnahtar = String.fromEnvironment('SUPABASE_SECRET_KEY');
-const _sifre = String.fromEnvironment('ORNEK_SIFRE');
+
+/// tool/ornek_veri.dart ile açılan hesapların şifresi.
+const ornekSifre = String.fromEnvironment('ORNEK_SIFRE');
 
 /// tool/ornek_veri.dart ile oluşturulan hesaplar.
 enum Hesap {
@@ -34,7 +36,7 @@ final SupabaseClient servis = _istemciKur(_gizliAnahtar);
 /// Her test dosyasında main içinde ilk satırda çağrılır.
 void ortamiHazirla() {
   setUpAll(() {
-    if ([_url, _acikAnahtar, _gizliAnahtar, _sifre].any((d) => d.isEmpty)) {
+    if ([_url, _acikAnahtar, _gizliAnahtar, ornekSifre].any((d) => d.isEmpty)) {
       throw StateError(
         'Backend testleri --dart-define-from-file=env/test.json ile çalıştırılır.',
       );
@@ -68,7 +70,10 @@ Future<SupabaseClient> giris(Hesap hesap) async {
   final acik = _oturumlar[hesap];
   if (acik != null) return acik;
   final istemci = oturumsuz();
-  await istemci.auth.signInWithPassword(email: hesap.eposta, password: _sifre);
+  await istemci.auth.signInWithPassword(
+    email: hesap.eposta,
+    password: ornekSifre,
+  );
   return _oturumlar[hesap] = istemci;
 }
 
@@ -108,7 +113,7 @@ Future<GeciciHesap> hesapAc(String rol, {String durum = 'beklemede'}) async {
   final yanit = await servis.auth.admin.createUser(
     AdminUserAttributes(
       email: eposta,
-      password: _sifre,
+      password: ornekSifre,
       emailConfirm: true,
       userMetadata: kayitBilgisi(rol),
     ),
@@ -118,7 +123,7 @@ Future<GeciciHesap> hesapAc(String rol, {String durum = 'beklemede'}) async {
   await durumYaz(id, durum);
 
   final istemci = oturumsuz();
-  await istemci.auth.signInWithPassword(email: eposta, password: _sifre);
+  await istemci.auth.signInWithPassword(email: eposta, password: ornekSifre);
   return (id: id, eposta: eposta, istemci: istemci);
 }
 

@@ -23,7 +23,7 @@ Gereksinimden prompt'a, prompt'tan koda ve teste giden yol. Kod ve test sütunla
 
 | İşlev | Prompt | Ana kod dosyaları (`lib/`) | Test |
 |---|---|---|---|
-| F01, F02 | [authentication](prompts/authentication.md) | `services/auth_service.dart`, `providers/oturum_provider.dart`, `screens/giris/` | `test/birim/router_test.dart`, `test/widget/giris_test.dart`, `test/backend/hesap_test.dart` |
+| F01, F02 | [authentication](prompts/authentication.md) | `services/auth_service.dart`, `providers/oturum_provider.dart`, `screens/giris/` | `test/birim/router_test.dart`, `oturum_provider_test.dart`, `test/widget/giris_test.dart`, `uygulama_test.dart`, `test/backend/oturum_test.dart`, `hesap_test.dart` |
 | F03 | [user-management](prompts/user-management.md) | `repositories/kullanici_repository.dart`, `screens/yonetim/` | `test/backend/hesap_test.dart` |
 | F04, F05 | [profile-settings](prompts/profile-settings.md) | `repositories/profil_repository.dart`, `screens/profil/` | `test/widget/profil_test.dart` |
 | F06, F07, F08 | [product-catalog](prompts/product-catalog.md) | `repositories/katalog_repository.dart`, `urun_repository.dart`, `firma_repository.dart`, `screens/firma/` | `test/widget/urun_test.dart`, `test/backend/katalog_test.dart` |
@@ -56,9 +56,9 @@ Gereksinimden prompt'a, prompt'tan koda ve teste giden yol. Kod ve test sütunla
 | G17 | | `teklif_araligi` | `backend/aralik_test` |
 | G18 | Tarih seçici | `ihale_kaydet`, `ihale` silme kuralı | `backend/ihale_test` |
 | G19 | Onay penceresi | `ihale_iptal`, `teklif_inceleyebilir` | `backend/ihale_test`, `backend/gizlilik_test` |
-| G20 | E03 ekranı | `ozel.yetkim_var` | `backend/hesap_test` |
-| G21 | Seçenek yok | Kayıt tetikleyicisi, sütun izni, `rol_degistir` | `backend/hesap_test` |
-| G22 | Anahtar kapalı | `rol_yetkisi_degistir`, `teklif_inceleyebilir` | `backend/rol_test` |
+| G20 | E03 ekranı | `ozel.yetkim_var` | `birim/router_test`, `widget/giris_test`, `backend/hesap_test` |
+| G21 | Seçenek yok | Kayıt tetikleyicisi, sütun izni, `rol_degistir` | `widget/giris_test`, `backend/hesap_test`, `backend/oturum_test` |
+| G22 | Anahtar kapalı | `rol_yetkisi_degistir`, `teklif_inceleyebilir` | `birim/router_test`, `backend/oturum_test`, `backend/rol_test` |
 | G23 | Form gönderilmez | `teklif_ver` | `widget/teklif_test`, `backend/teklif_test` |
 | G24 | | `ihale_sorulari` | `backend/soru_test` |
 | G25 | | `teklif_inceleyebilir` | `backend/gizlilik_test` |
