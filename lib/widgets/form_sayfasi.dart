@@ -4,6 +4,19 @@ import '../core/hatalar.dart';
 import 'hata_kutusu.dart';
 import 'onay_penceresi.dart';
 
+/// Formun gönderme dışındaki işlemi, örneğin silme. Kullanıcı [onay] penceresinde kabul ederse çalışır.
+typedef IkinciIslem = ({
+  String metin,
+  OnayPenceresi onay,
+  Future<void> Function() calistir,
+});
+
+/// Başarılı işlemden sonra formu kapatır, sonucu önceki sayfada gösterir.
+void formuKapat(BuildContext context, String mesaj) {
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mesaj)));
+  Navigator.pop(context);
+}
+
 /// Bütün formların ortak yerleşimi ve gönderme davranışı (docs/05 "Formlar").
 ///
 /// Alanlar kontrol edildikten sonra [gonder] çağrılır. Fırlattığı hata üstteki kutuda görünür,
@@ -13,6 +26,7 @@ class FormSayfasi extends StatefulWidget {
     required this.gonderMetni,
     required this.gonder,
     required this.alanlar,
+    this.ikinciIslem,
     this.baslik,
     this.ust,
     this.alt,
@@ -26,7 +40,10 @@ class FormSayfasi extends StatefulWidget {
   final Future<void> Function() gonder;
   final List<Widget> alanlar;
 
-  /// Alanların üstündeki ve gönder düğmesinin altındaki isteğe bağlı parçalar.
+  /// Alanları kontrol etmez, hatası aynı kutuda görünür. Biri sürerken iki düğme de kapalıdır.
+  final IkinciIslem? ikinciIslem;
+
+  /// Alanların üstündeki ve düğmelerin altındaki isteğe bağlı parçalar.
   final Widget? ust;
   final Widget? alt;
 
@@ -37,11 +54,13 @@ class FormSayfasi extends StatefulWidget {
   State<FormSayfasi> createState() => _FormSayfasiState();
 }
 
+enum _Islem { gonder, ikinci }
+
 class _FormSayfasiState extends State<FormSayfasi> {
   final _form = GlobalKey<FormState>();
   final _kaydirma = ScrollController();
   var _degisti = false;
-  var _gonderiliyor = false;
+  _Islem? _suren;
   Object? _hata;
 
   @override
@@ -51,7 +70,7 @@ class _FormSayfasiState extends State<FormSayfasi> {
   }
 
   Future<void> _gonder() async {
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     final hatalilar = _form.currentState!.validateGranularly();
     if (hatalilar.isNotEmpty) {
       await Scrollable.ensureVisible(
@@ -61,12 +80,23 @@ class _FormSayfasiState extends State<FormSayfasi> {
       );
       return;
     }
+    await _calistir(_Islem.gonder, widget.gonder);
+  }
+
+  Future<void> _ikinci(IkinciIslem islem) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (await islem.onay.sor(context) && mounted) {
+      await _calistir(_Islem.ikinci, islem.calistir);
+    }
+  }
+
+  Future<void> _calistir(_Islem islem, Future<void> Function() calistir) async {
     setState(() {
-      _gonderiliyor = true;
+      _suren = islem;
       _hata = null;
     });
     try {
-      await widget.gonder();
+      await calistir();
     } on Object catch (hata) {
       if (mounted) {
         setState(() => _hata = hata);
@@ -75,7 +105,7 @@ class _FormSayfasiState extends State<FormSayfasi> {
       // Tanınmayan hata programlama hatasıdır, geliştirirken görülmesi gerekir.
       if (hata is! UygulamaHatasi) rethrow;
     } finally {
-      if (mounted) setState(() => _gonderiliyor = false);
+      if (mounted) setState(() => _suren = null);
     }
   }
 
@@ -93,9 +123,9 @@ class _FormSayfasiState extends State<FormSayfasi> {
   Widget build(BuildContext context) {
     final hata = _hata;
     return PopScope(
-      canPop: !_gonderiliyor && !(widget.kapatirkenSor && _degisti),
+      canPop: _suren == null && !(widget.kapatirkenSor && _degisti),
       onPopInvokedWithResult: (kapandi, _) {
-        if (!kapandi && !_gonderiliyor) _kapat();
+        if (!kapandi && _suren == null) _kapat();
       },
       child: Scaffold(
         appBar: widget.baslik == null
@@ -123,17 +153,11 @@ class _FormSayfasiState extends State<FormSayfasi> {
                       if (hata != null) HataKutusu(hata: hata),
                       ...widget.alanlar,
                       FilledButton(
-                        onPressed: _gonderiliyor ? null : _gonder,
-                        child: _gonderiliyor
-                            ? const SizedBox.square(
-                                dimension: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 3,
-                                  semanticsLabel: 'Gönderiliyor',
-                                ),
-                              )
-                            : Text(widget.gonderMetni),
+                        onPressed: _suren == null ? _gonder : null,
+                        child: _dugmeIci(_Islem.gonder, widget.gonderMetni),
                       ),
+                      if (widget.ikinciIslem case final islem?)
+                        _ikinciDugme(islem),
                       ?widget.alt,
                     ],
                   ),
@@ -145,4 +169,26 @@ class _FormSayfasiState extends State<FormSayfasi> {
       ),
     );
   }
+
+  Widget _ikinciDugme(IkinciIslem islem) {
+    final renk = Theme.of(context).colorScheme.error;
+    return OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: renk,
+        side: BorderSide(color: renk),
+      ),
+      onPressed: _suren == null ? () => _ikinci(islem) : null,
+      child: _dugmeIci(_Islem.ikinci, islem.metin),
+    );
+  }
+
+  Widget _dugmeIci(_Islem islem, String metin) => _suren == islem
+      ? const SizedBox.square(
+          dimension: 22,
+          child: CircularProgressIndicator(
+            strokeWidth: 3,
+            semanticsLabel: 'Gönderiliyor',
+          ),
+        )
+      : Text(metin);
 }

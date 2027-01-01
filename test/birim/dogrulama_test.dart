@@ -39,6 +39,18 @@ void main() {
   uzunlukSiniri('G19 iptal nedeni', Dogrulama.iptalNedeni, 10, 500);
   uzunlukSiniri('G20 askı nedeni', Dogrulama.askiNedeni, 5, 300);
 
+  void enCok(String ad, Kontrol kontrol, int sinir) {
+    test('$ad boş olabilir, en çok $sinir karakterdir', () {
+      expect(kontrol(null), isNull);
+      expect(kontrol('   '), isNull);
+      expect(kontrol('😀' * sinir), isNull);
+      expect(kontrol('a' * (sinir + 1)), contains('en çok $sinir karakter'));
+    });
+  }
+
+  enCok('adres', Dogrulama.adres, 300);
+  enCok('tanıtım', Dogrulama.tanitim, 1000);
+
   test('uzunluk mesajı alanı ve sınırı söyler', () {
     expect(
       Dogrulama.baslik('ab'),

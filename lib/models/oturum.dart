@@ -21,10 +21,13 @@ final class OturumBekliyor extends Oturum {
 }
 
 final class OturumAcik extends Oturum {
-  const OturumAcik(this.rol, this.yetkiler);
+  const OturumAcik(this.rol, this.yetkiler, {this.kurulusId});
 
   final Rol rol;
 
   /// Rolün `rol_yetki` tablosundaki yetki kodları (G22).
   final Set<String> yetkiler;
+
+  /// Hesabın `kurum` veya `firma` satırının kimliği. Denetçide ve yöneticide boştur.
+  final String? kurulusId;
 }

@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:medihale_mobil/core/hatalar.dart';
 import 'package:medihale_mobil/core/yetkiler.dart';
@@ -29,9 +28,6 @@ void main() {
 
   Finder baslik(String ad) => find.widgetWithText(AppBar, ad);
   Finder sekme(String ad) => find.widgetWithText(NavigationDestination, ad);
-
-  GoRouter yonlendirici(WidgetTester tester) =>
-      GoRouter.of(tester.element(find.byType(Scaffold).last));
 
   testWidgets('uygulama Türkçe açılır', (tester) async {
     await sahte.ac(tester);
@@ -95,8 +91,7 @@ void main() {
     tester,
   ) async {
     await ac(tester, Rol.yonetici);
-    yonlendirici(tester).push<void>('/raporlar').ignore();
-    await tester.pumpAndSettle();
+    await tester.git('/raporlar');
     expect(baslik('Raporlar'), findsOneWidget);
     expect(find.byType(BackButton), findsOneWidget);
   });
@@ -108,9 +103,8 @@ void main() {
     ) async {
       await ac(tester, ekran.roller.first);
       final adres = ekran.adres.replaceAll(':id', '4f1c');
-      yonlendirici(tester).push<void>(adres).ignore();
-      await tester.pumpAndSettle();
-      expect(yonlendirici(tester).state.uri.path, adres);
+      await tester.git(adres);
+      expect(tester.yonlendirici.state.uri.path, adres);
       expect(tester.takeException(), isNull);
     });
   }
@@ -119,7 +113,7 @@ void main() {
     await ac(tester, Rol.firma);
     for (final adres in ['/yonetim/roller', '/yok', '/giris']) {
       await tester.bas(sekme('Profil'));
-      yonlendirici(tester).go(adres);
+      tester.yonlendirici.go(adres);
       await tester.pumpAndSettle();
       expect(baslik('Ana Sayfa'), findsOneWidget, reason: adres);
     }
@@ -180,7 +174,8 @@ void main() {
     ) async {
       await ac(tester, Rol.kurum);
       await tester.bas(sekme('İhalelerim'));
-      await tester.bas(find.text('Çıkış yap'));
+      await tester.git('/ayarlar');
+      await sahte.cikisYap(tester);
       expect(find.byType(NavigationBar), findsNothing);
 
       sahte.hesap(Rol.denetci);

@@ -14,7 +14,7 @@
 2. **Veri modelleri:** `Profil`, `Kurum`, `Firma`, `BildirimTercihi`.
 3. **Tablolar:** `profil`, `kurum`, `firma`, `bildirim_tercihi`.
 4. **Ekranlar:** E11, E12, E13, E14.
-5. **İşlemler ve iş kuralları:** Ad soyad 2-120, telefon boş veya 10-20 karakter, şifre en az 8 karakter. Kuruluş adı, vergi numarası, e-posta ve rol değişmez.
+5. **İşlemler ve iş kuralları:** Ad soyad 2-120, telefon boş veya 10-20 karakter, adres en çok 300, tanıtım en çok 1000, şifre en az 8 karakter. Kuruluş adı, vergi numarası, e-posta ve rol değişmez.
 6. **Backend iletişimi:** `update` yalnızca izinli sütunlarla. Şifre için `signInWithPassword`, ardından `updateUser`.
 7. **Yetki:** Kendi satırı. Kilitli alanlar sütun izniyle korunur.
 8. **Hata ve doğrulama:** "Şu anki şifreniz yanlış." İki tablodan biri kaydedilemezse hangisi olduğu söylenir.
@@ -34,7 +34,7 @@ docs/modules/profile-settings.md dosyasını oku. E11 ve E12'yi yaz.
 
 TESTLER
 - test/widget/profil_test.dart: dört rolde doğru alanlar.
-- test/backend/hesap_test.dart içine: kullanıcı rol_kodu, durum, vergi_no ve kuruluş adını değiştiremez,
+- test/backend/profil_test.dart: kullanıcı rol_kodu, durum, vergi_no ve kuruluş adını değiştiremez,
   başkasının profilini değiştiremez.
 ```
 
@@ -55,7 +55,10 @@ docs/modules/notification.md dosyasındaki "E13 içindeki tercihler" bölümün�
   kullanıcıyı başka ekrana atmamalı.
 - Çıkış onay ister.
 
-TEST: yanlış şu anki şifre, aynı yeni şifre, farklı tekrar.
+TESTLER
+- test/widget/profil_test.dart içine: tercih kaydedilemeyince eski haline dönme, çıkış onayı,
+  yanlış şu anki şifre, aynı yeni şifre, farklı tekrar.
+- test/backend/profil_test.dart içine: yanlış şifreyle değişmez, değişince eskisiyle girilemez.
 ```
 
 Kabul ölçütleri:

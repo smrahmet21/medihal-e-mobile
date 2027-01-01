@@ -3,12 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/dogrulama.dart';
 import '../../models/rol.dart';
-import '../../models/sehir.dart';
-import '../../providers/katalog_provider.dart';
 import '../../providers/oturum_provider.dart';
 import '../../widgets/form_sayfasi.dart';
+import '../../widgets/sehir_alani.dart';
 import '../../widgets/sifre_alani.dart';
-import '../../widgets/uc_durum.dart';
 
 /// Yönetici hesabı kayıt ekranından açılamaz (G21).
 const _hesapTurleri = {
@@ -112,7 +110,7 @@ class _KayitScreenState extends ConsumerState<KayitScreen> {
                     '10 rakam. Yönetici hesabınızı bununla kontrol eder.',
               ),
             ),
-            _SehirAlani(secili: _sehirId, secildi: (id) => _sehirId = id),
+            SehirAlani(secili: _sehirId, secildi: (id) => _sehirId = id),
           ],
           TextFormField(
             key: const ValueKey('eposta'),
@@ -194,33 +192,6 @@ class _HesapTuruAlani extends StatelessWidget {
                 color: tema.colorScheme.error,
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SehirAlani extends ConsumerWidget {
-  const _SehirAlani({required this.secili, required this.secildi});
-
-  final int? secili;
-  final ValueChanged<int?> secildi;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return UcDurum<List<Sehir>>(
-      durum: ref.watch(sehirlerProvider),
-      yenile: () => ref.invalidate(sehirlerProvider),
-      icerik: (sehirler) => DropdownButtonFormField<int>(
-        initialValue: secili,
-        isExpanded: true,
-        menuMaxHeight: 400,
-        onChanged: secildi,
-        validator: (id) => id == null ? 'Listeden bir şehir seçin.' : null,
-        decoration: const InputDecoration(labelText: 'Şehir'),
-        items: [
-          for (final sehir in sehirler)
-            DropdownMenuItem(value: sehir.id, child: Text(sehir.ad)),
         ],
       ),
     );

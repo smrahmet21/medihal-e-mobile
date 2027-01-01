@@ -1,5 +1,10 @@
+import 'firma.dart';
 import 'hesap_durumu.dart';
+import 'kurum.dart';
 import 'rol.dart';
+
+/// Profil ekranlarının gösterdiği bilgi. Hesap kurumsa [kurum], firmaysa [firma] doludur.
+typedef ProfilAyrintisi = ({Profil profil, Kurum? kurum, Firma? firma});
 
 final class Profil {
   const Profil({

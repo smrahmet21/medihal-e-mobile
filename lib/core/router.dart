@@ -5,10 +5,18 @@ import 'package:material_ui/material_ui.dart';
 import '../models/oturum.dart';
 import '../models/rol.dart';
 import '../providers/oturum_provider.dart';
+import '../screens/firma/firma_detay_screen.dart';
+import '../screens/firma/firmalar_screen.dart';
+import '../screens/firma/urun_formu_screen.dart';
+import '../screens/firma/urunlerim_screen.dart';
 import '../screens/gecici_screen.dart';
 import '../screens/giris/giris_screen.dart';
 import '../screens/giris/hesap_durumu_screen.dart';
 import '../screens/giris/kayit_screen.dart';
+import '../screens/profil/ayarlar_screen.dart';
+import '../screens/profil/profil_duzenle_screen.dart';
+import '../screens/profil/profil_screen.dart';
+import '../screens/profil/sifre_degistir_screen.dart';
 import '../widgets/uygulama_iskeleti.dart';
 import 'yetkiler.dart';
 
@@ -28,13 +36,14 @@ final ekranlar = <String, GoRouterWidgetBuilder>{
   '/ihaleler/:id': (_, _) => const GeciciScreen('İhale Detayı'), // E06
   '/ihaleler/:id/sorular': (_, _) =>
       const GeciciScreen('İhale Soruları'), // E07
-  '/firmalar': (_, _) => const GeciciScreen('Firmalar'), // E08
-  '/firmalar/:id': (_, _) => const GeciciScreen('Firma Detayı'), // E09
+  '/firmalar': (_, _) => const FirmalarScreen(), // E08
+  '/firmalar/:id': (_, durum) =>
+      FirmaDetayScreen(firmaId: durum.pathParameters['id']!), // E09
   '/bildirimler': (_, _) => const GeciciScreen('Bildirimler'), // E10
-  '/profil': (_, _) => const GeciciScreen('Profil', sekme: true), // E11
-  '/profil/duzenle': (_, _) => const GeciciScreen('Profil Düzenle'), // E12
-  '/ayarlar': (_, _) => const GeciciScreen('Ayarlar'), // E13
-  '/ayarlar/sifre': (_, _) => const GeciciScreen('Şifre Değiştir'), // E14
+  '/profil': (_, _) => const ProfilScreen(), // E11
+  '/profil/duzenle': (_, _) => const ProfilDuzenleScreen(), // E12
+  '/ayarlar': (_, _) => const AyarlarScreen(), // E13
+  '/ayarlar/sifre': (_, _) => const SifreDegistirScreen(), // E14
   '/ihalelerim': (_, _) => const GeciciScreen('İhalelerim', sekme: true), // E15
   '/ihalelerim/yeni': (_, _) => const GeciciScreen('İhale Formu'), // E16
   '/ihalelerim/:id/duzenle': (_, _) => const GeciciScreen('İhale Formu'), // E16
@@ -42,9 +51,10 @@ final ekranlar = <String, GoRouterWidgetBuilder>{
       const GeciciScreen('Gelen Teklifler'), // E17
   '/ihaleler/:id/kazanan': (_, _) =>
       const GeciciScreen('Kazanan Seçimi'), // E18
-  '/urunlerim': (_, _) => const GeciciScreen('Ürünlerim'), // E19
-  '/urunlerim/yeni': (_, _) => const GeciciScreen('Ürün Formu'), // E20
-  '/urunlerim/:id': (_, _) => const GeciciScreen('Ürün Formu'), // E20
+  '/urunlerim': (_, _) => const UrunlerimScreen(), // E19
+  '/urunlerim/yeni': (_, _) => const UrunFormuScreen(), // E20
+  '/urunlerim/:id': (_, durum) =>
+      UrunFormuScreen(urunId: durum.pathParameters['id']), // E20
   '/ihaleler/:id/teklif': (_, _) => const GeciciScreen('Teklif Formu'), // E21
   '/tekliflerim': (_, _) =>
       const GeciciScreen('Tekliflerim', sekme: true), // E22
@@ -71,14 +81,7 @@ String? yonlendir(Oturum oturum, String yol) => switch (oturum) {
 final routerProvider = Provider<GoRouter>((ref) {
   // Rol değişince yönlendirici baştan kurulur. Sekmeler role göredir ve çıkış yapan kullanıcının
   // açık sayfaları sonrakine kalmamalıdır.
-  final rol = ref.watch(
-    oturumProvider.select(
-      (oturum) => switch (oturum.value) {
-        OturumAcik(:final rol) => rol,
-        _ => null,
-      },
-    ),
-  );
+  final rol = ref.watch(rolumProvider);
   final oturum = ValueNotifier(ref.read(oturumProvider).value);
   ref.listen(oturumProvider, (_, yeni) => oturum.value = yeni.value);
 

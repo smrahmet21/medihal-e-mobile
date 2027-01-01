@@ -5,6 +5,12 @@ abstract final class Ortam {
     'SUPABASE_PUBLISHABLE_KEY',
   );
 
+  /// APK üretilirken `--dart-define=SURUM=1.0.0` ile verilir.
+  static const surum = String.fromEnvironment(
+    'SURUM',
+    defaultValue: 'geliştirme',
+  );
+
   /// Eksik ayarla açılan uygulama her istekte anlaşılmaz bir ağ hatası verirdi, bu yüzden baştan durur.
   static void kontrolEt({
     String url = supabaseUrl,

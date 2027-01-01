@@ -50,11 +50,13 @@ Kabul ölçütleri:
 ```text
 docs/modules/product-catalog.md dosyasındaki E08 ve E09 bölümlerini oku, bu iki ekranı yaz.
 
-- Liste tek istekle gelsin: firma, sehir(ad), urun(kategori_id). Her kart için ayrı istek atma.
+- Liste tek istekle gelsin: firma, sehir(ad), urun(kategori(...)). Her kart için ayrı istek atma.
 - Arama turkceKucult ile yapılır.
 - Firma sorgusunda profil tablosuna ilişki kurma. İletişim ve vergi bilgisi bu ekrana gelmemeli.
 
-TEST: 360 dp ve 800 dp genişlikte liste görünümü.
+TESTLER
+- test/widget/firma_test.dart: üç durum, arama ve süzgeçler, 360 dp ve 800 dp genişlikte liste görünümü.
+- test/backend/katalog_test.dart içine: firma yanıtında iletişim ve vergi bilgisi yok.
 ```
 
 Kabul ölçütleri:

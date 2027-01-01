@@ -102,6 +102,12 @@ abstract final class Dogrulama {
   static String? iptalNedeni(String? deger) =>
       _uzunluk('İptal nedeni', deger, 10, 500);
 
+  /// Kurumun adresi, boş bırakılabilir.
+  static String? adres(String? deger) => _enCok('Adres', deger, 300);
+
+  /// Kurumun ve firmanın tanıtımı, boş bırakılabilir.
+  static String? tanitim(String? deger) => _enCok('Tanıtım', deger, 1000);
+
   /// Hesabı reddetme veya askıya alma nedeni (G20).
   static String? askiNedeni(String? deger) => _uzunluk('Neden', deger, 5, 300);
 
@@ -119,6 +125,9 @@ abstract final class Dogrulama {
     final sayi = int.tryParse(rakamlar);
     return sayi != null && sayi >= enAz && sayi <= enCok;
   }
+
+  static String? _enCok(String ad, String? deger, int enCok) =>
+      _kirp(deger).runes.length <= enCok ? null : enCokMesaji(ad, enCok);
 
   static String? _uzunluk(String ad, String? deger, int enAz, int enCok) {
     // Veritabanı harfleri sayar. String.length ise emojiyi iki karakter sayar.

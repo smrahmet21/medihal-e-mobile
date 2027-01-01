@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:medihale_mobil/core/tema.dart';
 
@@ -17,6 +18,20 @@ extension EkranAdimlari on WidgetTester {
     await ensureVisible(alan(etiket));
     await enterText(alan(etiket), metin);
     await pump();
+  }
+
+  /// Adresi, ekrandaki düğmeye dokunulmuş gibi açık sayfanın üstünde açar.
+  Future<void> git(String adres) async {
+    yonlendirici.push<void>(adres).ignore();
+    await pumpAndSettle();
+  }
+
+  GoRouter get yonlendirici => GoRouter.of(element(find.byType(Scaffold).last));
+
+  /// Listeyi aşağı çeker.
+  Future<void> asagiCek() async {
+    await fling(find.byType(ListView), const Offset(0, 400), 1000);
+    await pumpAndSettle();
   }
 
   /// Telefonun geri tuşu.

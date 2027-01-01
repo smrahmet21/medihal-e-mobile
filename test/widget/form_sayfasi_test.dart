@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:medihale_mobil/core/dogrulama.dart';
 import 'package:medihale_mobil/core/hatalar.dart';
 import 'package:medihale_mobil/widgets/form_sayfasi.dart';
+import 'package:medihale_mobil/widgets/onay_penceresi.dart';
 
 import '../destek/ekran.dart';
 
@@ -16,6 +17,7 @@ void main() {
     WidgetTester tester,
     Future<void> Function() gonder, {
     int alanSayisi = 1,
+    Future<void> Function()? sil,
   }) async {
     await tester.pumpWidget(
       temali(
@@ -29,6 +31,17 @@ void main() {
                     baslik: 'Deneme formu',
                     gonderMetni: 'Kaydet',
                     gonder: gonder,
+                    ikinciIslem: sil == null
+                        ? null
+                        : (
+                            metin: 'Kaydı sil',
+                            onay: const OnayPenceresi(
+                              baslik: 'Silinsin mi?',
+                              mesaj: 'Geri alınamaz.',
+                              onayMetni: 'Sil',
+                            ),
+                            calistir: sil,
+                          ),
                     alanlar: [
                       for (var i = 1; i <= alanSayisi; i++)
                         TextFormField(
@@ -118,6 +131,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Formu aç'), findsOneWidget);
   });
+
+  testWidgets(
+    'ikinci işlem alanları kontrol etmez, sürerken iki düğme kapalıdır',
+    (tester) async {
+      final sunucu = Completer<void>();
+      await ac(tester, () async {}, sil: () => sunucu.future);
+      final silDugmesi = find.byType(OutlinedButton);
+      await tester.bas(silDugmesi);
+      await tester.tap(find.text('Sil'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.widget<OutlinedButton>(silDugmesi).enabled, isFalse);
+      expect(tester.widget<FilledButton>(anaDugme).enabled, isFalse);
+
+      sunucu.completeError(const KuralHatasi('Kayıt silinemez.'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kayıt silinemez.'), findsOneWidget);
+      expect(tester.widget<OutlinedButton>(silDugmesi).enabled, isTrue);
+    },
+  );
 
   testWidgets('görünmeyen hatalı alana kaydırılır', (tester) async {
     tester.darEkran();

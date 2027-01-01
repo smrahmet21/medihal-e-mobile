@@ -39,6 +39,10 @@ final class BeklenmeyenHata extends UygulamaHatasi {
 String uzunlukMesaji(String ad, int enAz, int enCok) =>
     '$ad $enAz ile $enCok karakter arasında olmalı.';
 
+/// `Adres en çok 300 karakter olabilir.`
+String enCokMesaji(String ad, int enCok) =>
+    '$ad en çok $enCok karakter olabilir.';
+
 /// Supabase'den gelen hatayı dört türden birine çevirir.
 /// Veritabanının kendi mesajı hiçbir zaman olduğu gibi gösterilmez: İngilizcedir ve
 /// reddedilen satırın değerlerini, örneğin fiyatı içerebilir (K5, K6).
@@ -101,16 +105,10 @@ final _kisitlar = {
     'G20',
   ),
   'kurum_ad_uzunlugu': KuralHatasi(uzunlukMesaji('Kurum adı', 2, 120)),
-  'kurum_adres_uzunlugu': const KuralHatasi(
-    'Adres en çok 300 karakter olabilir.',
-  ),
-  'kurum_tanitim_uzunlugu': const KuralHatasi(
-    'Tanıtım en çok 1000 karakter olabilir.',
-  ),
+  'kurum_adres_uzunlugu': KuralHatasi(enCokMesaji('Adres', 300)),
+  'kurum_tanitim_uzunlugu': KuralHatasi(enCokMesaji('Tanıtım', 1000)),
   'firma_ad_uzunlugu': KuralHatasi(uzunlukMesaji('Firma adı', 2, 120)),
-  'firma_tanitim_uzunlugu': const KuralHatasi(
-    'Tanıtım en çok 1000 karakter olabilir.',
-  ),
+  'firma_tanitim_uzunlugu': KuralHatasi(enCokMesaji('Tanıtım', 1000)),
   'kategori_ad_uzunlugu': KuralHatasi(uzunlukMesaji('Kategori adı', 2, 40)),
   'kategori_ad_benzersiz': const KuralHatasi('Bu adda bir kategori var.'),
   'kategori_renk_bicimi': const KuralHatasi('Listeden bir renk seçin.'),

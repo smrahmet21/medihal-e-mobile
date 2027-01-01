@@ -76,7 +76,7 @@ lib/widgets/
 - FormSayfasi: kaydırılabilir, en çok 560 dp genişliğinde, üstte sunucu hatası kutusu, altta gönder
   düğmesi olan ortak form yerleşimi. Değiştirilmiş form kapatılırken sorar.
   Gönderme, düğmeyi kapatma ve sunucu hatasını gösterme işi de buradadır, ekranlar yalnızca alanlarını ve
-  gönderilecek işlemi verir.
+  gönderilecek işlemi verir. Silme gibi ikinci bir işlem onayla çalışan kırmızı düğme olarak eklenebilir.
 
 TESTLER: test/widget/uc_durum_test.dart
 - Dört durum, yeniden dene düğmesi, 360 dp genişlik ve 1,3 yazı boyutunda taşma olmaması.
@@ -101,7 +101,7 @@ lib/core/router.dart
   Oturum yok -> /giris. Hesap onaysız -> /hesap-durumu. Onaylı kullanıcı /giris'e gelirse -> /ana-sayfa.
   Yetkisi olmayan adres -> /ana-sayfa.
 - Oturum sınıfını lib/models/oturum.dart içinde sealed olarak yaz: OturumYok, OturumBekliyor(durum, not),
-  OturumAcik(rol, yetkiler). Sağlayıcısı sonraki prompt'ta yazılacak, şimdilik OturumYok döndürsün.
+  OturumAcik(rol, yetkiler, kurulusId). Sağlayıcısı sonraki prompt'ta yazılacak, şimdilik OturumYok döndürsün.
 - Yazılmamış ekranlar için adını gösteren GeciciScreen.
 
 lib/widgets/uygulama_iskeleti.dart

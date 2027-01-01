@@ -14,6 +14,7 @@ Tablolar: `profil`, `kurum`, `firma`, `bildirim_tercihi`.
 |---|---|
 | `Profil` | id, rol, adSoyad, eposta, telefon, vergiNo, durum, durumNotu |
 | `Kurum` | id, ad, sehirId, sehirAdi, adres, tanitim |
+| `BildirimTercihi` | yeniIhale, sonuc, soru |
 
 `Firma` modeli [product-catalog](product-catalog.md) modülündedir.
 
@@ -22,7 +23,7 @@ Tablolar: `profil`, `kurum`, `firma`, `bildirim_tercihi`.
 ### E11 Profil
 
 - Ad soyad, rol, kuruluş adı, şehir, e-posta, telefon, vergi numarası.
-- Menü: Profili düzenle, role ait kısayollar (firmada Ürünlerim ve Takip ettiklerim), Ayarlar.
+- Menü: Profili düzenle, role ait kısayollar, Ayarlar. Kısayol, kullanıcının yetkisi olan ama alt çubukta sekmesi bulunmayan ekrandır. Örneğin firmada Ürünlerim ve Takip ettiklerim, denetçide İşlem kayıtları.
 - Firma, "Firma sayfamı gör" ile E09'u başkasının göreceği haliyle açar.
 
 ### E12 Profil Düzenle
@@ -43,7 +44,7 @@ Tablolar: `profil`, `kurum`, `firma`, `bildirim_tercihi`.
 
 ## İş kuralları
 
-G20, G21 ([02](../02-functional-requirements.md)). Telefon boş olabilir, doluysa 10-20 karakter; rakam, boşluk ve `+` içerir. Yeni şifre en az 8 karakterdir ve eskisinden farklıdır.
+G20, G21 ([02](../02-functional-requirements.md)). Telefon boş olabilir, doluysa 10-20 karakter; rakam, boşluk ve `+` içerir. Adres en çok 300, tanıtım en çok 1000 karakterdir. Yeni şifre en az 8 karakterdir ve eskisinden farklıdır.
 
 ## Backend
 

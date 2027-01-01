@@ -147,6 +147,11 @@ ThemeData uygulamaTemasi() {
         ),
       ),
     ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: Renkler.vurgu,
+      foregroundColor: Colors.white,
+      extendedTextStyle: dugmeYazisi,
+    ),
     badgeTheme: const BadgeThemeData(
       backgroundColor: Renkler.vurgu,
       textColor: Colors.white,

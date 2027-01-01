@@ -42,11 +42,11 @@ class OturumNotifier extends AsyncNotifier<Oturum> {
     final dinleyici = AppLifecycleListener(onResume: ref.invalidateSelf);
     ref.onDispose(dinleyici.dispose);
 
-    final (:profil, :yetkiler) = await ref
+    final (:profil, :yetkiler, :kurulusId) = await ref
         .watch(profilRepositoryProvider)
         .kendim(kimlik);
     return profil.durum == HesapDurumu.onayli
-        ? OturumAcik(profil.rol, yetkiler)
+        ? OturumAcik(profil.rol, yetkiler, kurulusId: kurulusId)
         : OturumBekliyor(profil.durum, profil.durumNotu);
   }
 
@@ -74,6 +74,9 @@ class OturumNotifier extends AsyncNotifier<Oturum> {
     await yenile();
   }
 
+  Future<void> sifreDegistir({required String simdiki, required String yeni}) =>
+      ref.read(authServiceProvider).sifreDegistir(simdiki: simdiki, yeni: yeni);
+
   Future<void> cikisYap() async {
     await ref.read(authServiceProvider).cikisYap();
     await yenile();
@@ -87,10 +90,26 @@ class OturumNotifier extends AsyncNotifier<Oturum> {
   }
 }
 
+/// Onaylı hesabın rolü, yoksa `null`.
+final rolumProvider = Provider<Rol?>(
+  (ref) => switch (ref.watch(oturumProvider).value) {
+    OturumAcik(:final rol) => rol,
+    _ => null,
+  },
+);
+
 /// Düğmeler ve kısayollar buna göre gösterilir. Asıl kontrol veritabanındadır (K2).
 final yetkilerProvider = Provider<Set<String>>(
   (ref) => switch (ref.watch(oturumProvider).value) {
     OturumAcik(:final yetkiler) => yetkiler,
     _ => const {},
+  },
+);
+
+/// Giriş yapmış firmanın veya kurumun kimliği. Kullanıcı değişince değişir, izleyen sağlayıcılar sıfırlanır.
+final kurulusIdProvider = Provider<String?>(
+  (ref) => switch (ref.watch(oturumProvider).value) {
+    OturumAcik(:final kurulusId) => kurulusId,
+    _ => null,
   },
 );

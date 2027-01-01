@@ -64,6 +64,22 @@ class AuthService {
     }
   }
 
+  /// Önce şu anki şifreyle yeniden giriş yapılır, açık kalmış telefonu alan biri şifreyi değiştiremez.
+  /// Kullanıcı aynı kaldığı için ekranlar sıfırlanmaz.
+  Future<void> sifreDegistir({required String simdiki, required String yeni}) =>
+      hatayiCevirerek(() async {
+        try {
+          await _auth.signInWithPassword(
+            email: _auth.currentUser!.email,
+            password: simdiki,
+          );
+        } on AuthException catch (hata) {
+          if (hata.code != 'invalid_credentials') rethrow;
+          throw const KuralHatasi('Şu anki şifreniz yanlış.');
+        }
+        await _auth.updateUser(UserAttributes(password: yeni));
+      });
+
   Future<void> cikisYap() async {
     try {
       await _auth.signOut();

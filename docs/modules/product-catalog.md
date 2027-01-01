@@ -14,9 +14,11 @@ Tablolar: `kategori`, `urun_turu`, `urun`, `firma`, `sehir`.
 |---|---|
 | `Kategori` | id, ad, renk, gorsel, aktif |
 | `UrunTuru` | id, kategoriId, ad, birim, gorsel, aktif |
-| `Urun` | id, firmaId, kategoriId, kategoriAdi, ad, aciklama |
-| `Firma` | id, ad, sehirAdi, tanitim, kategoriAdlari, urunSayisi |
+| `Urun` | id, firmaId, kategori, ad, aciklama |
+| `Firma` | id, ad, sehirId, sehirAdi, tanitim, kategoriler, urunSayisi |
 | `Sehir` | id, ad |
+
+Ürün ve firma, kategorinin kendisini taşır. Etiketin adı ve rengi böylece tek istekle gelir.
 
 `urun_turu` ihalede istenebilecek ürünlerin sabit listesidir. `urun` ise firmanın kendi yazdığı üründür, örneğin "Pudrasız cerrahi eldiven".
 
@@ -35,6 +37,8 @@ Tablolar: `kategori`, `urun_turu`, `urun`, `firma`, `sehir`.
 ### E08 Firmalar
 
 - Ada göre arama, kategori ve şehir süzgeci. Kartta ad, şehir, kategori etiketleri, ürün sayısı.
+- Süzgeçlerde yalnızca en az bir firması olan kategori ve şehirler çıkar.
+- Sonuç yoksa süzgeçler tek düğmeyle temizlenir.
 
 ### E09 Firma Detayı
 
@@ -59,7 +63,7 @@ G3, G9, G10 ([02](../02-functional-requirements.md)). Ayrıca:
 |---|---|
 | Kategori, ürün türü, şehir | Tablodan okunur, uygulama açıkken bellekte tutulur |
 | Ürün ekleme, düzenleme, silme | `urun` tablosu, `.select()` ile sonucu kontrol edilir |
-| Firma listesi | `firma` ile `sehir`, `urun(kategori)` ilişkisi |
+| Firma listesi | `firma` ile `sehir` ve `urun(kategori(...))` ilişkisi, tek istek |
 | Kategori yazma | `kategori`, `urun_turu` tabloları |
 
 ## Yetki

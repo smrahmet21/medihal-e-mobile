@@ -1,5 +1,3 @@
-| `FormSayfasi` | Bütün formların yerleşimi ve gönderme davranışı. Aşağıdaki "Formlar" kurallarını uygular |
-| `SifreAlani` | Göster/gizle düğmesi olan şifre alanı |
 # 5. Ekranlar ve Arayüz Kuralları
 
 ## Ekran listesi
@@ -103,6 +101,12 @@ Durum yalnızca renkle değil, yazıyla da belirtilir. Uygulama açık temalıd�
 | `UcDurum` | `AsyncValue` alır; yükleniyor, hata ve boş durumlarını gösterir, doluysa içeriği çizer |
 | `BosDurum` | Kısa açıklama ve varsa sonraki adımın düğmesi |
 | `HataKutusu` | Hata mesajı ve Yeniden dene düğmesi |
+| `FormSayfasi` | Bütün formların yerleşimi ve gönderme davranışı. Aşağıdaki "Formlar" kurallarını uygular. Silme gibi ikinci bir işlemi olabilir |
+| `SifreAlani` | Göster/gizle düğmesi olan şifre alanı |
+| `SehirAlani` | Veritabanından gelen şehir listesi |
+| `KartListesi` | Başlıklı gruplar halinde kartlar. Geniş ekranda iki sütun olur, aşağı çekince yenilenir |
+| `AramaKutusu`, `SuzgecAlani` | Listelerin üstündeki arama ve seçim kutuları |
+| `UrunKarti` | Ürünün adı ve açıklaması. Kartlar kategori başlığı altında toplanır |
 | `IhaleKarti` | Görsel, başlık, kurum, ürün ve miktar, durum, kalan gün |
 | `DurumEtiketi`, `KategoriEtiketi` | Renkli küçük etiket |
 | `BilgiSatiri` | Etiket ve değer |

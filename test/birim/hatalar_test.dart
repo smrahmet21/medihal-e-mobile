@@ -109,6 +109,9 @@ void main() {
       'kurum_ad_uzunlugu': Dogrulama.kurumAdi(''),
       'firma_ad_uzunlugu': Dogrulama.firmaAdi(''),
       'profil_telefon_bicimi': Dogrulama.telefon('1'),
+      'kurum_adres_uzunlugu': Dogrulama.adres('a' * 301),
+      'kurum_tanitim_uzunlugu': Dogrulama.tanitim('a' * 1001),
+      'firma_tanitim_uzunlugu': Dogrulama.tanitim('a' * 1001),
       'profil_vergi_no_bicimi': Dogrulama.vergiNo(''),
       'profil_durum_notu_uzunlugu': Dogrulama.askiNedeni(''),
     };

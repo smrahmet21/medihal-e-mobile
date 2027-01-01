@@ -91,7 +91,7 @@ void main() {
     test('F01 G20 firma kaydı oturum açar, hesap beklemede okunur', () async {
       final bilgi = kurulus();
       final istemci = await kayitOl(Rol.firma, kurulus: bilgi);
-      final (:profil, yetkiler: _) = await ProfilRepository(istemci)
+      final (:profil, yetkiler: _, :kurulusId) = await ProfilRepository(istemci)
           .kendim(istemci.auth.currentUser!.id);
 
       expect(profil.rol, Rol.firma);
@@ -103,18 +103,23 @@ void main() {
 
       final firma = await servis
           .from('firma')
-          .select('ad, sehir_id')
+          .select('id, ad, sehir_id')
           .eq('profil_id', profil.id)
           .single();
-      expect(firma, {'ad': bilgi.ad, 'sehir_id': bilgi.sehirId});
+      expect(firma, {
+        'id': kurulusId,
+        'ad': bilgi.ad,
+        'sehir_id': bilgi.sehirId,
+      });
     });
 
     test('F01 denetçi kuruluş bilgisi olmadan kayıt olur', () async {
       final istemci = await kayitOl(Rol.denetci);
-      final (:profil, yetkiler: _) = await ProfilRepository(istemci)
+      final (:profil, yetkiler: _, :kurulusId) = await ProfilRepository(istemci)
           .kendim(istemci.auth.currentUser!.id);
       expect(profil.rol, Rol.denetci);
       expect(profil.vergiNo, isNull);
+      expect(kurulusId, isNull);
     });
 
     test('F01 kullanılmış e-posta veya vergi numarası reddedilir', () async {
@@ -151,12 +156,16 @@ void main() {
     ]) {
       test('G22 ${rol.ad} yetkileri docs/06 tablosuyla aynıdır', () async {
         final istemci = await giris(hesap);
-        final (:profil, :yetkiler) = await ProfilRepository(istemci)
+        final (:profil, :yetkiler, :kurulusId) = await ProfilRepository(istemci)
             .kendim(istemci.auth.currentUser!.id);
         expect(profil.rol, rol);
         expect(profil.durum, HesapDurumu.onayli);
         expect(profil.eposta, hesap.eposta);
         expect(yetkiler, rolYetkileri()[rol]);
+        expect(
+          kurulusId,
+          rol == Rol.kurum || rol == Rol.firma ? isNotNull : isNull,
+        );
       });
     }
   });
