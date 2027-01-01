@@ -49,7 +49,9 @@ class AyarlarScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Ayarlar')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding:
+            const EdgeInsets.all(16) +
+            EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
         children: [
           const _Baslik('Bildirimler'),
           Card(

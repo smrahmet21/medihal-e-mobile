@@ -18,6 +18,10 @@ Tablolar: `ihale`, `ihale_sarti`, `favori_ihale`. Okuma `ihale_ozeti` görünüm
 | `IhaleSarti` | id, sira, metin |
 | `IhaleDurumu` | enum: yakinda, acik, kapali, iptal; etiketi ve rengi |
 | `IhaleSuzgeci` | kelime, kategoriId, durum, sehirId |
+| `IhaleTaslagi` | Formun gönderdiği alanlar: baslik, aciklama, kategoriId, urunTuruId, miktar, yayinTarihi, sonTarih, sartlar |
+| `SonucluIhale` | ihale, sonucSecildi. E15'teki "Sonuç bekliyor" etiketi için |
+| `IhaleDetayi` | ihale, sartlar, soruSayisi, sonucSecildi, teklifSayisi (yalnızca ihalenin kurumunda), teklifSonucu, uygunUrunVar |
+| `TeklifSonucu` | enum: bekliyor, kazandi, kaybetti. Firmanın kendi teklifinin sonucu |
 
 ## Ekranlar
 
@@ -27,7 +31,7 @@ Tablolar: `ihale`, `ihale_sarti`, `favori_ihale`. Okuma `ihale_ozeti` görünüm
 - Arama, yazma durduktan 400 ms sonra başlar.
 - Liste `IhaleKarti` ile gösterilir, açık ihaleler son tarihi yakın olandan başlar.
 - 20'şer yüklenir, sona gelince devamı gelir. Aşağı çekince yenilenir.
-- Boş durum: "Bu süzgeçlere uyan ihale yok." ve Süzgeçleri temizle düğmesi.
+- Boş durum: "Bu süzgeçlere uyan ihale yok." ve Süzgeçleri temizle düğmesi. Süzgeç seçilmemişse "Şu anda açık ihale yok."
 
 ### E06 İhale Detayı
 
@@ -35,6 +39,7 @@ Tablolar: `ihale`, `ihale_sarti`, `favori_ihale`. Okuma `ihale_ozeti` görünüm
 - Bilgi kutusu: istenen ürün, miktar, yayın tarihi, son tarih, kalan gün.
 - Şartlar numaralı liste halinde. İptal edildiyse nedeni üstte kırmızı kutuda.
 - Sorular satırı, soru sayısıyla birlikte E07'yi açar.
+- Takip düğmesi üst çubuktaki yer imi simgesidir, diğer düğmeler ekranın altında sabit durur.
 - Role göre düğmeler:
 
 | Kim? | Durum | Görünen |
@@ -59,7 +64,8 @@ Tablolar: `ihale`, `ihale_sarti`, `favori_ihale`. Okuma `ihale_ozeti` görünüm
 - Şartlar tek tek eklenir, silinir ve sıralanır. En çok 20.
 - Yayın tarihi bugünden, son tarih yayın tarihinden önce seçilemez.
 - Düzenlemede kategori ve ürün kilitlidir, nedeni yazar: "Firmalara bildirim gittiği için değiştirilemez."
-- Kaydedince E06 açılır.
+- Kaydedince E06 açılır, geri dönünce form yeniden gelmez.
+- Yayınlanmış veya başka kurumun ihalesi için form açılmaz, nedeni yazar.
 
 ### E24 Takip Ettiklerim
 
@@ -74,12 +80,14 @@ G1-G9, G18, G19 ([02](../02-functional-requirements.md)). Durum sunucudan gelir,
 
 | İşlem | Çağrı |
 |---|---|
-| Listeleme ve arama | `ihale_ozeti` görünümü, `arama_metni` üzerinde `like`, kelime önce `turkceKucult` ile küçültülür ve `%`, `_` kaçırılır |
+| Listeleme ve arama | `ihale_ozeti` görünümü, `arama_metni` üzerinde `like`, kelime önce `turkceKucult` ile küçültülür ve `%`, `_`, `\` kaçırılır. `*` işaretini API joker sayar ve kaçırmaya izin vermez, bu yüzden "herhangi bir karakter" olarak aranır |
 | Detay | `ihale_ozeti` ve `ihale_sarti` |
 | Kaydetme | `rpc('ihale_kaydet')` |
 | İptal | `rpc('ihale_iptal')` |
 | Silme | `ihale` tablosundan `delete().select()` |
 | Teklif sayısı | `rpc('teklif_sayisi')`, yalnızca ihalenin kurumu için çağrılır |
+| Firmanın kendi sonucu | `teklif_ozeti` görünümünden `ihale_id` ve `sonuc` |
+| Kazanan seçildi mi | `ihale_ozeti` ile birlikte okunan `ihale_sonucu` satırı |
 | Soru sayısı | `rpc('ihale_sorulari')` sonucunun uzunluğu |
 | Takip | `favori_ihale` ekleme ve silme |
 
@@ -109,3 +117,6 @@ Okuma `ihale.oku`, yazma `ihale.yaz` ve sahiplik, takip `takip.yaz`.
 - Açık ihale silinemez ve düzenlenemez. Başka kurum ihaleyi düzenleyemez, silemez, iptal edemez.
 - Başlığa `<b>deneme</b>` yazılınca ekranda aynen görünür.
 - E05 yükleniyor, hata, boş ve dolu durumlarını doğru gösterir.
+- Süzgeç değişince öncekinin geç gelen yanıtı listeye karışmaz. 20'den çok ihalede devamı yüklenir, kayıt tekrarlanmaz.
+- Firma, denetçi ve başka kurum için `teklif_sayisi` çağrılmaz.
+- Şartlardan biri hatalıysa ihale de kaydedilmez.

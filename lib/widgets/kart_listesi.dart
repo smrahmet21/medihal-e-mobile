@@ -9,6 +9,7 @@ class KartListesi extends StatelessWidget {
     required this.yenile,
     required this.gruplar,
     this.ust = const [],
+    this.alt = const [],
     this.altBosluk = 16,
     super.key,
   });
@@ -21,6 +22,9 @@ class KartListesi extends StatelessWidget {
 
   /// Kartların üstündeki parçalar, örneğin arama kutusu. Listeyle birlikte kayar.
   final List<Widget> ust;
+
+  /// Kartların altındaki parçalar, örneğin sonraki sayfanın göstergesi. Sıra onlara gelince çizilir.
+  final List<Widget> alt;
   final double altBosluk;
 
   Future<void> _yenile() async {
@@ -40,13 +44,20 @@ class KartListesi extends StatelessWidget {
         ?grup.baslik,
         ...(genis ? _ikiserli(grup.kartlar) : grup.kartlar),
       ],
+      ...alt,
     ];
     return RefreshIndicator(
       onRefresh: _yenile,
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: EdgeInsets.fromLTRB(16, 16, 16, altBosluk),
+        // Alt çubuğu olmayan sayfalarda liste telefonun gezinme çubuğunun altına uzanır.
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          altBosluk + MediaQuery.paddingOf(context).bottom,
+        ),
         itemCount: satirlar.length,
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (_, sira) => satirlar[sira],

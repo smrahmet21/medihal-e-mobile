@@ -147,6 +147,13 @@ ThemeData uygulamaTemasi() {
         ),
       ),
     ),
+    // Üst çubuğun içindeki sekmeler.
+    tabBarTheme: const TabBarThemeData(
+      labelColor: Colors.white,
+      unselectedLabelColor: Renkler.acik,
+      indicatorColor: Colors.white,
+      dividerColor: Colors.transparent,
+    ),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
       backgroundColor: Renkler.vurgu,
       foregroundColor: Colors.white,

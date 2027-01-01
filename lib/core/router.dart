@@ -13,6 +13,11 @@ import '../screens/gecici_screen.dart';
 import '../screens/giris/giris_screen.dart';
 import '../screens/giris/hesap_durumu_screen.dart';
 import '../screens/giris/kayit_screen.dart';
+import '../screens/ihale/ihale_detay_screen.dart';
+import '../screens/ihale/ihale_formu_screen.dart';
+import '../screens/ihale/ihaleler_screen.dart';
+import '../screens/ihale/ihalelerim_screen.dart';
+import '../screens/ihale/takip_ettiklerim_screen.dart';
 import '../screens/profil/ayarlar_screen.dart';
 import '../screens/profil/profil_duzenle_screen.dart';
 import '../screens/profil/profil_screen.dart';
@@ -32,8 +37,9 @@ final ekranlar = <String, GoRouterWidgetBuilder>{
   _kayit: (_, _) => const KayitScreen(), // E02
   _hesapDurumu: (_, _) => const HesapDurumuScreen(), // E03
   _anaSayfa: (_, _) => const GeciciScreen('Ana Sayfa', sekme: true), // E04
-  '/ihaleler': (_, _) => const GeciciScreen('İhaleler', sekme: true), // E05
-  '/ihaleler/:id': (_, _) => const GeciciScreen('İhale Detayı'), // E06
+  '/ihaleler': (_, _) => const IhalelerScreen(), // E05
+  '/ihaleler/:id': (_, durum) =>
+      IhaleDetayScreen(ihaleId: durum.pathParameters['id']!), // E06
   '/ihaleler/:id/sorular': (_, _) =>
       const GeciciScreen('İhale Soruları'), // E07
   '/firmalar': (_, _) => const FirmalarScreen(), // E08
@@ -44,9 +50,10 @@ final ekranlar = <String, GoRouterWidgetBuilder>{
   '/profil/duzenle': (_, _) => const ProfilDuzenleScreen(), // E12
   '/ayarlar': (_, _) => const AyarlarScreen(), // E13
   '/ayarlar/sifre': (_, _) => const SifreDegistirScreen(), // E14
-  '/ihalelerim': (_, _) => const GeciciScreen('İhalelerim', sekme: true), // E15
-  '/ihalelerim/yeni': (_, _) => const GeciciScreen('İhale Formu'), // E16
-  '/ihalelerim/:id/duzenle': (_, _) => const GeciciScreen('İhale Formu'), // E16
+  '/ihalelerim': (_, _) => const IhalelerimScreen(), // E15
+  '/ihalelerim/yeni': (_, _) => const IhaleFormuScreen(), // E16
+  '/ihalelerim/:id/duzenle': (_, durum) =>
+      IhaleFormuScreen(ihaleId: durum.pathParameters['id']), // E16
   '/ihaleler/:id/teklifler': (_, _) =>
       const GeciciScreen('Gelen Teklifler'), // E17
   '/ihaleler/:id/kazanan': (_, _) =>
@@ -59,7 +66,7 @@ final ekranlar = <String, GoRouterWidgetBuilder>{
   '/tekliflerim': (_, _) =>
       const GeciciScreen('Tekliflerim', sekme: true), // E22
   '/teklifler/:id': (_, _) => const GeciciScreen('Teklif Detayı'), // E23
-  '/takip': (_, _) => const GeciciScreen('Takip Ettiklerim'), // E24
+  '/takip': (_, _) => const TakipEttiklerimScreen(), // E24
   '/yonetim/kullanicilar': (_, _) =>
       const GeciciScreen('Kullanıcılar', sekme: true), // E25
   '/yonetim/kullanicilar/:id': (_, _) =>

@@ -34,6 +34,20 @@ extension EkranAdimlari on WidgetTester {
     await pumpAndSettle();
   }
 
+  /// Ekrandaki listeleri en alta kaydırır. Uzun listenin sonu kaydırdıkça belli olur.
+  Future<void> sonaKaydir() async {
+    final listeler = [
+      for (final liste in stateList<ScrollableState>(find.byType(Scrollable)))
+        if (liste.position.axis == Axis.vertical) liste.position,
+    ];
+    for (final liste in listeler) {
+      while (liste.pixels < liste.maxScrollExtent) {
+        liste.jumpTo(liste.maxScrollExtent);
+        await pumpAndSettle();
+      }
+    }
+  }
+
   /// Telefonun geri tuşu.
   Future<void> geri() async {
     await binding.handlePopRoute();
@@ -101,6 +115,28 @@ void ekranKurallari(String ad, Future<void> Function(WidgetTester) ac) {
         expect(tester.takeException(), isNull);
       });
     });
+
+    testWidgets(
+      'K4 en alttaki yazı telefonun gezinme çubuğunun altında kalmaz',
+      (tester) async {
+        const cubuk = FakeViewPadding(bottom: 48);
+        tester.ekranBoyutu(const Size(360, 640));
+        tester.view
+          ..padding = cubuk
+          ..viewPadding = cubuk;
+        await ac(tester);
+        await tester.sonaKaydir();
+        for (final yazi in find.byType(Text).evaluate()) {
+          final yer = tester.getRect(find.byElementPredicate((e) => e == yazi));
+          if (yer.top >= 640) continue;
+          expect(
+            yer.bottom,
+            lessThanOrEqualTo(640 - cubuk.bottom),
+            reason: '${yazi.widget}',
+          );
+        }
+      },
+    );
 
     testWidgets('dokunma alanı, düğme adı ve yazı karşıtlığı yeterlidir', (
       tester,

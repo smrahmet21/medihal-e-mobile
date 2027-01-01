@@ -21,6 +21,17 @@ class DurumEtiketi extends StatelessWidget {
   }
 }
 
+/// Kullanıcıdan iş bekleyen kayıtlarda durumun yanında durur, örneğin "Sonuç bekliyor".
+class UyariEtiketi extends StatelessWidget {
+  const UyariEtiketi(this.metin, {super.key});
+
+  final String metin;
+
+  @override
+  Widget build(BuildContext context) =>
+      _Etiket(metin, DurumRenkleri.of(context).yakinda);
+}
+
 /// [renk], `kategori.renk` sütunundaki `#0F6B70` biçimindeki koddur.
 class KategoriEtiketi extends StatelessWidget {
   const KategoriEtiketi({required this.ad, required this.renk, super.key});

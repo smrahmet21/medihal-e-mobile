@@ -6,7 +6,7 @@
 | Ön koşul | [product-catalog](product-catalog.md) Adım 1-2 |
 | Gereksinim | F09, F10, F11, F12 / G1-G9, G18, G19 |
 | Modül | [tender](../modules/tender.md) |
-| Üretilen | `models/ihale.dart`, `repositories/ihale_repository.dart`, `providers/ihale_provider.dart`, `widgets/ihale_karti.dart`, `screens/ihale/` |
+| Üretilen | `models/ihale.dart`, `models/ihale_detayi.dart`, `models/teklif_sonucu.dart`, `repositories/ihale_repository.dart`, `providers/ihale_provider.dart`, `widgets/ihale_karti.dart`, `screens/ihale/` |
 
 ## Bağlam
 
@@ -52,7 +52,8 @@ Kabul ölçütleri:
 docs/modules/tender.md dosyasındaki E06 ve E24 bölümlerini oku, iki ekranı yaz.
 
 - Düğmeleri modül dokümanındaki tabloya göre göster. Hangi düğmenin görüneceğine karar veren
-  yan etkisiz bir fonksiyon yaz: ihaleDugmeleri(oturum, ihale, uygunUrunVar, teklifiVar) -> Set.
+  yan etkisiz bir fonksiyon yaz:
+  ihaleDugmeleri(oturum, ihale, uygunUrunVar, teklifiVar, sonucSecildi) -> Set.
 - Teklif sayısını yalnızca ihalenin kurumu için iste. Firma ve denetçi için bu çağrı yapılmamalı (G14).
 - Firmanın teklifi var mı bilgisi teklif_ozeti görünümünden gelir. Teklif ekranları henüz geçici sayfadır.
 - Takip düğmesi hemen değişir, hata olursa geri döner.
@@ -78,7 +79,8 @@ kurallarını oku. İki ekranı, kaydetme, silme ve iptal işlemlerini yaz.
   çünkü telefonun tarihi yanlış olabilir.
 - Düzenlemede kategori ve ürün türü kilitlidir.
 - Silme: delete().eq('id', id).select(), dönen liste boşsa YetkiHatasi.
-- İptal: neden ister (10-500), OnayPenceresi "Bu işlem geri alınamaz. Teklif tutarlarını göremezsiniz." der.
+- İptal: neden ister (10-500), pencere "Bu işlem geri alınamaz. Teklif tutarlarını göremezsiniz." der.
+  Sunucu reddederse pencere ve yazılan neden yerinde kalır (NedenPenceresi).
 
 TESTLER
 - test/widget/ihale_test.dart içine: form sınırları, kategori değişince ürünün sıfırlanması.

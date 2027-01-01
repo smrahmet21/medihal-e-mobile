@@ -3,6 +3,16 @@ import 'package:material_ui/material_ui.dart';
 
 import 'hata_kutusu.dart';
 
+extension GosterilenVeri<T> on AsyncValue<T> {
+  /// Ekranda durabilecek veri, yoksa `null`. Kartları [UcDurum] dışında çizilen listeler de kullanır.
+  ///
+  /// Aynı veri yenileniyorsa eskisi ekranda kalır. Süzgeç veya kullanıcı değiştiyse ([isReloading])
+  /// eldeki veri artık başka bir şeye aittir, gösterilmez.
+  T? get gosterilen => gosterilir ? value : null;
+
+  bool get gosterilir => isLoading ? isRefreshing && hasValue : !hasError;
+}
+
 /// Yükleniyor, hata ve boş durumlarını gösterir, veri varsa [icerik] çizer (K1).
 class UcDurum<T> extends StatelessWidget {
   const UcDurum({
@@ -25,15 +35,12 @@ class UcDurum<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Aynı veri yenileniyorsa eskisi ekranda kalır. Süzgeç veya kullanıcı değiştiyse (isReloading)
-    // eldeki veri artık başka bir şeye aittir, gösterilmez.
-    final eskisiKalir = durum.isRefreshing && durum.hasValue;
-    if (durum.isLoading && !eskisiKalir) {
+    if (!durum.gosterilir && durum.isLoading) {
       return const Center(
         child: CircularProgressIndicator(semanticsLabel: 'Yükleniyor'),
       );
     }
-    if (durum.hasError && !durum.isLoading) {
+    if (!durum.gosterilir) {
       return Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),

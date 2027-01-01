@@ -104,14 +104,18 @@ Durum yalnızca renkle değil, yazıyla da belirtilir. Uygulama açık temalıd�
 | `FormSayfasi` | Bütün formların yerleşimi ve gönderme davranışı. Aşağıdaki "Formlar" kurallarını uygular. Silme gibi ikinci bir işlemi olabilir |
 | `SifreAlani` | Göster/gizle düğmesi olan şifre alanı |
 | `SehirAlani` | Veritabanından gelen şehir listesi |
+| `TarihAlani` | Dokununca takvim açan alan. İzin verilmeyen günler seçilemez |
 | `KartListesi` | Başlıklı gruplar halinde kartlar. Geniş ekranda iki sütun olur, aşağı çekince yenilenir |
 | `AramaKutusu`, `SuzgecAlani` | Listelerin üstündeki arama ve seçim kutuları |
 | `UrunKarti` | Ürünün adı ve açıklaması. Kartlar kategori başlığı altında toplanır |
 | `IhaleKarti` | Görsel, başlık, kurum, ürün ve miktar, durum, kalan gün |
-| `DurumEtiketi`, `KategoriEtiketi` | Renkli küçük etiket |
+| `UrunGorseli` | Ürün türünün veya kategorinin fotoğrafı. Yoksa simge gösterir |
+| `DurumEtiketi`, `KategoriEtiketi`, `UyariEtiketi` | Renkli küçük etiket |
 | `BilgiSatiri` | Etiket ve değer |
 | `AralikKarti` | Alt, orta, üst fiyat |
 | `OnayPenceresi` | Geri alınamayan işlemlerden önce sorar |
+| `NedenPenceresi` | Geri alınamayan işlemi, yazılan nedenle birlikte gönderir. Hata olursa yazılan kalır |
+| `TehlikeliDugme` | Silme ve iptal gibi işlemlerin kırmızı çerçeveli düğmesi |
 | `CubukGrafik` | Raporlardaki yatay çubuklar |
 
 ## Üç durum
@@ -130,7 +134,7 @@ Durum yalnızca renkle değil, yazıyla da belirtilir. Uygulama açık temalıd�
 - Gönderirken düğme kapanır ve gösterge döner. Böylece iki kez gönderilmez.
 - Para alanı sayı klavyesi açar, `48,50` kabul eder, binlik ayırıcı kabul etmez.
 - Değiştirilmiş form kapatılırken sorulur.
-- Silme, iptal, geri çekme ve kazanan seçme `OnayPenceresi` ister.
+- Silme, geri çekme ve kazanan seçme `OnayPenceresi`, ihale iptali `NedenPenceresi` ister.
 
 ## Yazım
 
@@ -141,6 +145,7 @@ Durum yalnızca renkle değil, yazıyla da belirtilir. Uygulama açık temalıd�
 ## Ekran boyutları
 
 - En dar hedef 360 dp. Hiçbir metin taşmaz, uzun başlık en çok iki satır olur.
+- Liste sonuna kadar kaydırılınca son satır telefonun gezinme çubuğunun üstünde kalır.
 - 600 dp ve üstünde listeler iki sütun, formlar ortada en çok 560 dp genişliğindedir.
 - Telefonun yazı boyutu büyütüldüğünde (1,3 kat) ekranlar kaydırılabilir ve düğmeler görünür kalır.
 - Dokunma alanı en az 48 × 48 dp'dir.

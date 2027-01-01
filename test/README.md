@@ -35,7 +35,7 @@ Güvenlik kuralları sahte istemciyle denenmez. Sahteyle geçen test, veritaban�
 - **Ad, beklenen davranışı söyler.** Bir kuralı doğruluyorsa numarasıyla başlar: `G14 rakip firma teklifi hiçbir durumda göremez`.
 - **Sınırlar üç noktadan denenir:** altı, kendisi ve üstü. Örneğin başlık için 2, 3, 150 ve 151 karakter.
 - **Beklenen değer mümkünse dokümandan okunur.** Ekran adresleri, rollerin yetkileri ve renkler `destek/dokuman.dart` ile `docs/` tablolarından gelir. Doküman ile kod ayrılırsa test kalır.
-- **Her ekran `ekranKurallari` ile denenir:** 360 dp genişlikte 1,3 yazı boyutu, 800 dp genişlik, en az 48 dp dokunma alanı, ekran okuyucu için düğme adı ve yazının zeminden ayırt edilmesi.
+- **Her ekran `ekranKurallari` ile denenir:** 360 dp genişlikte 1,3 yazı boyutu, 800 dp genişlik, son satırın gezinme çubuğunun üstünde kalması, en az 48 dp dokunma alanı, ekran okuyucu için düğme adı ve yazının zeminden ayırt edilmesi.
 - **Her test kendi verisini kurar ve siler.** Testler sıraya ve birbirine bağlı değildir.
 - **Şifre ve anahtar yazılmaz,** `env/` dosyasından okunur.
 

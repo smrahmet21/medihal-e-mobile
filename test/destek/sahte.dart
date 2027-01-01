@@ -8,14 +8,18 @@ import 'package:medihale_mobil/core/hatalar.dart';
 import 'package:medihale_mobil/models/bildirim_tercihi.dart';
 import 'package:medihale_mobil/models/firma.dart';
 import 'package:medihale_mobil/models/hesap_durumu.dart';
+import 'package:medihale_mobil/models/ihale.dart';
+import 'package:medihale_mobil/models/ihale_durumu.dart';
 import 'package:medihale_mobil/models/kategori.dart';
 import 'package:medihale_mobil/models/kurum.dart';
 import 'package:medihale_mobil/models/profil.dart';
 import 'package:medihale_mobil/models/rol.dart';
 import 'package:medihale_mobil/models/sehir.dart';
+import 'package:medihale_mobil/models/teklif_sonucu.dart';
 import 'package:medihale_mobil/models/urun.dart';
 import 'package:medihale_mobil/models/urun_turu.dart';
 import 'package:medihale_mobil/repositories/firma_repository.dart';
+import 'package:medihale_mobil/repositories/ihale_repository.dart';
 import 'package:medihale_mobil/repositories/katalog_repository.dart';
 import 'package:medihale_mobil/repositories/profil_repository.dart';
 import 'package:medihale_mobil/repositories/urun_repository.dart';
@@ -32,6 +36,7 @@ class Sahte {
   final katalog = SahteKatalogRepository();
   final urun = SahteUrunRepository();
   final firma = SahteFirmaRepository();
+  final ihale = SahteIhaleRepository();
 
   List<Override> get overrides => [
     authServiceProvider.overrideWithValue(auth),
@@ -39,6 +44,7 @@ class Sahte {
     katalogRepositoryProvider.overrideWithValue(katalog),
     urunRepositoryProvider.overrideWithValue(urun),
     firmaRepositoryProvider.overrideWithValue(firma),
+    ihaleRepositoryProvider.overrideWithValue(ihale),
   ];
 
   /// Uygulamanın tamamını sahte parçalarla açar.
@@ -305,9 +311,42 @@ class SahteKatalogRepository implements KatalogRepository {
   @override
   Future<List<UrunTuru>> urunTurleri() async {
     if (hata case final hata?) throw hata;
-    return const [];
+    return const [eldiven, makas, biyokimyaKiti, pasifTur];
   }
 }
+
+const eldiven = UrunTuru(
+  id: 11,
+  kategoriId: 1,
+  ad: 'Cerrahi eldiven',
+  birim: 'çift',
+  gorsel: 'cerrahi-eldiven.jpg',
+  aktif: true,
+);
+const makas = UrunTuru(
+  id: 12,
+  kategoriId: 1,
+  ad: 'Cerrahi makas',
+  birim: 'adet',
+  gorsel: null,
+  aktif: true,
+);
+const biyokimyaKiti = UrunTuru(
+  id: 21,
+  kategoriId: 2,
+  ad: 'Biyokimya kiti',
+  birim: 'kutu',
+  gorsel: null,
+  aktif: true,
+);
+const pasifTur = UrunTuru(
+  id: 13,
+  kategoriId: 1,
+  ad: 'Eski ürün türü',
+  birim: 'adet',
+  gorsel: null,
+  aktif: false,
+);
 
 const cerrahi = Kategori(
   id: 1,
@@ -464,5 +503,255 @@ class SahteFirmaRepository implements FirmaRepository {
       (kayit) => kayit.firma.id == id,
       orElse: () => throw const KuralHatasi('Bu firma bulunamadı.'),
     );
+  }
+}
+
+/// Sahte ihale ve yalnızca bazı rollerin gördüğü bilgileri.
+class SahteIhale {
+  SahteIhale(
+    this.ihale, {
+    this.sartlar = const [],
+    this.soruSayisi = 0,
+    this.teklifSayisi = 0,
+    this.sonucSecildi = false,
+    this.teklifSonucu,
+  });
+
+  Ihale ihale;
+  List<String> sartlar;
+  int soruSayisi;
+  int teklifSayisi;
+  bool sonucSecildi;
+
+  /// Giriş yapan firmanın teklifi, vermediyse `null`.
+  TeklifSonucu? teklifSonucu;
+}
+
+class SahteIhaleRepository implements IhaleRepository {
+  final kayitlar = <SahteIhale>[];
+
+  /// Dolu ise okuma, sonraki sayfa veya yazma bu hatayla biter.
+  Object? hata;
+  Object? devamHatasi;
+  Object? yazmaHatasi;
+
+  /// Dolu ise arama veya yazma bu tamamlanana kadar bekler.
+  Completer<void>? bekleyenArama;
+  Completer<void>? bekleyenYazma;
+
+  final aramalar = <IhaleSuzgeci>[];
+  final teklifSayisiIstekleri = <String>[];
+
+  /// Son kaydedilen formun içeriği.
+  IhaleTaslagi? taslak;
+  String? iptalNedeni;
+
+  SahteIhale koy(
+    String baslik, {
+    IhaleDurumu durum = IhaleDurumu.acik,
+    int kalanGun = 20,
+    String kurumId = 'kurum-1',
+    Kategori kategori = cerrahi,
+    UrunTuru tur = eldiven,
+    String aciklama = 'Ameliyathane için alınacaktır.',
+    String? iptalNedeni,
+    bool takipte = false,
+    List<String> sartlar = const [],
+  }) {
+    final yayin = DateTime(2027, 1, 4);
+    final kayit = SahteIhale(
+      Ihale(
+        id: 'ihale-${kayitlar.length + 1}',
+        kurumId: kurumId,
+        kurumAdi: 'Şehir Hastanesi',
+        sehirAdi: 'İstanbul',
+        kategoriId: kategori.id,
+        kategoriAdi: kategori.ad,
+        kategoriRengi: kategori.renk,
+        urunTuruId: tur.id,
+        urunAdi: tur.ad,
+        birim: tur.birim,
+        gorsel: tur.gorsel,
+        baslik: baslik,
+        aciklama: aciklama,
+        miktar: 5000,
+        yayinTarihi: yayin,
+        sonTarih: DateTime(2027, 2, 1 + kalanGun),
+        durum: durum,
+        kalanGun: kalanGun,
+        iptalNedeni: iptalNedeni,
+        takipte: takipte,
+      ),
+      sartlar: sartlar,
+    );
+    kayitlar.add(kayit);
+    return kayit;
+  }
+
+  SahteIhale _bul(String id) => kayitlar.firstWhere(
+    (kayit) => kayit.ihale.id == id,
+    orElse: () => throw const KuralHatasi('Bu ihale artık yok.'),
+  );
+
+  Future<void> _yaz() async {
+    await bekleyenYazma?.future;
+    if (yazmaHatasi case final hata?) throw hata;
+  }
+
+  @override
+  Future<List<Ihale>> ara(IhaleSuzgeci suzgec, {int atla = 0}) async {
+    aramalar.add(suzgec);
+    final bulunan = [
+      for (final SahteIhale(:ihale) in kayitlar)
+        if ((suzgec.durum == null || ihale.durum == suzgec.durum) &&
+            (suzgec.kategoriId == null ||
+                ihale.kategoriId == suzgec.kategoriId) &&
+            ihale.baslik.toLowerCase().contains(suzgec.kelime.toLowerCase()))
+          ihale,
+    ];
+    await bekleyenArama?.future;
+    if (hata case final hata?) throw hata;
+    if (atla > 0) {
+      if (devamHatasi case final hata?) throw hata;
+    }
+    return bulunan.skip(atla).take(IhaleRepository.sayfaBoyu).toList();
+  }
+
+  @override
+  Future<({SonucluIhale kayit, List<IhaleSarti> sartlar})> detay(
+    String id,
+  ) async {
+    if (hata case final hata?) throw hata;
+    final kayit = _bul(id);
+    return (
+      kayit: (ihale: kayit.ihale, sonucSecildi: kayit.sonucSecildi),
+      sartlar: [
+        for (final (sira, metin) in kayit.sartlar.indexed)
+          IhaleSarti(id: '$id-$sira', sira: sira + 1, metin: metin),
+      ],
+    );
+  }
+
+  @override
+  Future<List<SonucluIhale>> kurumunIhaleleri(String kurumId) async {
+    if (hata case final hata?) throw hata;
+    return [
+      for (final SahteIhale(:ihale, :sonucSecildi) in kayitlar)
+        if (ihale.kurumId == kurumId)
+          (ihale: ihale, sonucSecildi: sonucSecildi),
+    ];
+  }
+
+  @override
+  Future<List<Ihale>> takipEdilenler() async {
+    if (hata case final hata?) throw hata;
+    return [
+      for (final SahteIhale(:ihale) in kayitlar)
+        if (ihale.takipte) ihale,
+    ];
+  }
+
+  @override
+  Future<int> soruSayisi(String ihaleId) async => _bul(ihaleId).soruSayisi;
+
+  @override
+  Future<int> teklifSayisi(String ihaleId) async {
+    teklifSayisiIstekleri.add(ihaleId);
+    return _bul(ihaleId).teklifSayisi;
+  }
+
+  @override
+  Future<Map<String, TeklifSonucu>> tekliflerininSonuclari(
+    String firmaId, {
+    String? ihaleId,
+  }) async => {
+    for (final SahteIhale(:ihale, :teklifSonucu) in kayitlar)
+      if (ihaleId == null || ihale.id == ihaleId) ihale.id: ?teklifSonucu,
+  };
+
+  @override
+  Future<String> kaydet(IhaleTaslagi taslak, {String? id}) async {
+    await _yaz();
+    this.taslak = taslak;
+    final tur = [
+      eldiven,
+      makas,
+      biyokimyaKiti,
+    ].singleWhere((tur) => tur.id == taslak.urunTuruId);
+    final kategori = [
+      cerrahi,
+      laboratuvar,
+    ].singleWhere((kategori) => kategori.id == taslak.kategoriId);
+    if (id == null) {
+      return koy(
+        taslak.baslik,
+        kategori: kategori,
+        tur: tur,
+        aciklama: taslak.aciklama,
+        sartlar: taslak.sartlar,
+      ).ihale.id;
+    }
+    _degistir(_bul(id), baslik: taslak.baslik, sartlar: taslak.sartlar);
+    return id;
+  }
+
+  @override
+  Future<void> iptalEt(String id, {required String neden}) async {
+    await _yaz();
+    iptalNedeni = neden;
+    _degistir(_bul(id), durum: IhaleDurumu.iptal, iptalNedeni: neden);
+  }
+
+  @override
+  Future<void> sil(String id) async {
+    await _yaz();
+    kayitlar.remove(_bul(id));
+  }
+
+  @override
+  Future<void> takipEt(String ihaleId, {required String profilId}) async {
+    await _yaz();
+    _degistir(_bul(ihaleId), takipte: true);
+  }
+
+  @override
+  Future<void> takibiBirak(String ihaleId, {required String profilId}) async {
+    await _yaz();
+    _degistir(_bul(ihaleId), takipte: false);
+  }
+
+  void _degistir(
+    SahteIhale kayit, {
+    String? baslik,
+    IhaleDurumu? durum,
+    String? iptalNedeni,
+    bool? takipte,
+    List<String>? sartlar,
+  }) {
+    final eski = kayit.ihale;
+    kayit
+      ..sartlar = sartlar ?? kayit.sartlar
+      ..ihale = Ihale(
+        id: eski.id,
+        kurumId: eski.kurumId,
+        kurumAdi: eski.kurumAdi,
+        sehirAdi: eski.sehirAdi,
+        kategoriId: eski.kategoriId,
+        kategoriAdi: eski.kategoriAdi,
+        kategoriRengi: eski.kategoriRengi,
+        urunTuruId: eski.urunTuruId,
+        urunAdi: eski.urunAdi,
+        birim: eski.birim,
+        gorsel: eski.gorsel,
+        baslik: baslik ?? eski.baslik,
+        aciklama: eski.aciklama,
+        miktar: eski.miktar,
+        yayinTarihi: eski.yayinTarihi,
+        sonTarih: eski.sonTarih,
+        durum: durum ?? eski.durum,
+        kalanGun: eski.kalanGun,
+        iptalNedeni: iptalNedeni ?? eski.iptalNedeni,
+        takipte: takipte ?? eski.takipte,
+      );
   }
 }

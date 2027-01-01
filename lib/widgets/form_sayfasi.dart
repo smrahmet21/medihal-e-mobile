@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/hatalar.dart';
 import 'hata_kutusu.dart';
 import 'onay_penceresi.dart';
+import 'tehlikeli_dugme.dart';
 
 /// Formun gönderme dışındaki işlemi, örneğin silme. Kullanıcı [onay] penceresinde kabul ederse çalışır.
 typedef IkinciIslem = ({
@@ -157,7 +158,12 @@ class _FormSayfasiState extends State<FormSayfasi> {
                         child: _dugmeIci(_Islem.gonder, widget.gonderMetni),
                       ),
                       if (widget.ikinciIslem case final islem?)
-                        _ikinciDugme(islem),
+                        TehlikeliDugme(
+                          onPressed: _suren == null
+                              ? () => _ikinci(islem)
+                              : null,
+                          child: _dugmeIci(_Islem.ikinci, islem.metin),
+                        ),
                       ?widget.alt,
                     ],
                   ),
@@ -167,18 +173,6 @@ class _FormSayfasiState extends State<FormSayfasi> {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _ikinciDugme(IkinciIslem islem) {
-    final renk = Theme.of(context).colorScheme.error;
-    return OutlinedButton(
-      style: OutlinedButton.styleFrom(
-        foregroundColor: renk,
-        side: BorderSide(color: renk),
-      ),
-      onPressed: _suren == null ? () => _ikinci(islem) : null,
-      child: _dugmeIci(_Islem.ikinci, islem.metin),
     );
   }
 

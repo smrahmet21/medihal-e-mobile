@@ -91,6 +91,9 @@ abstract final class Dogrulama {
         : 'Telefon 10 ile 20 karakter arasında olmalı; rakam, boşluk ve + içerebilir.';
   }
 
+  /// İhalenin bir şartı (G23).
+  static String? sart(String? deger) => _uzunluk('Her şart', deger, 3, 300);
+
   static String? soru(String? deger) => _uzunluk('Soru', deger, 10, 500);
 
   static String? yanit(String? deger) => _uzunluk('Yanıt', deger, 1, 1000);

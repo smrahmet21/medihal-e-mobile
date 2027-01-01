@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Listeyi daraltan seçim kutusu. İlk seçenek süzgeci kaldırır.
-class SuzgecAlani extends StatelessWidget {
+class SuzgecAlani<T extends Object> extends StatelessWidget {
   const SuzgecAlani({
     required this.etiket,
     required this.secenekler,
@@ -12,16 +12,16 @@ class SuzgecAlani extends StatelessWidget {
 
   final String etiket;
 
-  /// Kimlik ve görünen ad, gösterilecek sırada.
-  final Map<int, String> secenekler;
+  /// Değer ve görünen ad, gösterilecek sırada.
+  final Map<T, String> secenekler;
 
   /// Seçeneklerden biri veya `null`.
-  final int? secili;
-  final ValueChanged<int?> secildi;
+  final T? secili;
+  final ValueChanged<T?> secildi;
 
   @override
   Widget build(BuildContext context) {
-    return DropdownButtonFormField<int?>(
+    return DropdownButtonFormField<T?>(
       initialValue: secili,
       isExpanded: true,
       menuMaxHeight: 400,
@@ -29,9 +29,9 @@ class SuzgecAlani extends StatelessWidget {
       decoration: InputDecoration(labelText: etiket),
       items: [
         const DropdownMenuItem(child: Text('Hepsi')),
-        for (final MapEntry(key: id, value: ad) in secenekler.entries)
+        for (final MapEntry(key: deger, value: ad) in secenekler.entries)
           DropdownMenuItem(
-            value: id,
+            value: deger,
             child: Text(ad, overflow: TextOverflow.ellipsis),
           ),
       ],

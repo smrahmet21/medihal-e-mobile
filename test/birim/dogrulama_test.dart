@@ -33,6 +33,7 @@ void main() {
   uzunlukSiniri('ad soyad', Dogrulama.adSoyad, 2, 120);
   uzunlukSiniri('kurum adı', Dogrulama.kurumAdi, 2, 120);
   uzunlukSiniri('firma adı', Dogrulama.firmaAdi, 2, 120);
+  uzunlukSiniri('G23 şart', Dogrulama.sart, 3, 300);
   uzunlukSiniri('soru', Dogrulama.soru, 10, 500);
   uzunlukSiniri('yanıt', Dogrulama.yanit, 1, 1000);
   uzunlukSiniri('G16 gerekçe', Dogrulama.gerekce, 10, 500);

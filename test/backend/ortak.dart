@@ -170,11 +170,12 @@ Future<DenemeIhalesi> ihaleAc({
       'p_sartlar': sartlar,
     },
   );
-  addTearDown(() => _ihaleSil(id, baslik));
+  addTearDown(() => ihaleTemizle(id, baslik));
   return (id: id, baslik: baslik);
 }
 
-Future<void> _ihaleSil(String id, String baslik) async {
+/// İhaleyi; teklifleri, sonucu ve işlem kayıtlarıyla birlikte siler.
+Future<void> ihaleTemizle(String id, String baslik) async {
   await servis.from('islem_kaydi').delete().eq('ihale_id', id);
   await servis.from('ihale_sonucu').delete().eq('ihale_id', id);
   await servis.from('teklif').delete().eq('ihale_id', id);
