@@ -18,11 +18,14 @@ final class UrunTuru {
     aktif: json['aktif'] as bool,
   );
 
+  /// Veritabanının kabul ettiği birimler.
+  static const birimler = ['adet', 'çift', 'kutu', 'şişe'];
+
   final int id;
   final int kategoriId;
   final String ad;
 
-  /// Miktarın birimi: çift, adet, kutu veya şişe.
+  /// Miktarın birimi, [birimler] içinden biri.
   final String birim;
 
   /// `assets/gorsel/` içindeki dosya adı.

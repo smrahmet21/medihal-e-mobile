@@ -3,7 +3,9 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medihale_mobil/core/hatalar.dart';
+import 'package:medihale_mobil/models/kategori.dart';
 import 'package:medihale_mobil/models/urun.dart';
+import 'package:medihale_mobil/models/urun_turu.dart';
 import 'package:medihale_mobil/repositories/firma_repository.dart';
 import 'package:medihale_mobil/repositories/katalog_repository.dart';
 import 'package:medihale_mobil/repositories/urun_repository.dart';
@@ -100,6 +102,226 @@ void main() {
         expect(tur.gorsel, endsWith('.jpg'), reason: tur.ad);
       }
     });
+  });
+
+  group('Kategori yönetimi', () {
+    late KatalogRepository yonetici;
+    setUpAll(() async {
+      yonetici = KatalogRepository(await giris(Hesap.yonetici));
+    });
+
+    /// Kategoriyi ve ürün türünü uygulamanın koduyla ekler, test bitince siler.
+    Future<({Kategori kategori, UrunTuru tur})> ekle() async {
+      final ad = 'Deneme ${DateTime.now().microsecondsSinceEpoch}${sayac++}';
+      addTearDown(() async {
+        for (final kayit in [
+          'Deneme %',
+          'Röntgen filmi %',
+          'Ultrason jeli %',
+        ]) {
+          await servis
+              .from('islem_kaydi')
+              .delete()
+              .or('islem.like.kategori.%,islem.like.urun_turu.%')
+              .like('aciklama', kayit);
+        }
+      });
+      await yonetici.kategoriKaydet(ad: ad, renk: '#1F5A9C');
+      final kategori = (await yonetici.kategoriler()).singleWhere(
+        (k) => k.ad == ad,
+      );
+      addTearDown(() => servis.from('kategori').delete().eq('id', kategori.id));
+      await yonetici.urunTuruKaydet(
+        kategoriId: kategori.id,
+        ad: 'Röntgen filmi',
+        birim: 'kutu',
+      );
+      addTearDown(
+        () => servis.from('urun_turu').delete().eq('kategori_id', kategori.id),
+      );
+      final tur = (await yonetici.urunTurleri()).singleWhere(
+        (t) => t.kategoriId == kategori.id,
+      );
+      return (kategori: kategori, tur: tur);
+    }
+
+    Future<Object?> ihaleDene(Kategori kategori, UrunTuru tur) async {
+      final kurum = await giris(Hesap.kurum1);
+      final baslik = 'Deneme İhalesi ${kategori.ad}';
+      final id = await kurum.rpc<String>(
+        'ihale_kaydet',
+        params: {
+          'p_id': null,
+          'p_baslik': baslik,
+          'p_aciklama': 'Kategori testi için açılmış ihale.',
+          'p_kategori_id': kategori.id,
+          'p_urun_turu_id': tur.id,
+          'p_miktar': 10,
+          'p_yayin_tarihi': gun(0),
+          'p_son_tarih': gun(3),
+          'p_sartlar': <String>[],
+        },
+      );
+      addTearDown(() => ihaleTemizle(id, baslik));
+      return id;
+    }
+
+    test('F06 yönetici kategori ve ürün türü ekler, düzenler', () async {
+      final (:kategori, :tur) = await ekle();
+      expect(
+        (kategori.renk, kategori.aktif, kategori.gorsel),
+        ('#1F5A9C', true, null),
+      );
+      expect((tur.ad, tur.birim, tur.aktif), ('Röntgen filmi', 'kutu', true));
+
+      await yonetici.kategoriKaydet(
+        id: kategori.id,
+        ad: '${kategori.ad} yeni',
+        renk: '#A3305A',
+      );
+      await yonetici.urunTuruKaydet(
+        id: tur.id,
+        kategoriId: kategori.id,
+        ad: 'Ultrason jeli',
+        birim: 'şişe',
+      );
+      final yeni = (await yonetici.kategoriler()).singleWhere(
+        (k) => k.id == kategori.id,
+      );
+      expect((yeni.ad, yeni.renk), ('${kategori.ad} yeni', '#A3305A'));
+      final yeniTur = (await yonetici.urunTurleri()).singleWhere(
+        (t) => t.id == tur.id,
+      );
+      expect((yeniTur.ad, yeniTur.birim), ('Ultrason jeli', 'şişe'));
+    });
+
+    test('aynı ad ikinci kez eklenemez', () async {
+      final (:kategori, :tur) = await ekle();
+      await expectLater(
+        yonetici.kategoriKaydet(ad: kategori.ad, renk: '#1F5A9C'),
+        throwsA(kuralHatasi('Bu adda bir kategori zaten var.')),
+      );
+      await expectLater(
+        yonetici.urunTuruKaydet(
+          kategoriId: kategori.id,
+          ad: tur.ad,
+          birim: 'adet',
+        ),
+        throwsA(kuralHatasi('Bu kategoride bu adda bir ürün türü zaten var.')),
+      );
+    });
+
+    test('sınırları ve birimleri veritabanı da uygular', () async {
+      final (:kategori, :tur) = await ekle();
+      for (final uzunluk in [1, 41]) {
+        await expectLater(
+          yonetici.kategoriKaydet(
+            id: kategori.id,
+            ad: 'a' * uzunluk,
+            renk: '#1F5A9C',
+          ),
+          throwsA(
+            kuralHatasi('Kategori adı 2 ile 40 karakter arasında olmalı.'),
+          ),
+        );
+      }
+      await expectLater(
+        yonetici.kategoriKaydet(id: kategori.id, ad: kategori.ad, renk: 'mavi'),
+        throwsA(kuralHatasi('Listeden bir renk seçin.')),
+      );
+      for (final uzunluk in [1, 61]) {
+        await expectLater(
+          yonetici.urunTuruKaydet(
+            id: tur.id,
+            kategoriId: kategori.id,
+            ad: 'a' * uzunluk,
+            birim: 'adet',
+          ),
+          throwsA(
+            kuralHatasi('Ürün türü adı 2 ile 60 karakter arasında olmalı.'),
+          ),
+        );
+      }
+      await expectLater(
+        yonetici.urunTuruKaydet(
+          id: tur.id,
+          kategoriId: kategori.id,
+          ad: tur.ad,
+          birim: 'metre',
+        ),
+        throwsA(kuralHatasi('Listeden bir birim seçin.')),
+      );
+      for (final birim in UrunTuru.birimler) {
+        await yonetici.urunTuruKaydet(
+          id: tur.id,
+          kategoriId: kategori.id,
+          ad: tur.ad,
+          birim: birim,
+        );
+      }
+    });
+
+    test(
+      'G3 pasif kategoriyle ihale açılamaz, eski ihale görünmeye devam eder',
+      () async {
+        final (:kategori, :tur) = await ekle();
+        final id = await ihaleDene(kategori, tur);
+
+        await yonetici.kategoriAktifligi(kategori.id, aktif: false);
+        await reddedilir(ihaleDene(kategori, tur), 'P0001', kural: 'G3');
+        final eski = await (await giris(Hesap.firma1))
+            .from('ihale_ozeti')
+            .select('kategori_adi')
+            .eq('id', id!)
+            .single();
+        expect(eski['kategori_adi'], kategori.ad);
+
+        await yonetici.kategoriAktifligi(kategori.id, aktif: true);
+        await ihaleTemizle(id as String, 'Deneme İhalesi ${kategori.ad}');
+        expect(await ihaleDene(kategori, tur), isNotNull);
+      },
+    );
+
+    test('pasif ürün türüyle ihale açılamaz', () async {
+      final (:kategori, :tur) = await ekle();
+      await yonetici.urunTuruAktifligi(tur.id, aktif: false);
+      await reddedilir(ihaleDene(kategori, tur), 'P0001', kural: 'G9');
+    });
+
+    test('kategoriyi yönetici de silemez', () async {
+      final (:kategori, :tur) = await ekle();
+      final istemci = await giris(Hesap.yonetici);
+      await yetkisiz(istemci.from('urun_turu').delete().eq('id', tur.id));
+      await yetkisiz(istemci.from('kategori').delete().eq('id', kategori.id));
+    });
+
+    for (final hesap in [Hesap.kurum1, Hesap.firma1, Hesap.denetci]) {
+      test('${hesap.name} kategori ve ürün türü yazamaz', () async {
+        final (:kategori, :tur) = await ekle();
+        final katalog = KatalogRepository(await giris(hesap));
+        for (final istek in [
+          () => katalog.kategoriKaydet(ad: 'Yetkisiz', renk: '#1F5A9C'),
+          () => katalog.kategoriKaydet(
+            id: kategori.id,
+            ad: 'Yetkisiz',
+            renk: '#1F5A9C',
+          ),
+          () => katalog.kategoriAktifligi(kategori.id, aktif: false),
+          () => katalog.urunTuruKaydet(
+            kategoriId: kategori.id,
+            ad: 'Yetkisiz tür',
+            birim: 'adet',
+          ),
+          () => katalog.urunTuruAktifligi(tur.id, aktif: false),
+        ]) {
+          await expectLater(istek(), throwsA(isA<YetkiHatasi>()));
+        }
+        final sonra = (await yonetici.kategoriler()).singleWhere(
+          (k) => k.id == kategori.id,
+        );
+        expect((sonra.ad, sonra.aktif), (kategori.ad, true));
+      });
+    }
   });
 
   group('Kendi ürünü', () {

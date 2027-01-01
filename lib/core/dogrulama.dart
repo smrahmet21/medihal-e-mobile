@@ -66,6 +66,12 @@ abstract final class Dogrulama {
   static String? sartAciklamasi(String? deger) =>
       _enCok('Şart açıklaması', deger, 300);
 
+  static String? kategoriAdi(String? deger) =>
+      _uzunluk('Kategori adı', deger, 2, 40);
+
+  static String? urunTuruAdi(String? deger) =>
+      _uzunluk('Ürün türü adı', deger, 2, 60);
+
   static String? urunAdi(String? deger) => _uzunluk('Ürün adı', deger, 2, 120);
 
   static String? urunAciklamasi(String? deger) =>

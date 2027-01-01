@@ -11,6 +11,7 @@ import 'package:medihale_mobil/models/hesap_durumu.dart';
 import 'package:medihale_mobil/models/ihale.dart';
 import 'package:medihale_mobil/models/ihale_durumu.dart';
 import 'package:medihale_mobil/models/kategori.dart';
+import 'package:medihale_mobil/models/kullanici.dart';
 import 'package:medihale_mobil/models/kurum.dart';
 import 'package:medihale_mobil/models/profil.dart';
 import 'package:medihale_mobil/models/rol.dart';
@@ -20,16 +21,19 @@ import 'package:medihale_mobil/models/teklif_araligi.dart';
 import 'package:medihale_mobil/models/teklif_sonucu.dart';
 import 'package:medihale_mobil/models/urun.dart';
 import 'package:medihale_mobil/models/urun_turu.dart';
+import 'package:medihale_mobil/models/yetki.dart';
 import 'package:medihale_mobil/repositories/firma_repository.dart';
 import 'package:medihale_mobil/repositories/ihale_repository.dart';
 import 'package:medihale_mobil/repositories/katalog_repository.dart';
+import 'package:medihale_mobil/repositories/kullanici_repository.dart';
 import 'package:medihale_mobil/repositories/profil_repository.dart';
+import 'package:medihale_mobil/repositories/rol_repository.dart';
 import 'package:medihale_mobil/repositories/teklif_repository.dart';
 import 'package:medihale_mobil/repositories/urun_repository.dart';
 import 'package:medihale_mobil/services/auth_service.dart';
 import 'package:medihale_mobil/uygulama.dart';
 
-import 'dokuman.dart';
+import 'dokuman.dart' as dokuman;
 import 'ekran.dart';
 
 /// Widget testlerinde Supabase'in yerine geçen parçalar.
@@ -41,6 +45,8 @@ class Sahte {
   final firma = SahteFirmaRepository();
   final ihale = SahteIhaleRepository();
   late final teklif = SahteTeklifRepository(ihale);
+  final kullanici = SahteKullaniciRepository();
+  late final rol = SahteRolRepository(kullanici);
 
   List<Override> get overrides => [
     authServiceProvider.overrideWithValue(auth),
@@ -50,6 +56,8 @@ class Sahte {
     firmaRepositoryProvider.overrideWithValue(firma),
     ihaleRepositoryProvider.overrideWithValue(ihale),
     teklifRepositoryProvider.overrideWithValue(teklif),
+    kullaniciRepositoryProvider.overrideWithValue(kullanici),
+    rolRepositoryProvider.overrideWithValue(rol),
   ];
 
   /// Uygulamanın tamamını sahte parçalarla açar.
@@ -82,7 +90,7 @@ class Sahte {
       ..durum = durum
       ..rol = rol
       ..not = not
-      ..yetkiler = yetkiler ?? rolYetkileri()[rol]!
+      ..yetkiler = yetkiler ?? dokuman.rolYetkileri()[rol]!
       ..kurulusId =
           kurulusId ??
           switch (rol) {
@@ -297,8 +305,12 @@ const sahteSehirler = [
 
 class SahteKatalogRepository implements KatalogRepository {
   Object? hata;
+
+  /// Dolu ise ekleme ve güncelleme bu hatayla biter.
+  Object? yazmaHatasi;
   int okunma = 0;
   List<Kategori> liste = const [cerrahi, laboratuvar, pasifKategori];
+  List<UrunTuru> turler = const [eldiven, makas, biyokimyaKiti, pasifTur];
 
   @override
   Future<List<Sehir>> sehirler() async {
@@ -316,7 +328,247 @@ class SahteKatalogRepository implements KatalogRepository {
   @override
   Future<List<UrunTuru>> urunTurleri() async {
     if (hata case final hata?) throw hata;
-    return const [eldiven, makas, biyokimyaKiti, pasifTur];
+    return turler;
+  }
+
+  void _yaz() {
+    if (yazmaHatasi case final hata?) throw hata;
+  }
+
+  @override
+  Future<void> kategoriKaydet({
+    int? id,
+    required String ad,
+    required String renk,
+  }) async {
+    _yaz();
+    final eski = liste.where((kategori) => kategori.id == id).firstOrNull;
+    final yeni = Kategori(
+      id: id ?? liste.length + 1,
+      ad: ad,
+      renk: renk,
+      gorsel: eski?.gorsel,
+      aktif: eski?.aktif ?? true,
+    );
+    liste = [
+      for (final kategori in liste) kategori == eski ? yeni : kategori,
+      if (eski == null) yeni,
+    ];
+  }
+
+  @override
+  Future<void> kategoriAktifligi(int id, {required bool aktif}) async {
+    _yaz();
+    liste = [
+      for (final kategori in liste)
+        kategori.id != id
+            ? kategori
+            : Kategori(
+                id: id,
+                ad: kategori.ad,
+                renk: kategori.renk,
+                gorsel: kategori.gorsel,
+                aktif: aktif,
+              ),
+    ];
+  }
+
+  @override
+  Future<void> urunTuruKaydet({
+    int? id,
+    required int kategoriId,
+    required String ad,
+    required String birim,
+  }) async {
+    _yaz();
+    final eski = turler.where((tur) => tur.id == id).firstOrNull;
+    final yeni = UrunTuru(
+      id: id ?? 100 + turler.length,
+      kategoriId: kategoriId,
+      ad: ad,
+      birim: birim,
+      gorsel: eski?.gorsel,
+      aktif: eski?.aktif ?? true,
+    );
+    turler = [
+      for (final tur in turler) tur == eski ? yeni : tur,
+      if (eski == null) yeni,
+    ];
+  }
+
+  @override
+  Future<void> urunTuruAktifligi(int id, {required bool aktif}) async {
+    _yaz();
+    turler = [
+      for (final tur in turler)
+        tur.id != id
+            ? tur
+            : UrunTuru(
+                id: id,
+                kategoriId: tur.kategoriId,
+                ad: tur.ad,
+                birim: tur.birim,
+                gorsel: tur.gorsel,
+                aktif: aktif,
+              ),
+    ];
+  }
+}
+
+/// Hesapları bellekte tutar. Sıra eklenme sırasıdır, gerçeğinde veritabanı sıralar.
+class SahteKullaniciRepository implements KullaniciRepository {
+  final _hesaplar = <Kullanici>[];
+
+  /// Dolu ise okuma, sonraki sayfa veya yazma bu hatayla biter.
+  Object? hata;
+  Object? devamHatasi;
+  Object? yazmaHatasi;
+
+  /// Dolu ise liste okuması veya yazma bu tamamlanana kadar bekler.
+  Completer<void>? bekleyenListe;
+  Completer<void>? bekleyenYazma;
+
+  /// Son askıya almada yazılan neden.
+  String? neden;
+
+  /// Kimlik verilmezse `hesap-1`den başlar.
+  void koy(
+    Rol rol, {
+    String? id,
+    HesapDurumu durum = HesapDurumu.beklemede,
+    String adSoyad = 'Ayşe Yılmaz',
+    String? kurulus,
+    String? eposta,
+    String? telefon,
+    String? not,
+  }) {
+    final kurulusu = rol == Rol.kurum || rol == Rol.firma;
+    final no = _hesaplar.length + 1;
+    _hesaplar.add(
+      Kullanici(
+        id: id ?? 'hesap-$no',
+        adSoyad: adSoyad,
+        eposta: eposta ?? 'hesap$no@ornek.test',
+        telefon: telefon,
+        vergiNo: kurulusu ? '1234567890' : null,
+        rol: rol,
+        durum: durum,
+        durumNotu: not,
+        kurulusAdi: kurulusu ? kurulus ?? 'Kuruluş $no' : null,
+        sehirAdi: kurulusu ? 'İstanbul' : null,
+        olusturuldu: DateTime(2027, 1, 4, 9),
+      ),
+    );
+  }
+
+  /// Başka bir yöneticinin yaptığı değişiklik gibi, uygulamanın haberi olmaz.
+  void degistir(String id, {HesapDurumu? durum, String? not, Rol? rol}) {
+    final sira = _hesaplar.indexWhere((hesap) => hesap.id == id);
+    final eski = _hesaplar[sira];
+    _hesaplar[sira] = Kullanici(
+      id: eski.id,
+      adSoyad: eski.adSoyad,
+      eposta: eski.eposta,
+      telefon: eski.telefon,
+      vergiNo: eski.vergiNo,
+      rol: rol ?? eski.rol,
+      durum: durum ?? eski.durum,
+      durumNotu: durum == null ? eski.durumNotu : not,
+      kurulusAdi: eski.kurulusAdi,
+      sehirAdi: eski.sehirAdi,
+      olusturuldu: eski.olusturuldu,
+    );
+  }
+
+  Kullanici bul(String id) => _hesaplar.firstWhere(
+    (hesap) => hesap.id == id,
+    orElse: () => throw const KuralHatasi('Bu hesap bulunamadı.'),
+  );
+
+  @override
+  Future<List<Kullanici>> kullanicilar(
+    HesapDurumu durum, {
+    int atla = 0,
+  }) async {
+    await bekleyenListe?.future;
+    if (hata case final hata?) throw hata;
+    if (atla > 0) {
+      if (devamHatasi case final hata?) throw hata;
+    }
+    return _hesaplar
+        .where((hesap) => hesap.durum == durum)
+        .skip(atla)
+        .take(KullaniciRepository.sayfaBoyu)
+        .toList();
+  }
+
+  @override
+  Future<int> sayisi(HesapDurumu durum) async {
+    if (hata case final hata?) throw hata;
+    return _hesaplar.where((hesap) => hesap.durum == durum).length;
+  }
+
+  @override
+  Future<Kullanici> kullanici(String id) async {
+    if (hata case final hata?) throw hata;
+    return bul(id);
+  }
+
+  @override
+  Future<void> durumDegistir(
+    String id,
+    HesapDurumu durum, {
+    String? neden,
+  }) async {
+    await bekleyenYazma?.future;
+    if (yazmaHatasi case final hata?) throw hata;
+    this.neden = neden;
+    degistir(id, durum: durum, not: neden);
+  }
+}
+
+/// Başlangıç yetkileri docs/06 tablosundan gelir.
+class SahteRolRepository implements RolRepository {
+  SahteRolRepository(this._kullanicilar);
+
+  final SahteKullaniciRepository _kullanicilar;
+  final RolYetkileri yetkileri = dokuman.rolYetkileri();
+
+  Object? hata;
+  Object? yazmaHatasi;
+  Completer<void>? bekleyenYazma;
+
+  final istekler = <({Rol rol, String yetki, bool acik})>[];
+
+  @override
+  Future<List<YetkiTanimi>> yetkiler() async {
+    if (hata case final hata?) throw hata;
+    return dokuman.yetkiTablosu();
+  }
+
+  @override
+  Future<RolYetkileri> rolYetkileri() async => {...yetkileri};
+
+  @override
+  Future<void> yetkiDegistir(
+    Rol rol,
+    String yetki, {
+    required bool acik,
+  }) async {
+    istekler.add((rol: rol, yetki: yetki, acik: acik));
+    await bekleyenYazma?.future;
+    if (yazmaHatasi case final hata?) throw hata;
+    yetkileri[rol] = {
+      ...yetkileri[rol]!.where((kod) => kod != yetki),
+      if (acik) yetki,
+    };
+  }
+
+  @override
+  Future<void> rolDegistir(String profilId, Rol rol) async {
+    await bekleyenYazma?.future;
+    if (yazmaHatasi case final hata?) throw hata;
+    _kullanicilar.degistir(profilId, rol: rol);
   }
 }
 

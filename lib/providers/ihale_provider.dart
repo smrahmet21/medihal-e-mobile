@@ -10,65 +10,27 @@ import '../models/rol.dart';
 import '../models/teklif_sonucu.dart';
 import '../repositories/ihale_repository.dart';
 import 'oturum_provider.dart';
+import 'sayfali_liste.dart';
 import 'urun_provider.dart';
-
-/// Yüklenen sayfalar tek listede durur.
-typedef IhaleSayfalari = ({
-  List<Ihale> ihaleler,
-  bool devamiVar,
-
-  /// Son denemede devamı okunamadıysa doludur, yüklenenler listede kalır.
-  Object? devamHatasi,
-});
 
 /// E05 listesi. Her süzgecin durumu ayrıdır, bu yüzden önceki süzgecin geç gelen yanıtı
 /// ekrandaki listeye karışmaz.
 final ihalelerProvider = AsyncNotifierProvider.autoDispose
-    .family<IhalelerNotifier, IhaleSayfalari, IhaleSuzgeci>(
+    .family<IhalelerNotifier, SayfaliListe<Ihale>, IhaleSuzgeci>(
       IhalelerNotifier.new,
     );
 
-class IhalelerNotifier extends AsyncNotifier<IhaleSayfalari> {
+class IhalelerNotifier extends SayfaliNotifier<Ihale> {
   IhalelerNotifier(this.suzgec);
 
   final IhaleSuzgeci suzgec;
 
   @override
-  Future<IhaleSayfalari> build() async {
-    ref.watch(kullaniciKimligiProvider);
-    return _ekle(
-      const [],
-      await ref.watch(ihaleRepositoryProvider).ara(suzgec),
-    );
-  }
+  int get sayfaBoyu => IhaleRepository.sayfaBoyu;
 
-  Future<void> devaminiYukle() async {
-    final yuklenen = state.requireValue.ihaleler;
-    // Beklerken liste yenilendiyse gelen sayfa artık eskisinin devamıdır.
-    bool gecerli() => ref.mounted && identical(state.value?.ihaleler, yuklenen);
-
-    state = AsyncData((ihaleler: yuklenen, devamiVar: true, devamHatasi: null));
-    try {
-      final sayfa = await ref
-          .read(ihaleRepositoryProvider)
-          .ara(suzgec, atla: yuklenen.length);
-      if (gecerli()) state = AsyncData(_ekle(yuklenen, sayfa));
-    } on UygulamaHatasi catch (hata) {
-      if (gecerli()) {
-        state = AsyncData((
-          ihaleler: yuklenen,
-          devamiVar: true,
-          devamHatasi: hata,
-        ));
-      }
-    }
-  }
-
-  IhaleSayfalari _ekle(List<Ihale> onceki, List<Ihale> sayfa) => (
-    ihaleler: [...onceki, ...sayfa],
-    devamiVar: sayfa.length == IhaleRepository.sayfaBoyu,
-    devamHatasi: null,
-  );
+  @override
+  Future<List<Ihale>> sayfa(int atla) =>
+      ref.read(ihaleRepositoryProvider).ara(suzgec, atla: atla);
 }
 
 /// E06 ve ihale düzenleme formu kullanır.

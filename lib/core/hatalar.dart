@@ -110,11 +110,11 @@ final _kisitlar = {
   'firma_ad_uzunlugu': KuralHatasi(uzunlukMesaji('Firma adı', 2, 120)),
   'firma_tanitim_uzunlugu': KuralHatasi(enCokMesaji('Tanıtım', 1000)),
   'kategori_ad_uzunlugu': KuralHatasi(uzunlukMesaji('Kategori adı', 2, 40)),
-  'kategori_ad_benzersiz': const KuralHatasi('Bu adda bir kategori var.'),
+  'kategori_ad_benzersiz': const KuralHatasi('Bu adda bir kategori zaten var.'),
   'kategori_renk_bicimi': const KuralHatasi('Listeden bir renk seçin.'),
   'urun_turu_ad_uzunlugu': KuralHatasi(uzunlukMesaji('Ürün türü adı', 2, 60)),
   'urun_turu_ad_benzersiz': const KuralHatasi(
-    'Bu kategoride bu adda bir ürün türü var.',
+    'Bu kategoride bu adda bir ürün türü zaten var.',
   ),
   'urun_turu_birim_gecerli': const KuralHatasi('Listeden bir birim seçin.'),
   'urun_ad_uzunlugu': KuralHatasi(uzunlukMesaji('Ürün adı', 2, 120)),

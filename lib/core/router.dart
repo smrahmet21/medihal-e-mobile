@@ -27,6 +27,10 @@ import '../screens/teklif/kazanan_screen.dart';
 import '../screens/teklif/teklif_detay_screen.dart';
 import '../screens/teklif/teklif_formu_screen.dart';
 import '../screens/teklif/tekliflerim_screen.dart';
+import '../screens/yonetim/kategoriler_screen.dart';
+import '../screens/yonetim/kullanici_detay_screen.dart';
+import '../screens/yonetim/kullanicilar_screen.dart';
+import '../screens/yonetim/roller_screen.dart';
 import '../widgets/uygulama_iskeleti.dart';
 import 'yetkiler.dart';
 
@@ -73,13 +77,11 @@ final ekranlar = <String, GoRouterWidgetBuilder>{
   '/teklifler/:id': (_, durum) =>
       TeklifDetayScreen(teklifId: durum.pathParameters['id']!), // E23
   '/takip': (_, _) => const TakipEttiklerimScreen(), // E24
-  '/yonetim/kullanicilar': (_, _) =>
-      const GeciciScreen('Kullanıcılar', sekme: true), // E25
-  '/yonetim/kullanicilar/:id': (_, _) =>
-      const GeciciScreen('Kullanıcı Detayı'), // E26
-  '/yonetim/roller': (_, _) => const GeciciScreen('Roller ve Yetkiler'), // E27
-  '/yonetim/kategoriler': (_, _) =>
-      const GeciciScreen('Kategoriler ve Ürün Türleri'), // E28
+  '/yonetim/kullanicilar': (_, _) => const KullanicilarScreen(), // E25
+  '/yonetim/kullanicilar/:id': (_, durum) =>
+      KullaniciDetayScreen(kullaniciId: durum.pathParameters['id']!), // E26
+  '/yonetim/roller': (_, _) => const RollerScreen(), // E27
+  '/yonetim/kategoriler': (_, _) => const KategorilerScreen(), // E28
   '/denetim/kayitlar': (_, _) => const GeciciScreen('İşlem Kayıtları'), // E29
   '/raporlar': (_, _) => const GeciciScreen('Raporlar', sekme: true), // E30
 };

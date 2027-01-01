@@ -25,7 +25,9 @@ Tablolar: `profil`, `kurum`, `firma`, `rol`.
 
 - Sekmeler: Onay bekleyen (sayısıyla), Onaylı, Askıda.
 - Ad, kuruluş veya e-postaya göre arama, role göre süzme.
-- Onay bekleyenler eskiden yeniye sıralanır. Boş durum: "Onay bekleyen hesap yok."
+- Onay bekleyenler eskiden yeniye, diğer iki sekme ad soyada göre sıralanır. Boş durum: "Onay bekleyen hesap yok."
+- Kartta ad soyad, altında kuruluş, e-posta ve rol yazar. Onay bekleyende kayıt tarihi de görünür.
+- 30'ar yüklenir, aşağı indikçe devamı gelir. Arama veya süzgeç sonucu azaltınca kalan sayfalar da yüklenir, yoksa henüz inmemiş hesap bulunamazdı.
 
 ### E26 Kullanıcı Detayı
 
@@ -39,6 +41,7 @@ Tablolar: `profil`, `kurum`, `firma`, `rol`.
 | Askıda | Askıdan çıkar |
 
 - Reddet ve Askıya al neden ister. Kullanıcı bu nedeni E03'te görür. Reddedilen hesap askıda durumuna geçer.
+- Onayla düğmesi, kuruluş adını ve vergi numarasını son kez gösterip sorar. Askıdan çıkarma sormaz, çünkü geri alınabilir.
 - Denetçi ve yönetici hesabında "Yönetici yap" veya "Yöneticilikten çıkar" bulunur ([role-management](role-management.md)).
 - Yönetici kendi hesabını açarsa düğme yoktur, "Kendi hesabınızı değiştiremezsiniz." yazar.
 

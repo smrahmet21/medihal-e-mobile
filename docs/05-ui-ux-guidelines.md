@@ -101,20 +101,21 @@ Durum yalnızca renkle değil, yazıyla da belirtilir. Uygulama açık temalıd�
 | `UcDurum` | `AsyncValue` alır; yükleniyor, hata ve boş durumlarını gösterir, doluysa içeriği çizer |
 | `BosDurum` | Kısa açıklama ve varsa sonraki adımın düğmesi |
 | `HataKutusu` | Hata mesajı ve Yeniden dene düğmesi |
-| `FormSayfasi` | Bütün formların yerleşimi ve gönderme davranışı. Aşağıdaki "Formlar" kurallarını uygular. Silme gibi ikinci bir işlemi olabilir |
+| `FormSayfasi` | Bütün formların yerleşimi ve gönderme davranışı. Aşağıdaki "Formlar" kurallarını uygular. Silme gibi ikinci bir işlemi olabilir. Kısa formlar `formuAlttanAc` ile alttan açılır |
 | `SifreAlani` | Göster/gizle düğmesi olan şifre alanı |
 | `SehirAlani` | Veritabanından gelen şehir listesi |
 | `TarihAlani` | Dokununca takvim açan alan. İzin verilmeyen günler seçilemez |
 | `KartListesi` | Başlıklı gruplar halinde kartlar. Geniş ekranda iki sütun olur, aşağı çekince yenilenir |
+| `DevamGostergesi` | Sayfa sayfa yüklenen listenin sonundaki gösterge. Görününce sonraki sayfayı ister, hata olursa Yeniden dene düğmesi gösterir |
 | `AramaKutusu`, `SuzgecAlani` | Listelerin üstündeki arama ve seçim kutuları |
 | `UrunKarti` | Ürünün adı ve açıklaması. Kartlar kategori başlığı altında toplanır |
 | `IhaleKarti` | Görsel, başlık, kurum, ürün ve miktar, durum, kalan gün |
 | `TeklifKarti` | Başlık, birim fiyat, toplam ve etiketler. Tekliflerim ve Gelen Teklifler kullanır |
 | `UrunGorseli` | Ürün türünün veya kategorinin fotoğrafı. Yoksa simge gösterir |
-| `DurumEtiketi`, `KategoriEtiketi`, `UyariEtiketi`, `SonucEtiketi`, `KazananEtiketi`, `BilgiEtiketi` | Renkli küçük etiket |
+| `DurumEtiketi`, `KategoriEtiketi`, `UyariEtiketi`, `SonucEtiketi`, `KazananEtiketi`, `HesapEtiketi`, `BilgiEtiketi` | Renkli küçük etiket |
 | `BolumKarti` | Detay sayfalarındaki başlıklı kutu |
 | `BilgiSatiri` | Etiket ve değer |
-| `AltIslemler` | Detay sayfasının altında sabit duran düğmeler |
+| `AltIslemler` | Detay sayfasının altında sabit duran düğmeler ve varsa açıklaması |
 | `SecimAlani` | Formda seçeneklerden birini işaretleten alan |
 | `AralikKarti` | Alt, orta, üst fiyat |
 | `OnayPenceresi` | Geri alınamayan işlemlerden önce sorar |
@@ -138,7 +139,7 @@ Durum yalnızca renkle değil, yazıyla da belirtilir. Uygulama açık temalıd�
 - Gönderirken düğme kapanır ve gösterge döner. Böylece iki kez gönderilmez.
 - Para alanı sayı klavyesi açar, `48,50` kabul eder, binlik ayırıcı kabul etmez.
 - Değiştirilmiş form kapatılırken sorulur.
-- Silme, geri çekme ve kazanan seçme `OnayPenceresi`, ihale iptali `NedenPenceresi` ister.
+- Silme, geri çekme, kazanan seçme, hesap onayı, yetki kaldırma ve pasif yapma `OnayPenceresi`; ihale iptali, hesap reddi ve askıya alma `NedenPenceresi` ister.
 
 ## Yazım
 

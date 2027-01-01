@@ -186,7 +186,10 @@ Future<void> ihaleTemizle(String id, String baslik) async {
   await servis.from('teklif').delete().eq('ihale_id', id);
   await servis.from('ihale').delete().eq('id', id);
   // Silme işlemi, ihale kimliği boş bir kayıt daha üretir.
-  await servis.from('islem_kaydi').delete().like('aciklama', '$baslik%');
+  await servis
+      .from('islem_kaydi')
+      .delete()
+      .eq('aciklama', '$baslik ihalesini sildi.');
 }
 
 /// İhaleyi dün kapanmış yapar.

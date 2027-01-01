@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/tema.dart';
+import '../models/hesap_durumu.dart';
 import '../models/ihale_durumu.dart';
 import '../models/teklif_sonucu.dart';
 
@@ -37,6 +38,23 @@ class SonucEtiketi extends StatelessWidget {
       TeklifSonucu.bekliyor => renkler.yakinda,
       TeklifSonucu.kazandi => renkler.acik,
       TeklifSonucu.kaybetti => renkler.kapali,
+    });
+  }
+}
+
+/// Hesabın durumu, yalnızca yönetici görür (docs/modules/user-management.md "E26").
+class HesapEtiketi extends StatelessWidget {
+  const HesapEtiketi(this.durum, {super.key});
+
+  final HesapDurumu durum;
+
+  @override
+  Widget build(BuildContext context) {
+    final renkler = DurumRenkleri.of(context);
+    return _Etiket(durum.ad, switch (durum) {
+      HesapDurumu.beklemede => renkler.yakinda,
+      HesapDurumu.onayli => renkler.acik,
+      HesapDurumu.askida => renkler.iptal,
     });
   }
 }

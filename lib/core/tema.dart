@@ -11,6 +11,16 @@ abstract final class Renkler {
   static const soluk = Color(0xFF4C6063);
   static const cizgi = Color(0xFFC9D8D8);
 
+  /// Kategori formunda seçilebilen renkler ve adları (docs/04 "Sabit kategoriler").
+  static const kategoriler = <String, String>{
+    '#0F6B70': 'Turkuaz',
+    '#1F5A9C': 'Mavi',
+    '#6A3F9C': 'Mor',
+    '#2C7038': 'Yeşil',
+    '#9A4D08': 'Kahverengi',
+    '#A3305A': 'Pembe',
+  };
+
   /// Kategori rengi veritabanında `#0F6B70` biçiminde saklanır.
   static Color koddan(String kod) =>
       Color(0xFF000000 | int.parse(kod.substring(1), radix: 16));

@@ -53,7 +53,7 @@ void main() {
         message: 'duplicate key value violates unique constraint "kategori_ad_benzersiz"',
         code: '23505',
       );
-      expect(hatayaCevir(hata), kuralHatasi('Bu adda bir kategori var.'));
+      expect(hatayaCevir(hata), kuralHatasi('Bu adda bir kategori zaten var.'));
     });
 
     test('23503: teklifte kullanılan ürün silinemez', () {
@@ -103,6 +103,8 @@ void main() {
       'ihale_sonucu_gerekce_uzunlugu': Dogrulama.gerekce(''),
       'teklif_fiyat_siniri': Dogrulama.birimFiyat('0'),
       'teklif_teslim_gunu_siniri': Dogrulama.teslimGunu('0'),
+      'kategori_ad_uzunlugu': Dogrulama.kategoriAdi(''),
+      'urun_turu_ad_uzunlugu': Dogrulama.urunTuruAdi(''),
       'urun_ad_uzunlugu': Dogrulama.urunAdi(''),
       'urun_aciklama_uzunlugu': Dogrulama.urunAciklamasi(''),
       'profil_ad_soyad_uzunlugu': Dogrulama.adSoyad(''),

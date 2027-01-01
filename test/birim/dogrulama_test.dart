@@ -28,6 +28,8 @@ void main() {
 
   uzunlukSiniri('G1 başlık', Dogrulama.baslik, 3, 150);
   uzunlukSiniri('G2 açıklama', Dogrulama.aciklama, 10, 2000);
+  uzunlukSiniri('kategori adı', Dogrulama.kategoriAdi, 2, 40);
+  uzunlukSiniri('ürün türü adı', Dogrulama.urunTuruAdi, 2, 60);
   uzunlukSiniri('ürün adı', Dogrulama.urunAdi, 2, 120);
   uzunlukSiniri('ürün açıklaması', Dogrulama.urunAciklamasi, 1, 500);
   uzunlukSiniri('ad soyad', Dogrulama.adSoyad, 2, 120);

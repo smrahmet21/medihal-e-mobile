@@ -5,10 +5,10 @@ import 'hata_kutusu.dart';
 import 'onay_penceresi.dart';
 import 'tehlikeli_dugme.dart';
 
-/// Formun gönderme dışındaki işlemi, örneğin silme. Kullanıcı [onay] penceresinde kabul ederse çalışır.
+/// Formun gönderme dışındaki işlemi, örneğin silme. [onay] varsa önce sorulur.
 typedef IkinciIslem = ({
   String metin,
-  OnayPenceresi onay,
+  OnayPenceresi? onay,
   Future<void> Function() calistir,
 });
 
@@ -18,6 +18,15 @@ void formuKapat(BuildContext context, String mesaj, {Object? sonuc}) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mesaj)));
   Navigator.pop(context, sonuc);
 }
+
+/// [FormSayfasi.alttan] verilmiş kısa formu, açık sayfanın üstünde alttan açar.
+Future<void> formuAlttanAc(BuildContext context, Widget form) =>
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => form,
+    );
 
 /// Bütün formların ortak yerleşimi ve gönderme davranışı (docs/05 "Formlar").
 ///
@@ -34,6 +43,7 @@ class FormSayfasi extends StatefulWidget {
     this.ust,
     this.alt,
     this.kapatirkenSor = true,
+    this.alttan = false,
     super.key,
   });
 
@@ -55,6 +65,9 @@ class FormSayfasi extends StatefulWidget {
 
   /// Değiştirilmiş form kapatılırken sorulsun mu?
   final bool kapatirkenSor;
+
+  /// Form tam sayfa değil, [formuAlttanAc] ile açılan bir parçadır.
+  final bool alttan;
 
   @override
   State<FormSayfasi> createState() => _FormSayfasiState();
@@ -94,9 +107,10 @@ class _FormSayfasiState extends State<FormSayfasi> {
 
   Future<void> _ikinci(IkinciIslem islem) async {
     FocusManager.instance.primaryFocus?.unfocus();
-    if (await islem.onay.sor(context) && mounted) {
-      await _calistir(_Islem.ikinci, islem.calistir);
+    if (islem.onay case final onay?) {
+      if (!await onay.sor(context) || !mounted) return;
     }
+    await _calistir(_Islem.ikinci, islem.calistir);
   }
 
   Future<void> _calistir(_Islem islem, Future<void> Function() calistir) async {
@@ -130,58 +144,78 @@ class _FormSayfasiState extends State<FormSayfasi> {
 
   @override
   Widget build(BuildContext context) {
-    final hata = _hata;
     return PopScope(
       canPop: _suren == null && !(widget.kapatirkenSor && _degisti),
       onPopInvokedWithResult: (kapandi, _) {
         if (!kapandi && _suren == null) _kapat();
       },
-      child: Scaffold(
-        appBar: widget.baslik == null
-            ? null
-            : AppBar(title: Text(widget.baslik!)),
-        body: SafeArea(
-          child: SingleChildScrollView(
-            controller: _kaydirma,
-            padding: const EdgeInsets.all(16),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 560),
-                child: Form(
-                  key: _form,
-                  // Hata gönderince görünür, alan düzeltilince kendiliğinden silinir.
-                  autovalidateMode: AutovalidateMode.onUserInteractionIfError,
-                  onChanged: () {
-                    if (!_degisti) setState(() => _degisti = true);
-                  },
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 16,
-                    children: [
-                      ?widget.ust,
-                      if (hata != null) HataKutusu(hata: hata),
-                      ...widget.alanlar,
-                      FilledButton(
-                        onPressed: _suren == null ? _gonder : null,
-                        child: _dugmeIci(_Islem.gonder, widget.gonderMetni),
+      child: widget.alttan
+          ? Padding(
+              // Klavye açılınca form onun üstüne çıkar.
+              padding: MediaQuery.viewInsetsOf(context),
+              child: _govde(),
+            )
+          : Scaffold(
+              appBar: widget.baslik == null
+                  ? null
+                  : AppBar(title: Text(widget.baslik!)),
+              body: _govde(),
+            ),
+    );
+  }
+
+  Widget _govde() {
+    final hata = _hata;
+    return SafeArea(
+      child: SingleChildScrollView(
+        controller: _kaydirma,
+        padding: const EdgeInsets.all(16),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Form(
+              key: _form,
+              // Hata gönderince görünür, alan düzeltilince kendiliğinden silinir.
+              autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+              onChanged: () {
+                if (!_degisti) setState(() => _degisti = true);
+              },
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 16,
+                children: [
+                  if (widget.baslik case final baslik? when widget.alttan)
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        baslik,
+                        style: Theme.of(context).textTheme.titleLarge,
                       ),
-                      if (widget.ikinciIslem case final islem?)
-                        TehlikeliDugme(
-                          onPressed: _suren == null
-                              ? () => _ikinci(islem)
-                              : null,
-                          child: _dugmeIci(_Islem.ikinci, islem.metin),
-                        ),
-                      ?widget.alt,
-                    ],
+                    ),
+                  ?widget.ust,
+                  if (hata != null) HataKutusu(hata: hata),
+                  ...widget.alanlar,
+                  FilledButton(
+                    onPressed: _suren == null ? _gonder : null,
+                    child: _dugmeIci(_Islem.gonder, widget.gonderMetni),
                   ),
-                ),
+                  if (widget.ikinciIslem case final islem?) _ikinciDugme(islem),
+                  ?widget.alt,
+                ],
               ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  Widget _ikinciDugme(IkinciIslem islem) {
+    final basilinca = _suren == null ? () => _ikinci(islem) : null;
+    final icerik = _dugmeIci(_Islem.ikinci, islem.metin);
+    return islem.onay == null
+        ? OutlinedButton(onPressed: basilinca, child: icerik)
+        : TehlikeliDugme(onPressed: basilinca, child: icerik);
   }
 
   Widget _dugmeIci(_Islem islem, String metin) => _suren == islem

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:medihale_mobil/models/rol.dart';
+import 'package:medihale_mobil/models/yetki.dart';
 
 /// Beklenen değerleri dokümandaki tablolardan okur. Böylece doküman ile kod ayrılırsa test kalır.
 
@@ -43,6 +44,29 @@ Map<Rol, Set<String>> rolYetkileri() {
   }
   return sonuc;
 }
+
+/// Veritabanındaki `yetki` tablosunun başlangıç satırları.
+List<YetkiTanimi> yetkiTablosu() {
+  final sql = File('supabase/migrations/0006_sabit_veri.sql')
+      .readAsStringSync();
+  final yetkiler = sql.split('insert into public.yetki').last.split(';').first;
+  return [
+    for (final satir in RegExp(
+      r"\('([^']+)', '([^']+)', '([^']+)'\)",
+    ).allMatches(yetkiler))
+      YetkiTanimi(kod: satir[1]!, ad: satir[2]!, modul: satir[3]!),
+  ];
+}
+
+/// docs/modules/role-management.md "E27": her yetkinin verilebileceği roller.
+Map<String, Set<Rol>> verilebilirRolTablosu() => {
+  for (final satir in _satirlar('docs/modules/role-management.md'))
+    if (satir.length == 2)
+      for (final kod in RegExp('`([a-z]+[.][a-z]+)`').allMatches(satir.first))
+        kod[1]!: satir.last == 'Hepsi'
+            ? Rol.values.toSet()
+            : _roller(satir.last),
+};
 
 /// Markdown tablo satırlarının hücreleri.
 Iterable<List<String>> _satirlar(String dosya) sync* {

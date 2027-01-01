@@ -30,6 +30,13 @@ void main() {
     }, beklenen);
   });
 
+  test('seçilebilen kategori renkleri docs/04 tablosuyla aynıdır', () {
+    expect(
+      Renkler.kategoriler.keys,
+      unorderedEquals(kategoriRenkleri().values),
+    );
+  });
+
   testWidgets('düğmeler görünürde de en az 48 dp yüksekliktedir', (
     tester,
   ) async {

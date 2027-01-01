@@ -24,14 +24,14 @@ Gereksinimden prompt'a, prompt'tan koda ve teste giden yol. Kod ve test sütunla
 | İşlev | Prompt | Ana kod dosyaları (`lib/`) | Test |
 |---|---|---|---|
 | F01, F02 | [authentication](prompts/authentication.md) | `services/auth_service.dart`, `providers/oturum_provider.dart`, `screens/giris/` | `test/birim/router_test.dart`, `oturum_provider_test.dart`, `test/widget/giris_test.dart`, `uygulama_test.dart`, `test/backend/oturum_test.dart`, `hesap_test.dart` |
-| F03 | [user-management](prompts/user-management.md) | `repositories/kullanici_repository.dart`, `screens/yonetim/` | `test/backend/hesap_test.dart` |
+| F03 | [user-management](prompts/user-management.md) | `repositories/kullanici_repository.dart`, `providers/yonetim_provider.dart`, `screens/yonetim/kullanicilar_screen.dart`, `kullanici_detay_screen.dart` | `test/birim/yonetim_test.dart`, `test/widget/kullanici_test.dart`, `test/backend/kullanici_test.dart`, `hesap_test.dart` |
 | F04, F05 | [profile-settings](prompts/profile-settings.md) | `repositories/profil_repository.dart`, `providers/profil_provider.dart`, `screens/profil/` | `test/widget/profil_test.dart`, `test/backend/profil_test.dart` |
-| F06, F07, F08 | [product-catalog](prompts/product-catalog.md) | `repositories/katalog_repository.dart`, `urun_repository.dart`, `firma_repository.dart`, `screens/firma/` | `test/widget/urun_test.dart`, `firma_test.dart`, `test/backend/katalog_test.dart` |
+| F06, F07, F08 | [product-catalog](prompts/product-catalog.md) | `repositories/katalog_repository.dart`, `urun_repository.dart`, `firma_repository.dart`, `screens/firma/`, `screens/yonetim/kategoriler_screen.dart` | `test/widget/urun_test.dart`, `firma_test.dart`, `kategori_test.dart`, `test/backend/katalog_test.dart` |
 | F09-F12 | [tender](prompts/tender.md) | `repositories/ihale_repository.dart`, `screens/ihale/` | `test/birim/ihale_test.dart`, `test/widget/ihale_test.dart`, `test/backend/ihale_test.dart` |
 | F13 | [tender-questions](prompts/tender-questions.md) | `repositories/soru_repository.dart`, `screens/ihale/sorular_screen.dart` | `test/backend/soru_test.dart` |
 | F14, F16, F17 | [bid](prompts/bid.md) | `repositories/teklif_repository.dart`, `providers/teklif_provider.dart`, `screens/teklif/` | `test/birim/teklif_test.dart`, `test/widget/teklif_test.dart`, `test/backend/teklif_test.dart`, `gizlilik_test.dart`, `kazanan_test.dart` |
 | F15 | [price-range](prompts/price-range.md) | `models/teklif_araligi.dart`, `widgets/aralik_karti.dart` | `test/birim/teklif_test.dart`, `test/widget/teklif_test.dart`, `test/backend/aralik_test.dart` |
-| F18 | [role-management](prompts/role-management.md) | `repositories/rol_repository.dart`, `screens/yonetim/roller_screen.dart` | `test/backend/rol_test.dart` |
+| F18 | [role-management](prompts/role-management.md) | `repositories/rol_repository.dart`, `providers/yonetim_provider.dart`, `screens/yonetim/roller_screen.dart` | `test/birim/yonetim_test.dart`, `test/widget/roller_test.dart`, `kullanici_test.dart`, `test/backend/rol_test.dart` |
 | F19 | [notification](prompts/notification.md) | `services/bildirim_akisi_service.dart`, `screens/bildirim/` | `test/backend/bildirim_test.dart` |
 | F20 | [dashboard](prompts/dashboard.md) | `screens/ana_sayfa/` | `test/widget/ana_sayfa_test.dart` |
 | F21, F22 | [reporting](prompts/reporting.md) | `repositories/rapor_repository.dart`, `kayit_repository.dart`, `screens/denetim/` | `test/backend/rapor_test.dart` |
@@ -43,7 +43,7 @@ Gereksinimden prompt'a, prompt'tan koda ve teste giden yol. Kod ve test sütunla
 | Kural | Form | Veritabanı | Test |
 |---|---|---|---|
 | G1, G2 | `dogrulama.dart` | `check` kısıtı | `birim/dogrulama_test`, `widget/ihale_test`, `backend/ihale_test` |
-| G3 | Listeden seçim | `ihale_kaydet` | `widget/ihale_test`, `backend/ihale_test` |
+| G3 | Listeden seçim | `ihale_kaydet` | `widget/ihale_test`, `backend/ihale_test`, `backend/katalog_test` |
 | G4, G5, G8 | `dogrulama.dart` | `not null` ve `check` kısıtı | `birim/dogrulama_test`, `widget/ihale_test`, `backend/ihale_test` |
 | G6 | Yalnızca `Text` kullanılır | | `widget/ihale_test` |
 | G7 | | `ihale_ozeti.arama_metni` | `backend/ihale_test` |
@@ -56,10 +56,10 @@ Gereksinimden prompt'a, prompt'tan koda ve teste giden yol. Kod ve test sütunla
 | G17 | Uyarı, engel yok | `teklif_araligi` | `birim/teklif_test`, `widget/teklif_test`, `backend/aralik_test` |
 | G18 | Tarih seçici | `ihale_kaydet`, `ihale` silme kuralı | `widget/ihale_test`, `backend/ihale_test` |
 | G19 | Neden penceresi | `ihale_iptal`, `teklif_inceleyebilir` | `widget/ihale_test`, `widget/teklif_test`, `backend/ihale_test`, `backend/gizlilik_test` |
-| G20 | E03 ekranı | `ozel.yetkim_var`, `firma_oku` kuralı | `birim/router_test`, `widget/giris_test`, `backend/hesap_test`, `backend/katalog_test` |
-| G21 | Seçenek yok | Kayıt tetikleyicisi, sütun izni, `rol_degistir` | `widget/giris_test`, `widget/profil_test`, `backend/hesap_test`, `backend/oturum_test`, `backend/profil_test` |
-| G22 | Anahtar kapalı | `rol_yetkisi_degistir`, `teklif_inceleyebilir` | `birim/router_test`, `backend/oturum_test`, `backend/rol_test` |
+| G20 | E03 ekranı | `ozel.yetkim_var`, `firma_oku` kuralı | `birim/router_test`, `widget/giris_test`, `widget/kullanici_test`, `backend/hesap_test`, `backend/kullanici_test`, `backend/katalog_test` |
+| G21 | Seçenek yok | Kayıt tetikleyicisi, sütun izni, `rol_degistir` | `widget/giris_test`, `widget/profil_test`, `widget/kullanici_test`, `backend/hesap_test`, `backend/oturum_test`, `backend/profil_test`, `backend/rol_test` |
+| G22 | Anahtar kapalı | `rol_yetkisi_degistir`, `teklif_inceleyebilir` | `birim/router_test`, `birim/yonetim_test`, `widget/roller_test`, `backend/oturum_test`, `backend/rol_test` |
 | G23 | Form gönderilmez | `teklif_ver` | `widget/teklif_test`, `backend/teklif_test` |
 | G24 | | `ihale_sorulari` | `backend/soru_test` |
-| G25 | Düğme gizlenir | `teklif_inceleyebilir` | `widget/teklif_test`, `backend/gizlilik_test` |
-| G26 | | `ozel.kayit_yaz`, `islem_kaydi` satır kuralı | `backend/gizlilik_test`, `backend/rapor_test` |
+| G25 | Düğme gizlenir | `teklif_inceleyebilir` | `widget/teklif_test`, `backend/gizlilik_test`, `backend/rol_test` |
+| G26 | | `ozel.kayit_yaz`, `islem_kaydi` satır kuralı | `backend/gizlilik_test`, `backend/kullanici_test`, `backend/rol_test`, `backend/rapor_test` |

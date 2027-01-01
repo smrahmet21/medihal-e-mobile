@@ -47,16 +47,18 @@ Tablolar: `kategori`, `urun_turu`, `urun`, `firma`, `sehir`.
 ### E28 Kategoriler ve Ürün Türleri
 
 - Kategoriler açılır liste halindedir, içinde ürün türleri ve birimleri yazar.
-- Ekleme ve düzenleme alttan açılan formla yapılır. Silme yoktur, Pasif yap vardır.
+- Ekleme ve düzenleme alttan açılan formla yapılır. Silme yoktur, düzenleme formunda Pasif yap vardır. Pasif yaparken sorulur, Aktif yap sormaz.
+- Renk, temadaki altı kategori renginden seçilir: Turkuaz, Mavi, Mor, Yeşil, Kahverengi, Pembe.
+- Ürün türünün birimi değişirse eski ihalelerin miktarı da yeni birimle yazılır, çünkü birim ihalede değil ürün türünde durur. Form bunu alanın altında söyler.
 - Pasif kategori yeni ihale ve ürün formunda çıkmaz, eski kayıtlarda görünmeye devam eder.
 
 ## İş kuralları
 
 G3, G9, G10 ([02](../02-functional-requirements.md)). Ayrıca:
 
+- Kategori adı 2-40, ürün türü adı 2-60 karakterdir.
 - Ürün adı 2-120, açıklaması 1-500 karakterdir.
 - Teklifte kullanılmış ürünün kategorisi değişmez. Değişseydi kurum başka alandan bir ürünle verilmiş teklif görürdü. Bunu veritabanında bir tetikleyici engeller.
-
 - Firmalar listesinde yalnızca hesabı onaylı firmalar bulunur, onaysız firmanın adresi açılınca "Bu firma bulunamadı." yazar (G20).
 
 ## Backend
@@ -75,7 +77,7 @@ G3, G9, G10 ([02](../02-functional-requirements.md)). Ayrıca:
 ## Hata ve doğrulama
 
 - Silinemeyen ürün `23503` hatası döner, "Bu ürünle verilmiş teklif var, silinemez." mesajına çevrilir.
-- Aynı adlı kategori `23505` hatası döner: "Bu adda bir kategori zaten var."
+- Aynı adlı kategori `23505` hatası döner: "Bu adda bir kategori zaten var." Ürün türünde mesaj "Bu kategoride bu adda bir ürün türü zaten var." olur.
 
 ## Diğer modüllerle ilişki
 

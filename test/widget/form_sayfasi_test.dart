@@ -152,6 +152,101 @@ void main() {
     },
   );
 
+  testWidgets('onayı olmayan ikinci işlem sormadan çalışır', (tester) async {
+    var calisti = 0;
+    await tester.pumpWidget(
+      temali(
+        FormSayfasi(
+          gonderMetni: 'Kaydet',
+          gonder: () async {},
+          ikinciIslem: (
+            metin: 'Aktif yap',
+            onay: null,
+            calistir: () async => calisti++,
+          ),
+          alanlar: const [],
+        ),
+      ),
+    );
+    await tester.bas(find.text('Aktif yap'));
+    expect(calisti, 1);
+  });
+
+  group('alttan açılan form', () {
+    Future<void> alttanAc(WidgetTester tester) async {
+      await tester.pumpWidget(
+        temali(
+          Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => formuAlttanAc(
+                  context,
+                  FormSayfasi(
+                    alttan: true,
+                    baslik: 'Kısa form',
+                    gonderMetni: 'Kaydet',
+                    gonder: () async => formuKapat(context, 'Kaydedildi.'),
+                    alanlar: [
+                      TextFormField(
+                        decoration: const InputDecoration(labelText: 'Ad'),
+                      ),
+                    ],
+                  ),
+                ),
+                child: const Text('Formu aç'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.bas(find.text('Formu aç'));
+    }
+
+    testWidgets('ekranı kaplamaz, kaydedince kapanır', (tester) async {
+      tester.ekranBoyutu(const Size(360, 640));
+      await alttanAc(tester);
+      expect(
+        tester.getSize(find.byType(FormSayfasi)).height,
+        lessThan(320),
+        reason: 'içeriği kadar yer tutar',
+      );
+      await tester.bas(anaDugme);
+      expect(find.text('Kısa form'), findsNothing);
+      expect(find.text('Kaydedildi.'), findsOneWidget);
+    });
+
+    testWidgets('klavye açılınca düğme klavyenin üstünde kalır', (
+      tester,
+    ) async {
+      tester.ekranBoyutu(const Size(360, 640));
+      await alttanAc(tester);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(anaDugme).bottom, lessThanOrEqualTo(340));
+    });
+
+    for (final (yol, kapat) in <(String, Future<void> Function(WidgetTester))>[
+      ('dışına dokununca', (t) => t.tapAt(const Offset(180, 20))),
+      (
+        'aşağı sürükleyince',
+        (t) => t.drag(find.text('Kısa form'), const Offset(0, 500)),
+      ),
+      ('geri tuşuyla', (t) => t.geri()),
+    ]) {
+      testWidgets('yazılan varken $yol sorar', (tester) async {
+        tester.ekranBoyutu(const Size(360, 640));
+        await alttanAc(tester);
+        await tester.yaz('Ad', 'Eldiven');
+        await kapat(tester);
+        await tester.pumpAndSettle();
+        expect(find.text('Yazdıklarınız silinsin mi?'), findsOneWidget);
+
+        await tester.bas(find.text('Devam et'));
+        expect(find.text('Eldiven'), findsOneWidget);
+      });
+    }
+  });
+
   testWidgets('görünmeyen hatalı alana kaydırılır', (tester) async {
     tester.darEkran();
     await ac(tester, () async {}, alanSayisi: 12);

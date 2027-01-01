@@ -6,12 +6,12 @@ class AltIslemler extends StatelessWidget {
 
   final List<Widget> dugmeler;
 
-  /// Düğmenin neden orada olduğunu söyleyen cümle.
+  /// Düğmenin neden orada olduğunu veya neden olmadığını söyleyen cümle.
   final String? mesaj;
 
   @override
   Widget build(BuildContext context) {
-    if (dugmeler.isEmpty) {
+    if (dugmeler.isEmpty && mesaj == null) {
       // Düğme yokken de içerik telefonun gezinme çubuğunun üstünde biter.
       return const SafeArea(child: SizedBox.shrink());
     }
@@ -27,12 +27,13 @@ class AltIslemler extends StatelessWidget {
               if (mesaj case final mesaj?)
                 Text(mesaj, textAlign: TextAlign.center),
               // Yan yana sığmayan düğmeler alt alta geçer.
-              OverflowBar(
-                spacing: 12,
-                overflowSpacing: 8,
-                overflowAlignment: OverflowBarAlignment.center,
-                children: dugmeler,
-              ),
+              if (dugmeler.isNotEmpty)
+                OverflowBar(
+                  spacing: 12,
+                  overflowSpacing: 8,
+                  overflowAlignment: OverflowBarAlignment.center,
+                  children: dugmeler,
+                ),
             ],
           ),
         ),

@@ -15,7 +15,7 @@ final katalogRepositoryProvider = Provider<KatalogRepository>(
 /// Kategoriyi ilişkisiyle birlikte okuyan sorgular da bu sütunları kullanır.
 const kategoriSutunlari = 'id, ad, renk, gorsel, aktif';
 
-/// Listeler Türk alfabesine göre sıralı gelir.
+/// Listeler Türk alfabesine göre sıralı gelir. Yazma yöneticinindir, silme yoktur (docs/06).
 class KatalogRepository {
   const KatalogRepository(this._supabase);
 
@@ -42,4 +42,37 @@ class KatalogRepository {
     return satirlar.map(UrunTuru.fromJson).toList()
       ..sort((a, b) => turkceKarsilastir(a.ad, b.ad));
   });
+
+  /// [id] verilmezse yeni kategori ekler.
+  Future<void> kategoriKaydet({
+    int? id,
+    required String ad,
+    required String renk,
+  }) => _yaz('kategori', id, {'ad': ad, 'renk': renk});
+
+  Future<void> kategoriAktifligi(int id, {required bool aktif}) =>
+      _yaz('kategori', id, {'aktif': aktif});
+
+  /// [id] verilmezse yeni ürün türü ekler.
+  Future<void> urunTuruKaydet({
+    int? id,
+    required int kategoriId,
+    required String ad,
+    required String birim,
+  }) => _yaz('urun_turu', id, {
+    'kategori_id': kategoriId,
+    'ad': ad,
+    'birim': birim,
+  });
+
+  Future<void> urunTuruAktifligi(int id, {required bool aktif}) =>
+      _yaz('urun_turu', id, {'aktif': aktif});
+
+  Future<void> _yaz(String tablo, int? id, Map<String, Object> degerler) =>
+      hatayiCevirerek(() async {
+        final satirlar = await (id == null
+            ? _supabase.from(tablo).insert(degerler).select('id')
+            : _supabase.from(tablo).update(degerler).eq('id', id).select('id'));
+        if (satirlar.isEmpty) throw const YetkiHatasi();
+      });
 }

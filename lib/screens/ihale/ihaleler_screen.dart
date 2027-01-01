@@ -9,7 +9,7 @@ import '../../providers/ihale_provider.dart';
 import '../../providers/katalog_provider.dart';
 import '../../widgets/arama_kutusu.dart';
 import '../../widgets/bos_durum.dart';
-import '../../widgets/hata_kutusu.dart';
+import '../../widgets/devam_gostergesi.dart';
 import '../../widgets/ihale_karti.dart';
 import '../../widgets/kart_listesi.dart';
 import '../../widgets/suzgec_alani.dart';
@@ -76,6 +76,7 @@ class _IhalelerScreenState extends ConsumerState<IhalelerScreen> {
         yenile: () {
           ref
             ..invalidate(kategorilerProvider)
+            ..invalidate(urunTurleriProvider)
             ..invalidate(sehirlerProvider);
           return ref.refresh(saglayici.future);
         },
@@ -89,7 +90,7 @@ class _IhalelerScreenState extends ConsumerState<IhalelerScreen> {
           UcDurum(
             durum: durum,
             yenile: () => ref.invalidate(saglayici),
-            bosMu: (sayfalar) => sayfalar.ihaleler.isEmpty,
+            bosMu: (sayfalar) => sayfalar.kayitlar.isEmpty,
             bosDurum: _suzgec == varsayilanSuzgec
                 ? const BosDurum(mesaj: 'Şu anda açık ihale yok.')
                 : BosDurum(
@@ -108,18 +109,17 @@ class _IhalelerScreenState extends ConsumerState<IhalelerScreen> {
           (
             baslik: null,
             kartlar: [
-              for (final ihale in sayfalar?.ihaleler ?? const <Ihale>[])
+              for (final ihale in sayfalar?.kayitlar ?? const <Ihale>[])
                 IhaleKarti(ihale),
             ],
           ),
         ],
         alt: [
           if (sayfalar != null && sayfalar.devamiVar)
-            _Devami(
-              // Her sayfadan sonra yeni bir gösterge çizilir, ekrana girince sıradakini ister.
-              key: ValueKey((_suzgec, sayfalar.ihaleler.length)),
-              suzgec: _suzgec,
+            DevamGostergesi(
+              key: ValueKey((_suzgec, sayfalar.kayitlar.length)),
               hata: sayfalar.devamHatasi,
+              yukle: () => ref.read(saglayici.notifier).devaminiYukle(),
             ),
         ],
       ),
@@ -203,44 +203,4 @@ class _Suzgecler extends ConsumerWidget {
       ],
     );
   }
-}
-
-class _Devami extends ConsumerStatefulWidget {
-  const _Devami({required this.suzgec, required this.hata, super.key});
-
-  final IhaleSuzgeci suzgec;
-  final Object? hata;
-
-  @override
-  ConsumerState<_Devami> createState() => _DevamiState();
-}
-
-class _DevamiState extends ConsumerState<_Devami> {
-  @override
-  void initState() {
-    super.initState();
-    // Sağlayıcı ekran çizilirken değiştirilemez.
-    if (widget.hata == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _yukle());
-    }
-  }
-
-  void _yukle() {
-    if (!mounted) return;
-    unawaited(
-      ref.read(ihalelerProvider(widget.suzgec).notifier).devaminiYukle(),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.hata == null
-      ? const Padding(
-          padding: EdgeInsets.all(16),
-          child: Center(
-            child: CircularProgressIndicator(
-              semanticsLabel: 'Devamı yükleniyor',
-            ),
-          ),
-        )
-      : HataKutusu(hata: widget.hata!, yenile: _yukle);
 }

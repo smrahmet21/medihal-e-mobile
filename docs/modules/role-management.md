@@ -15,7 +15,7 @@ Tablolar: `rol`, `yetki`, `rol_yetki`, `profil.rol_kodu`.
 | Model | Alanlar |
 |---|---|
 | `Rol` | enum: yonetici, kurum, firma, denetci; adı ve sekmeleri |
-| `Yetki` | kod, ad, modul |
+| `YetkiTanimi` | kod, ad, modul. Kodda `Yetki` adı, yetki kodlarının sabitlerine ayrıldığı için bu ad kullanılır |
 | `RolYetkileri` | rol, yetki kodları kümesi |
 
 ## Ekran
@@ -23,7 +23,7 @@ Tablolar: `rol`, `yetki`, `rol_yetki`, `profil.rol_kodu`.
 ### E27 Roller ve Yetkiler
 
 - Üstte rol seçimi, altında o rolün yetkileri modüle göre gruplu açma kapama düğmeleriyle.
-- Kapatmadan önce sorulur: "Kurum rolünden 'İhale açma ve düzenleme' yetkisi kaldırılsın mı? Bütün kurum hesapları etkilenir."
+- Açarken sorulmaz. Kapatmadan önce sorulur: "Kurum rolünden 'İhale açma ve düzenleme' yetkisi kaldırılsın mı? Bütün kurum hesapları etkilenir."
 - Kilitli olanlar: yönetici rolünde `rol.yonet` ve `kullanici.yonet`. Yanında "Kaldırılırsa kimse geri veremez." yazar.
 - Role uymayan yetki verilemez. Örneğin firma rolünde `kazanan.sec` listede görünmez. İzin verilen eşleşmeler `yetki` tablosunun yanında `rol_yetkisi_degistir` içinde tanımlıdır:
 
@@ -38,7 +38,7 @@ Tablolar: `rol`, `yetki`, `rol_yetki`, `profil.rol_kodu`.
 
 ### E26 içindeki yönetici ataması
 
-Denetçi hesabı yönetici yapılabilir, yönetici hesabı denetçiye döndürülebilir. İkisi de onay ister.
+Denetçi hesabı yönetici yapılabilir, yönetici hesabı denetçiye döndürülebilir. İkisi de onay ister. Düğme ayrı bir "Yöneticilik" kutusundadır. Kurum, firma ve yöneticinin kendi hesabında bu kutu bulunmaz.
 
 ## İş kuralları
 
@@ -75,3 +75,4 @@ Bütün modüller. Yetkisi kalkan ekranın sekmesi ve kısayolu kaybolur.
 - Yöneticiye `teklif.incele`, firmaya `kazanan.sec` verilemez.
 - `rol_yetki` tablosuna doğrudan yazılamaz.
 - Firma hesabı yönetici yapılamaz. Yönetici kendi rolünü değiştiremez.
+- Yöneticiye `teklif.incele` satırı doğrudan tabloya yazılsa bile yönetici kapanmış ihalenin tekliflerini göremez (G25).
