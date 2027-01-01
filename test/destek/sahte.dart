@@ -15,6 +15,8 @@ import 'package:medihale_mobil/models/kurum.dart';
 import 'package:medihale_mobil/models/profil.dart';
 import 'package:medihale_mobil/models/rol.dart';
 import 'package:medihale_mobil/models/sehir.dart';
+import 'package:medihale_mobil/models/teklif.dart';
+import 'package:medihale_mobil/models/teklif_araligi.dart';
 import 'package:medihale_mobil/models/teklif_sonucu.dart';
 import 'package:medihale_mobil/models/urun.dart';
 import 'package:medihale_mobil/models/urun_turu.dart';
@@ -22,6 +24,7 @@ import 'package:medihale_mobil/repositories/firma_repository.dart';
 import 'package:medihale_mobil/repositories/ihale_repository.dart';
 import 'package:medihale_mobil/repositories/katalog_repository.dart';
 import 'package:medihale_mobil/repositories/profil_repository.dart';
+import 'package:medihale_mobil/repositories/teklif_repository.dart';
 import 'package:medihale_mobil/repositories/urun_repository.dart';
 import 'package:medihale_mobil/services/auth_service.dart';
 import 'package:medihale_mobil/uygulama.dart';
@@ -37,6 +40,7 @@ class Sahte {
   final urun = SahteUrunRepository();
   final firma = SahteFirmaRepository();
   final ihale = SahteIhaleRepository();
+  late final teklif = SahteTeklifRepository(ihale);
 
   List<Override> get overrides => [
     authServiceProvider.overrideWithValue(auth),
@@ -45,6 +49,7 @@ class Sahte {
     urunRepositoryProvider.overrideWithValue(urun),
     firmaRepositoryProvider.overrideWithValue(firma),
     ihaleRepositoryProvider.overrideWithValue(ihale),
+    teklifRepositoryProvider.overrideWithValue(teklif),
   ];
 
   /// Uygulamanın tamamını sahte parçalarla açar.
@@ -754,4 +759,248 @@ class SahteIhaleRepository implements IhaleRepository {
         takipte: takipte ?? eski.takipte,
       );
   }
+}
+
+typedef _TeklifKaydi = ({
+  SahteIhale ihale,
+  String id,
+  String firmaId,
+  String firmaAdi,
+  int birimFiyatKurus,
+  int teslimGunu,
+  String aciklama,
+  List<({bool karsiliyor, String aciklama})> yanitlar,
+  TeklifSonucu sonuc,
+  bool guncellendi,
+});
+
+/// Teklifleri bellekte tutar. İhaledeki sayıyı ve sonucu da günceller, böylece ekranların
+/// teklif işleminden sonra gerçekten yenilendiği görülür.
+class SahteTeklifRepository implements TeklifRepository {
+  SahteTeklifRepository(this._ihaleler);
+
+  final SahteIhaleRepository _ihaleler;
+  final _kayitlar = <_TeklifKaydi>[];
+  final _sonuclar = <String, IhaleSonucu>{};
+
+  /// Dolu ise okuma, aralık veya yazma bu hatayla biter.
+  Object? hata;
+  Object? aralikHatasi;
+  Object? yazmaHatasi;
+
+  /// Dolu ise yazma bu tamamlanana kadar bekler.
+  Completer<void>? bekleyenYazma;
+
+  TeklifAraligi? onerilen;
+
+  /// Son gönderilen form.
+  TeklifTaslagi? taslak;
+  ({String teklifId, String gerekce})? secim;
+  final listeIstekleri = <String>[];
+
+  /// Teklifin kimliği `teklif-1`den başlar. Firma, `firma-1` giriş yapan firmadır.
+  void koy(
+    SahteIhale ihale, {
+    String firmaId = 'firma-1',
+    String firmaAdi = 'Işık Medikal',
+    int birimFiyatKurus = 4850,
+    int teslimGunu = 10,
+    String aciklama = '',
+    List<({bool karsiliyor, String aciklama})>? yanitlar,
+    TeklifSonucu sonuc = TeklifSonucu.bekliyor,
+    bool guncellendi = false,
+  }) {
+    _kayitlar.add((
+      ihale: ihale,
+      id: 'teklif-${_kayitlar.length + 1}',
+      firmaId: firmaId,
+      firmaAdi: firmaAdi,
+      birimFiyatKurus: birimFiyatKurus,
+      teslimGunu: teslimGunu,
+      aciklama: aciklama,
+      yanitlar:
+          yanitlar ??
+          [for (final _ in ihale.sartlar) (karsiliyor: true, aciklama: '')],
+      sonuc: sonuc,
+      guncellendi: guncellendi,
+    ));
+    _ihaleyiGuncelle(ihale);
+  }
+
+  void _ihaleyiGuncelle(SahteIhale ihale) {
+    final teklifler = _kayitlar.where((kayit) => kayit.ihale == ihale);
+    ihale
+      ..teklifSayisi = teklifler.length
+      ..teklifSonucu = teklifler
+          .where((kayit) => kayit.firmaId == 'firma-1')
+          .firstOrNull
+          ?.sonuc;
+  }
+
+  TeklifDetayi _detay(_TeklifKaydi kayit) {
+    final ihale = kayit.ihale.ihale;
+    final verildi = DateTime(2027, 1, 5, 9, 30);
+    return (
+      teklif: Teklif(
+        id: kayit.id,
+        ihaleId: ihale.id,
+        ihaleBasligi: ihale.baslik,
+        ihaleDurumu: ihale.durum,
+        sonTarih: ihale.sonTarih,
+        kurumAdi: ihale.kurumAdi,
+        firmaId: kayit.firmaId,
+        firmaAdi: kayit.firmaAdi,
+        urunId: 'urun-1',
+        urunAdi: 'Steril eldiven',
+        birimFiyatKurus: kayit.birimFiyatKurus,
+        miktar: ihale.miktar,
+        birim: ihale.birim,
+        toplamKurus: ihale.miktar * kayit.birimFiyatKurus,
+        teslimGunu: kayit.teslimGunu,
+        aciklama: kayit.aciklama,
+        sonuc: kayit.sonuc,
+        verildi: verildi,
+        guncellendi: kayit.guncellendi
+            ? verildi.add(const Duration(days: 1))
+            : verildi,
+      ),
+      yanitlar: [
+        for (final (sira, yanit) in kayit.yanitlar.indexed)
+          SartYaniti(
+            sartId: '${ihale.id}-$sira',
+            sira: sira + 1,
+            sartMetni: kayit.ihale.sartlar[sira],
+            karsiliyor: yanit.karsiliyor,
+            aciklama: yanit.aciklama,
+          ),
+      ],
+    );
+  }
+
+  void _oku() {
+    if (hata case final hata?) throw hata;
+  }
+
+  Future<void> _yaz() async {
+    await bekleyenYazma?.future;
+    if (yazmaHatasi case final hata?) throw hata;
+  }
+
+  @override
+  Future<List<Teklif>> firmaninTeklifleri(String firmaId) async {
+    _oku();
+    return [
+      for (final kayit in _kayitlar)
+        if (kayit.firmaId == firmaId) _detay(kayit).teklif,
+    ];
+  }
+
+  @override
+  Future<List<GelenTeklif>> ihaleninTeklifleri(String ihaleId) async {
+    listeIstekleri.add(ihaleId);
+    _oku();
+    return [
+      for (final kayit in _kayitlar)
+        if (kayit.ihale.ihale.id == ihaleId)
+          GelenTeklif(
+            _detay(kayit).teklif,
+            sartSayisi: kayit.yanitlar.length,
+            karsilanan: kayit.yanitlar.where((y) => y.karsiliyor).length,
+          ),
+    ];
+  }
+
+  @override
+  Future<TeklifDetayi> detay(String id) async {
+    _oku();
+    return _detay(
+      _kayitlar.firstWhere(
+        (kayit) => kayit.id == id,
+        orElse: () => throw const KuralHatasi('Teklif bulunamadı.'),
+      ),
+    );
+  }
+
+  @override
+  Future<TeklifDetayi?> firmaninTeklifi(
+    String ihaleId, {
+    required String firmaId,
+  }) async {
+    _oku();
+    final kayit = _kayitlar
+        .where((k) => k.ihale.ihale.id == ihaleId && k.firmaId == firmaId)
+        .firstOrNull;
+    return kayit == null ? null : _detay(kayit);
+  }
+
+  @override
+  Future<void> ver(String ihaleId, TeklifTaslagi taslak) async {
+    await _yaz();
+    this.taslak = taslak;
+    final ihale = _ihaleler._bul(ihaleId);
+    final sira = _kayitlar.indexWhere(
+      (k) => k.ihale == ihale && k.firmaId == 'firma-1',
+    );
+    koy(
+      ihale,
+      birimFiyatKurus: taslak.birimFiyatKurus,
+      teslimGunu: taslak.teslimGunu,
+      aciklama: taslak.aciklama,
+      yanitlar: [
+        for (final yanit in taslak.yanitlar)
+          (karsiliyor: yanit.karsiliyor, aciklama: yanit.aciklama),
+      ],
+      guncellendi: sira >= 0,
+    );
+    if (sira < 0) return;
+    final yeni = _kayitlar.removeLast();
+    final eski = _kayitlar[sira];
+    _kayitlar[sira] = (
+      ihale: eski.ihale,
+      id: eski.id,
+      firmaId: eski.firmaId,
+      firmaAdi: eski.firmaAdi,
+      birimFiyatKurus: yeni.birimFiyatKurus,
+      teslimGunu: yeni.teslimGunu,
+      aciklama: yeni.aciklama,
+      yanitlar: yeni.yanitlar,
+      sonuc: eski.sonuc,
+      guncellendi: true,
+    );
+    _ihaleyiGuncelle(ihale);
+  }
+
+  @override
+  Future<void> geriCek(String ihaleId) async {
+    await _yaz();
+    final ihale = _ihaleler._bul(ihaleId);
+    _kayitlar.removeWhere((k) => k.ihale == ihale && k.firmaId == 'firma-1');
+    _ihaleyiGuncelle(ihale);
+  }
+
+  @override
+  Future<TeklifAraligi?> aralik(String ihaleId) async {
+    if (aralikHatasi case final hata?) throw hata;
+    return onerilen;
+  }
+
+  @override
+  Future<void> kazananSec(
+    String ihaleId, {
+    required String teklifId,
+    required String gerekce,
+  }) async {
+    await _yaz();
+    secim = (teklifId: teklifId, gerekce: gerekce);
+    _sonuclar[ihaleId] = IhaleSonucu(
+      ihaleId: ihaleId,
+      teklifId: teklifId,
+      gerekce: gerekce,
+      secildi: DateTime(2027, 2, 22, 14, 30),
+    );
+    _ihaleler._bul(ihaleId).sonucSecildi = true;
+  }
+
+  @override
+  Future<IhaleSonucu?> ihaleSonucu(String ihaleId) async => _sonuclar[ihaleId];
 }

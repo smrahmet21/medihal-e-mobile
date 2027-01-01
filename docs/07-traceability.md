@@ -29,8 +29,8 @@ Gereksinimden prompt'a, prompt'tan koda ve teste giden yol. Kod ve test sütunla
 | F06, F07, F08 | [product-catalog](prompts/product-catalog.md) | `repositories/katalog_repository.dart`, `urun_repository.dart`, `firma_repository.dart`, `screens/firma/` | `test/widget/urun_test.dart`, `firma_test.dart`, `test/backend/katalog_test.dart` |
 | F09-F12 | [tender](prompts/tender.md) | `repositories/ihale_repository.dart`, `screens/ihale/` | `test/birim/ihale_test.dart`, `test/widget/ihale_test.dart`, `test/backend/ihale_test.dart` |
 | F13 | [tender-questions](prompts/tender-questions.md) | `repositories/soru_repository.dart`, `screens/ihale/sorular_screen.dart` | `test/backend/soru_test.dart` |
-| F14, F16, F17 | [bid](prompts/bid.md) | `repositories/teklif_repository.dart`, `screens/teklif/` | `test/widget/teklif_test.dart`, `test/backend/teklif_test.dart`, `gizlilik_test.dart`, `kazanan_test.dart` |
-| F15 | [price-range](prompts/price-range.md) | `models/teklif_araligi.dart`, `widgets/aralik_karti.dart` | `test/backend/aralik_test.dart` |
+| F14, F16, F17 | [bid](prompts/bid.md) | `repositories/teklif_repository.dart`, `providers/teklif_provider.dart`, `screens/teklif/` | `test/birim/teklif_test.dart`, `test/widget/teklif_test.dart`, `test/backend/teklif_test.dart`, `gizlilik_test.dart`, `kazanan_test.dart` |
+| F15 | [price-range](prompts/price-range.md) | `models/teklif_araligi.dart`, `widgets/aralik_karti.dart` | `test/birim/teklif_test.dart`, `test/widget/teklif_test.dart`, `test/backend/aralik_test.dart` |
 | F18 | [role-management](prompts/role-management.md) | `repositories/rol_repository.dart`, `screens/yonetim/roller_screen.dart` | `test/backend/rol_test.dart` |
 | F19 | [notification](prompts/notification.md) | `services/bildirim_akisi_service.dart`, `screens/bildirim/` | `test/backend/bildirim_test.dart` |
 | F20 | [dashboard](prompts/dashboard.md) | `screens/ana_sayfa/` | `test/widget/ana_sayfa_test.dart` |
@@ -48,18 +48,18 @@ Gereksinimden prompt'a, prompt'tan koda ve teste giden yol. Kod ve test sütunla
 | G6 | Yalnızca `Text` kullanılır | | `widget/ihale_test` |
 | G7 | | `ihale_ozeti.arama_metni` | `backend/ihale_test` |
 | G9 | `dogrulama.dart` | `check` ve ikili yabancı anahtar | `birim/dogrulama_test`, `widget/ihale_test`, `backend/ihale_test` |
-| G10, G11 | Düğme gizlenir | `teklif_ver`, `teklif_geri_cek` | `birim/ihale_test`, `backend/teklif_test`, `backend/katalog_test` |
-| G12 | `bicim.dart`, `dogrulama.dart` | `check` kısıtı | `birim/bicim_test`, `backend/teklif_test` |
-| G13 | | Benzersiz (ihale, firma) | `backend/teklif_test` |
-| G14, G15 | Düğme gizlenir, sayı istenmez | `teklif` satır kuralı, `teklif_sayisi` | `birim/ihale_test`, `widget/ihale_test`, `backend/gizlilik_test` |
-| G16 | Onay penceresi | `kazanan_sec`, `ihale_sonucu` birincil anahtarı | `backend/kazanan_test` |
-| G17 | | `teklif_araligi` | `backend/aralik_test` |
+| G10, G11 | Düğme gizlenir, form açılmaz | `teklif_ver`, `teklif_geri_cek` | `birim/ihale_test`, `widget/teklif_test`, `backend/teklif_test`, `backend/katalog_test` |
+| G12 | `bicim.dart`, `dogrulama.dart` | `teklif_ver`, `check` kısıtı | `birim/bicim_test`, `widget/teklif_test`, `backend/teklif_test` |
+| G13 | Form dolu açılır | Benzersiz (ihale, firma) | `widget/teklif_test`, `backend/teklif_test` |
+| G14, G15 | Düğme gizlenir, sayı istenmez | `teklif` satır kuralı, `teklif_sayisi` | `birim/ihale_test`, `widget/ihale_test`, `widget/teklif_test`, `backend/gizlilik_test` |
+| G16 | Onay penceresi | `kazanan_sec`, `ihale_sonucu` birincil anahtarı | `widget/teklif_test`, `backend/kazanan_test`, `backend/gizlilik_test` |
+| G17 | Uyarı, engel yok | `teklif_araligi` | `birim/teklif_test`, `widget/teklif_test`, `backend/aralik_test` |
 | G18 | Tarih seçici | `ihale_kaydet`, `ihale` silme kuralı | `widget/ihale_test`, `backend/ihale_test` |
-| G19 | Neden penceresi | `ihale_iptal`, `teklif_inceleyebilir` | `widget/ihale_test`, `backend/ihale_test`, `backend/gizlilik_test` |
-| G20 | E03 ekranı | `ozel.yetkim_var` | `birim/router_test`, `widget/giris_test`, `backend/hesap_test` |
+| G19 | Neden penceresi | `ihale_iptal`, `teklif_inceleyebilir` | `widget/ihale_test`, `widget/teklif_test`, `backend/ihale_test`, `backend/gizlilik_test` |
+| G20 | E03 ekranı | `ozel.yetkim_var`, `firma_oku` kuralı | `birim/router_test`, `widget/giris_test`, `backend/hesap_test`, `backend/katalog_test` |
 | G21 | Seçenek yok | Kayıt tetikleyicisi, sütun izni, `rol_degistir` | `widget/giris_test`, `widget/profil_test`, `backend/hesap_test`, `backend/oturum_test`, `backend/profil_test` |
 | G22 | Anahtar kapalı | `rol_yetkisi_degistir`, `teklif_inceleyebilir` | `birim/router_test`, `backend/oturum_test`, `backend/rol_test` |
 | G23 | Form gönderilmez | `teklif_ver` | `widget/teklif_test`, `backend/teklif_test` |
 | G24 | | `ihale_sorulari` | `backend/soru_test` |
-| G25 | | `teklif_inceleyebilir` | `backend/gizlilik_test` |
+| G25 | Düğme gizlenir | `teklif_inceleyebilir` | `widget/teklif_test`, `backend/gizlilik_test` |
 | G26 | | `ozel.kayit_yaz`, `islem_kaydi` satır kuralı | `backend/gizlilik_test`, `backend/rapor_test` |

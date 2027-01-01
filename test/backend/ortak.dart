@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:medihale_mobil/core/hatalar.dart';
 import 'package:supabase/supabase.dart';
 
 /// Backend testlerinin ortak yardımcıları. Testler yalnızca test projesine bağlanır:
@@ -133,6 +134,10 @@ Future<void> durumYaz(String profilId, String durum) =>
 Future<void> hesapSil(String id) async {
   await servis.from('islem_kaydi').delete().eq('profil_id', id);
   await servis.from('kurum').delete().eq('profil_id', id);
+  final firmalar = await servis.from('firma').select('id').eq('profil_id', id);
+  for (final firma in firmalar) {
+    await servis.from('urun').delete().eq('firma_id', firma['id'] as Object);
+  }
   await servis.from('firma').delete().eq('profil_id', id);
   await servis.auth.admin.deleteUser(id);
 }
@@ -245,3 +250,44 @@ Future<void> reddedilir(
 }
 
 Future<void> yetkisiz(Future<Object?> istek) => reddedilir(istek, '42501');
+
+/// Repository'den gelen kural hatası. [kural] veritabanının bildirdiği numaradır.
+Matcher kuralHatasi(String kural, [String? mesaj]) {
+  final hata = isA<KuralHatasi>().having((h) => h.kural, 'kural', kural);
+  return mesaj == null ? hata : hata.having((h) => h.mesaj, 'mesaj', mesaj);
+}
+
+final yetkiHatasi = isA<YetkiHatasi>();
+
+// Kimlikler
+
+/// Örnek hesabın kurumunun veya firmasının kimliği.
+Future<String> kurulusId(Hesap hesap, String tablo) async {
+  final satir = await servis
+      .from(tablo)
+      .select('id, profil!inner(eposta)')
+      .eq('profil.eposta', hesap.eposta)
+      .single();
+  return satir['id'] as String;
+}
+
+Future<({int id, int kategoriId})> urunTuru(String ad) async {
+  final satir = await servis
+      .from('urun_turu')
+      .select('id, kategori_id')
+      .eq('ad', ad)
+      .single();
+  return (id: satir['id'] as int, kategoriId: satir['kategori_id'] as int);
+}
+
+/// Firmanın bu kategorideki ürünü.
+Future<String> urunId(Hesap firma, String kategori) async {
+  final satir = await servis
+      .from('urun')
+      .select('id, kategori!inner(ad)')
+      .eq('firma_id', await kurulusId(firma, 'firma'))
+      .eq('kategori.ad', kategori)
+      .limit(1)
+      .single();
+  return satir['id'] as String;
+}

@@ -82,6 +82,22 @@ void main() {
     expect(sayiYaz(1000000), '1.000.000');
   });
 
+  test('tutarYaz, paraOku ile geri okunan metni yazar', () {
+    for (final (kurus, metin) in [
+      (1, '0,01'),
+      (4850, '48,50'),
+      (125005, '1250,05'),
+      (1000000000, '10000000,00'),
+    ]) {
+      expect(tutarYaz(kurus), metin);
+      expect(paraOku(metin), kurus);
+    }
+  });
+
+  test('zamanYaz günü ve saati yazar', () {
+    expect(zamanYaz(DateTime(2027, 1, 4, 9, 5)), '4 Ocak 2027 09:05');
+  });
+
   test('tarihYaz ayı Türkçe yazar', () {
     expect(tarihYaz(DateTime(2027, 1, 4)), '4 Ocak 2027');
     expect(tarihYaz(DateTime(2027, 8, 31)), '31 Ağustos 2027');

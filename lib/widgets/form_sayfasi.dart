@@ -13,9 +13,10 @@ typedef IkinciIslem = ({
 });
 
 /// Başarılı işlemden sonra formu kapatır, sonucu önceki sayfada gösterir.
-void formuKapat(BuildContext context, String mesaj) {
+/// [sonuc] verilirse sayfayı açan `push` çağrısı onu alır.
+void formuKapat(BuildContext context, String mesaj, {Object? sonuc}) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mesaj)));
-  Navigator.pop(context);
+  Navigator.pop(context, sonuc);
 }
 
 /// Bütün formların ortak yerleşimi ve gönderme davranışı (docs/05 "Formlar").
@@ -27,6 +28,7 @@ class FormSayfasi extends StatefulWidget {
     required this.gonderMetni,
     required this.gonder,
     required this.alanlar,
+    this.onay,
     this.ikinciIslem,
     this.baslik,
     this.ust,
@@ -40,6 +42,9 @@ class FormSayfasi extends StatefulWidget {
   final String gonderMetni;
   final Future<void> Function() gonder;
   final List<Widget> alanlar;
+
+  /// Alanlar uygunsa göndermeden önce sorulur. Geri alınamayan gönderimde kullanılır.
+  final OnayPenceresi Function()? onay;
 
   /// Alanları kontrol etmez, hatası aynı kutuda görünür. Biri sürerken iki düğme de kapalıdır.
   final IkinciIslem? ikinciIslem;
@@ -80,6 +85,9 @@ class _FormSayfasiState extends State<FormSayfasi> {
         duration: const Duration(milliseconds: 250),
       );
       return;
+    }
+    if (widget.onay?.call() case final onay?) {
+      if (!await onay.sor(context) || !mounted) return;
     }
     await _calistir(_Islem.gonder, widget.gonder);
   }

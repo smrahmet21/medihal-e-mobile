@@ -59,7 +59,7 @@ Numaraları web projesiyle aynıdır. G3, G4 ve G6 mobile uyarlandı, diğerleri
 
 - **G18:** Yeni ihalenin yayın tarihi bugünden önce olamaz. İhale yalnızca yayın tarihi gelmeden düzenlenir veya silinir. Düzenlemede kategori ve istenen ürün değişmez.
 - **G19:** Açık ihale silinemez, kurum onu gerekçe yazarak iptal edebilir. İptal edilen ihaleye teklif verilemez, teklif tutarları kuruma ve denetçiye hiçbir zaman açılmaz ve teklif aralığı hesabına girmez.
-- **G20:** Yeni hesap "beklemede" başlar. Yönetici onaylamadan ve askıdayken kullanıcı yalnızca kendi hesap bilgisini görür.
+- **G20:** Yeni hesap "beklemede" başlar. Yönetici onaylamadan ve askıdayken kullanıcı yalnızca kendi hesap bilgisini görür. Bu durumdaki firma Firmalar listesinde de görünmez, ama verilmiş teklifleri geçerli kalır.
 - **G21:** Yönetici hesabı kayıt ekranından açılamaz. Yönetici, denetçiyi yönetici yapabilir ve geri alabilir. Kurum ve firma hesabının rolü değişmez. Kimse kendi rolünü ve durumunu değiştiremez.
 - **G22:** Yetkiler role göre veritabanından okunur. Yönetici rolünden `rol.yonet` ve `kullanici.yonet` kaldırılamaz. Hiçbir yetki değişikliği G14, G15, G19 ve G25'i esnetemez.
 - **G23:** Firma, ihalenin her şartını "karşılıyor" veya "karşılamıyor" diye yanıtlamadan teklif veremez. "Karşılamıyor" yanıtı teklifi engellemez.

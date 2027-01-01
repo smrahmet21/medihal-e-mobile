@@ -14,36 +14,11 @@ import 'ortak.dart';
 void main() {
   ortamiHazirla();
 
-  Matcher kuralHatasi(String kural, [String? mesaj]) {
-    final hata = isA<KuralHatasi>().having((h) => h.kural, 'kural', kural);
-    return mesaj == null ? hata : hata.having((h) => h.mesaj, 'mesaj', mesaj);
-  }
-
-  final yetkiHatasi = isA<YetkiHatasi>();
-
   Future<IhaleRepository> ihaleler(Hesap hesap) async =>
       IhaleRepository(await giris(hesap));
 
   Future<String> profilId(Hesap hesap) async =>
       (await giris(hesap)).auth.currentUser!.id;
-
-  Future<String> kurulusId(Hesap hesap, String tablo) async {
-    final satir = await servis
-        .from(tablo)
-        .select('id')
-        .eq('profil_id', await profilId(hesap))
-        .single();
-    return satir['id'] as String;
-  }
-
-  Future<({int id, int kategoriId})> urunTuru(String ad) async {
-    final satir = await servis
-        .from('urun_turu')
-        .select('id, kategori_id')
-        .eq('ad', ad)
-        .single();
-    return (id: satir['id'] as int, kategoriId: satir['kategori_id'] as int);
-  }
 
   var sayac = 0;
   String benzersiz() => '${DateTime.now().microsecondsSinceEpoch}${sayac++}';

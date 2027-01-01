@@ -191,6 +191,62 @@ void main() {
       },
     );
 
+    test('G20 onaysız firma ve ürünleri başkalarına görünmez', () async {
+      final firma = await hesapAc('firma', durum: 'onayli');
+      final satir = await servis
+          .from('firma')
+          .select('id, ad')
+          .eq('profil_id', firma.id)
+          .single();
+      final id = satir['id'] as String;
+      await UrunRepository(firma.istemci).ekle(
+        firmaId: id,
+        kategoriId: await kategoriId('Laboratuvar'),
+        ad: 'Deneme Ürünü',
+        aciklama: 'Backend testi ürünü.',
+      );
+
+      for (final (durum, gorunur) in [
+        ('onayli', true),
+        ('askida', false),
+        ('beklemede', false),
+      ]) {
+        await durumYaz(firma.id, durum);
+        for (final hesap in [
+          Hesap.kurum1,
+          Hesap.firma1,
+          Hesap.denetci,
+          Hesap.yonetici,
+        ]) {
+          final neden = '${hesap.name}, $durum';
+          final istemci = await giris(hesap);
+          final firmalar = await FirmaRepository(istemci).firmalar();
+          expect(firmalar.any((f) => f.id == id), gorunur, reason: neden);
+          if (hesap == Hesap.yonetici) continue;
+
+          final urunler = await istemci
+              .from('urun')
+              .select('id')
+              .eq('firma_id', id);
+          expect(urunler, hasLength(gorunur ? 1 : 0), reason: neden);
+          if (!gorunur) {
+            await expectLater(
+              FirmaRepository(istemci).detay(id),
+              throwsA(kuralHatasi('Bu firma bulunamadı.')),
+              reason: neden,
+            );
+          }
+        }
+        // Onaylayacağı hesabın adını yönetici her durumda okur.
+        final ad = await (await giris(Hesap.yonetici))
+            .from('firma')
+            .select('ad')
+            .eq('id', id)
+            .single();
+        expect(ad['ad'], satir['ad'], reason: durum);
+      }
+    });
+
     test('F08 firmanın iletişim ve vergi bilgisi başkasına gelmez', () async {
       final kurum = await giris(Hesap.kurum1);
       final satirlar = await kurum

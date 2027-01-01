@@ -49,7 +49,7 @@ Tablolar: `ihale`, `ihale_sarti`, `favori_ihale`. Okuma `ihale_ozeti` görünüm
 | Firma | Kapalı | Teklif verdiyse kendi sonucu |
 | İhalenin kurumu | Yakında | Düzenle, Sil |
 | İhalenin kurumu | Açık | "3 teklif verildi", İhaleyi iptal et |
-| İhalenin kurumu | Kapalı | Teklifleri gör, seçilmediyse Kazananı seç |
+| İhalenin kurumu | Kapalı | Teklifleri gör. Teklif varsa ve seçim yapılmadıysa Kazananı seç |
 | Denetçi | Kapalı | Teklifleri gör |
 
 ### E15 İhalelerim

@@ -25,9 +25,16 @@ Yapay zekâya hangi aşamada ne verildiği, ne çıktığı ve neyin elle düzel
 | 17 | 01.01.2027 | 4 | [product-catalog](product-catalog.md) Adım 2 | Firmalar ve Firma Detayı | Test bir hata buldu: seçili şehir yenilenen listeden düşünce kutuda "Hepsi" yazıyor ama liste süzülü kalıyordu, düzeltildi. Emülatör ikincisini buldu: firmadan geri dönünce klavye kendiliğinden açılıyordu, düzeltildi ve testi eklendi | `bf9d52d` |
 | 18 | 01.01.2027 | 4 | [profile-settings](profile-settings.md) Adım 1 | Profil ve Profil Düzenle | Adres ve tanıtım sınırları modülde yazmıyordu, veritabanından alınıp dokümana eklendi. Ekranlar ortak bir tür için repository dosyasını çağırıyordu, katman kuralına uysun diye tür `models/` içine taşındı. Backend testleri `hesap_test` yerine ayrı `profil_test` dosyasına yazıldı, prompt düzeltildi | `bf9d52d` |
 | 19 | 01.01.2027 | 4 | [profile-settings](profile-settings.md) Adım 2 | Ayarlar ve Şifre Değiştir | Gerçek sunucuda şifre değişince eski şifreyle girilemediği, açık oturumun sürdüğü ve diğer cihazdaki oturumun kapandığı görüldü. Kod 19 yerden bilerek bozuldu, testler 19'unu da yakaladı | `bf9d52d` |
-| 20 | 01.01.2027 | 5 | [tender](tender.md) Adım 1 | İhaleler, arama ve süzgeçler | Her süzgecin listesi ayrı tutuluyor, öncekinin geç gelen yanıtı karışmıyor. Prompt'taki kaçırma kuralı `*` için yetmedi: API bunu da joker sayıyor, test ve doküman buna göre yazıldı. Süzgeç seçilmeden boş kalan liste için modüle ayrı bir metin eklendi | Commit sonrası yazılacak |
-| 21 | 01.01.2027 | 5 | [tender](tender.md) Adım 2 | İhale Detayı ve Takip Ettiklerim | Aynı ihale dört rolle emülatörde açıldı, düğmeler tabloya uydu. Ekran görüntüsünde son kartın telefonun gezinme çubuğu altında kaldığı görüldü. Ortak ekran testlerine kural olarak eklenince aynı hata Firmalar, Firma Detayı ve Ayarlar ekranlarında da çıktı, hepsi düzeltildi. Düğme fonksiyonuna kazananın seçildiği bilgisi de gerekti, prompt düzeltildi | Commit sonrası yazılacak |
-| 22 | 01.01.2027 | 5 | [tender](tender.md) Adım 3 | İhalelerim, İhale Formu, silme ve iptal | Emülatörde üç şartlı ihale açıldı, başka bir ihale düzenlenip silindi, açık ihale iptal edildi, firmalara bildirim satırı düştü. Prompt iptal için `OnayPenceresi` diyordu ama o metin almıyor, yerine `NedenPenceresi` yazıldı ve prompt düzeltildi. Kod 12 yerden bilerek bozuldu, testler 12'sini de yakaladı | Commit sonrası yazılacak |
+| 20 | 01.01.2027 | 5 | [tender](tender.md) Adım 1 | İhaleler, arama ve süzgeçler | Her süzgecin listesi ayrı tutuluyor, öncekinin geç gelen yanıtı karışmıyor. Prompt'taki kaçırma kuralı `*` için yetmedi: API bunu da joker sayıyor, test ve doküman buna göre yazıldı. Süzgeç seçilmeden boş kalan liste için modüle ayrı bir metin eklendi | `6dabb4f` |
+| 21 | 01.01.2027 | 5 | [tender](tender.md) Adım 2 | İhale Detayı ve Takip Ettiklerim | Aynı ihale dört rolle emülatörde açıldı, düğmeler tabloya uydu. Ekran görüntüsünde son kartın telefonun gezinme çubuğu altında kaldığı görüldü. Ortak ekran testlerine kural olarak eklenince aynı hata Firmalar, Firma Detayı ve Ayarlar ekranlarında da çıktı, hepsi düzeltildi. Düğme fonksiyonuna kazananın seçildiği bilgisi de gerekti, prompt düzeltildi | `6dabb4f` |
+| 22 | 01.01.2027 | 5 | [tender](tender.md) Adım 3 | İhalelerim, İhale Formu, silme ve iptal | Emülatörde üç şartlı ihale açıldı, başka bir ihale düzenlenip silindi, açık ihale iptal edildi, firmalara bildirim satırı düştü. Prompt iptal için `OnayPenceresi` diyordu ama o metin almıyor, yerine `NedenPenceresi` yazıldı ve prompt düzeltildi. Kod 12 yerden bilerek bozuldu, testler 12'sini de yakaladı | `6dabb4f` |
+| 23 | 01.01.2027 | 6 | Serbest prompt, aşağıda | Onaysız firmaları gizleme | Yeni veritabanı dosyası `0007`: onay bekleyen veya askıdaki firma ve ürünleri başkalarına görünmez. Test önce yazıldı ve kaldı, dosya uygulanınca geçti. Firma adı doğrudan okunsaydı, sonradan askıya alınan firmanın teklifi kurumun listesinde adsız kalırdı. Ad bu yüzden bir fonksiyondan okunuyor ve bunun da testi var | Commit sonrası yazılacak |
+| 24 | 01.01.2027 | 6 | [bid](bid.md) Adım 1 | Teklif Formu | 48,50 TL ve 5.000 çift için 242.500,00 TL görüldü, iki kez gönderince tek satır kaldı. Emülatörde ekran okuyucunun şartı seçeneklerden sonra ve açıklama alanının adıyla birlikte okuduğu görüldü, düzeltildi ve testi eklendi. Modüldeki biçim mesajı uygulamadakinden farklıydı, doküman düzeltildi | Commit sonrası yazılacak |
+| 25 | 01.01.2027 | 6 | [price-range](price-range.md) Adım 1 | Teklif aralığı kartı | Örnek veride 225.000, 240.000 ve 275.000 TL görüldü. Üç tutar telefonda yan yana sığmadığı için alt alta diziliyor, geniş ekranda yan yana. Aralık dışındaki fiyat uyarıyla gönderildi | Commit sonrası yazılacak |
+| 26 | 01.01.2027 | 6 | [price-range](price-range.md) Adım 2 | Hesabın testi | 7 fiyatlık örnek 42, 48 ve 55 TL verdi. Beklenen değerler elle hesaplandı. Dün kapanan ihale hesaba giriyor, bugün biten girmiyor. Tam 12 ay önce kapanan giriyor, bir gün eskisi girmiyor | Commit sonrası yazılacak |
+| 27 | 01.01.2027 | 6 | [bid](bid.md) Adım 2 | Tekliflerim ve Teklif Detayı | Başkasının teklifi ile hiç olmayan teklif aynı yanıtı veriyor: "Teklif bulunamadı." Teklif düzenleme formundan geri çekilince detay sayfası da kapanıyor, yoksa silinmiş teklifi gösterirdi | Commit sonrası yazılacak |
+| 28 | 01.01.2027 | 6 | [bid](bid.md) Adım 3 | Gelen Teklifler ve Kazanan Seçimi | Emülatörde iki firma teklif verdi, ihale kapandı, kurum kazananı seçti, iki firma farklı sonuç gördü. Modülde iki durum eksikti: teklif gelmeden kapanan ihale ve başka kurumun ihalesi. İkisine de metin eklendi. Teklif yoksa Kazananı seç düğmesi artık görünmüyor. Kod 15 yerden bilerek bozuldu, testler 15'ini de yakaladı | Commit sonrası yazılacak |
+| 29 | 01.01.2027 | 6 | [bid](bid.md) Adım 4 | Gizlilik denetimi | Açık bulunmadı. Denenen yollar ve bilinen iki sınır aşağıda. `teklif_inceleyebilir` içindeki durum kontrolü test projesinde kaldırılınca 5 test kaldı, geri konunca geçti | Commit sonrası yazılacak |
 
 ## Tam metinler
 
@@ -44,3 +51,18 @@ Ek olarak ödev duyurusunun metni verildi. Prompt'un yazımı düzeltildi, anlam
 > Tüm testleri olabildiğince profesyonel bir biçimde hazırla.
 
 Faz 3 sürerken verildi. Kapsamı şöyle yorumlandı: ortak düzen ve yazım kuralları, ekranların ortak kurallarla denenmesi, servis katmanının gerçek sunucuyla denenmesi, tek komut ve kapsam ölçümü. Kurallar `common-rules.md` ve `test/README.md` dosyalarına yazıldı, sonraki modüllerde de geçerlidir.
+
+### 23. Onaysız firmalar
+
+> Evet gönder, firmaları gizle, sonra Faz 6'ya başla.
+
+Faz 4'te açık kalan soruya verilen yanıt: onay bekleyen ve askıya alınmış firmalar Firmalar listesinde görünsün mü? Kapsamı şöyle yorumlandı: firmanın kendisi ve yönetici dışında kimse firmayı ve ürünlerini okuyamaz, kural veritabanındadır.
+
+### 29. Gizlilik denetiminin sonucu
+
+`docs/02` "Kim neyi görür?" tablosunun her hücresi bir testle eşleşiyor. Denenen dolaylı yollar: teklif sayısı, teklif aralığı, ihale özeti, ana sayfa ve rapor sayıları, bildirim metinleri ve başkasının bildirimi, işlem kayıtları, rakibin ürününü silme denemesi, hata mesajları, API'nin kesin ve tahmini satır sayısı. Fiyat `lib/` içinde loga, adrese veya hata metnine yazılmıyor.
+
+Bilinen iki sınır:
+
+- Teklif aralığındaki üç değer, kapanmış ihalelerdeki gerçek fiyatlardır. Hangi firmanın veya ihalenin fiyatı olduğu yazmaz. G17 bunu bilerek böyle tanımlar.
+- API'nin tahmini satır sayısı veritabanının istatistiklerinden gelir. Bugünkü veride teklif verilen ile verilmeyen ihaleyi ayırmıyor. Tablo çok büyürse yaklaşık bir sayı verebilir, fiyat vermez.

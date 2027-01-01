@@ -11,8 +11,27 @@ import 'ortak.dart';
 /// Kayıt ve bildirim metinlerinde aranabilsin diye başka yerde geçmeyecek bir fiyat.
 const _fiyat = 7319;
 
+/// docs/02 "Kim neyi görür?" tablosunun her hücresi burada denenir. Aralık satırı
+/// aralik_test.dart, kurumun ve denetçinin gördüğü sonuç kazanan_test.dart dosyasındadır.
 void main() {
   ortamiHazirla();
+
+  test('ihaleyi ve şartlarını her rol görür', () async {
+    final ihale = await ihaleAc(sartlar: ['Steril olmalı.']);
+    for (final hesap in Hesap.values) {
+      final satir = await (await giris(hesap))
+          .from('ihale_ozeti')
+          .select('baslik, ihale_sarti(metin)')
+          .eq('id', ihale.id)
+          .single();
+      expect(satir, {
+        'baslik': ihale.baslik,
+        'ihale_sarti': [
+          {'metin': 'Steril olmalı.'},
+        ],
+      }, reason: hesap.name);
+    }
+  });
 
   group('Firma', () {
     test('G14 rakip firma teklifi hiçbir durumda göremez', () async {
@@ -176,6 +195,8 @@ void main() {
         await _goremez(await giris(hesap), ihale, teklifId);
       }
       await _gorur(await giris(Hesap.firma1), ihale, teklifId);
+      // Kurum iptalden sonra da yalnızca kaç teklif verildiğini öğrenir.
+      expect(await _teklifSayisi(kurum, ihale), 1);
     });
   });
 
@@ -239,6 +260,96 @@ void main() {
   });
 
   group('Dolaylı yollar', () {
+    test('G16 teklif vermeyen firma sonuçtan haberdar olmaz', () async {
+      final ihale = await ihaleAc();
+      final kazanan = await teklifVer(Hesap.firma1, ihale, _fiyat);
+      await kapat(ihale);
+      await _kazananSec(ihale, kazanan);
+
+      final firma = await giris(Hesap.firma3);
+      await _goremez(firma, ihale, kazanan);
+      expect(await firma.from('ihale_sonucu').select(), isEmpty);
+      final ozet = await firma
+          .from('ihale_ozeti')
+          .select()
+          .eq('id', ihale.id)
+          .single();
+      expect(ozet.keys.where((ad) => ad.contains('sonuc')), isEmpty);
+      final bildirimler = await firma
+          .from('bildirim')
+          .select('tur')
+          .eq('ihale_id', ihale.id);
+      expect(bildirimler, isNot(contains({'tur': 'sonuc'})));
+    });
+
+    test('G16 başkasının sonuç bildirimi okunamaz', () async {
+      final ihale = await ihaleAc();
+      final kazanan = await teklifVer(Hesap.firma1, ihale, _fiyat);
+      await teklifVer(Hesap.firma2, ihale, 9000);
+      await kapat(ihale);
+      await _kazananSec(ihale, kazanan);
+
+      for (final hesap in Hesap.values) {
+        final istemci = await giris(hesap);
+        final sahipler = await istemci
+            .from('bildirim')
+            .select('profil_id')
+            .eq('ihale_id', ihale.id)
+            .eq('tur', 'sonuc');
+        final bekleniyor = hesap == Hesap.firma1 || hesap == Hesap.firma2;
+        expect(sahipler, [
+          if (bekleniyor) {'profil_id': istemci.auth.currentUser!.id},
+        ], reason: hesap.name);
+      }
+    });
+
+    test('G14 rakibin ürünü silinmek istenince teklifte kullanıldığı '
+        'anlaşılmaz', () async {
+      final ihale = await ihaleAc();
+      await teklifVer(Hesap.firma1, ihale, _fiyat);
+      final kullanilan = await servis
+          .from('teklif')
+          .select('urun_id')
+          .eq('ihale_id', ihale.id)
+          .single();
+      for (final hesap in Hesap.values.where((h) => h != Hesap.firma1)) {
+        final istemci = await giris(hesap);
+        // Kısıt hatası gelseydi ürünün bir teklifte kullanıldığı öğrenilirdi.
+        Object? yanit;
+        try {
+          yanit = await istemci
+              .from('urun')
+              .delete()
+              .eq('id', kullanilan['urun_id'] as String)
+              .select();
+        } on PostgrestException catch (hata) {
+          yanit = hata.code;
+        }
+        expect(yanit, anyOf(isEmpty, '42501'), reason: hesap.name);
+      }
+    });
+
+    test('G14 tahmini satır sayısı da teklif verildiğini söylemez', () async {
+      final dolu = await ihaleAc();
+      final bos = await ihaleAc();
+      await teklifVer(Hesap.firma1, dolu, _fiyat);
+      await teklifVer(Hesap.firma3, dolu, _fiyat);
+      for (final hesap in [Hesap.firma2, Hesap.kurum1, Hesap.yonetici]) {
+        final istemci = await giris(hesap);
+        for (final secenek in CountOption.values) {
+          for (final tablo in ['teklif', 'teklif_ozeti']) {
+            Future<int> say(DenemeIhalesi ihale) =>
+                istemci.from(tablo).count(secenek).eq('ihale_id', ihale.id);
+            expect(
+              await say(dolu),
+              await say(bos),
+              reason: '${hesap.name}, $tablo, ${secenek.name}',
+            );
+          }
+        }
+      }
+    });
+
     test(
       'G14 G25 G26 açık ihaleye gelen teklif özetlerden anlaşılmaz',
       () async {

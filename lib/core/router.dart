@@ -22,6 +22,11 @@ import '../screens/profil/ayarlar_screen.dart';
 import '../screens/profil/profil_duzenle_screen.dart';
 import '../screens/profil/profil_screen.dart';
 import '../screens/profil/sifre_degistir_screen.dart';
+import '../screens/teklif/gelen_teklifler_screen.dart';
+import '../screens/teklif/kazanan_screen.dart';
+import '../screens/teklif/teklif_detay_screen.dart';
+import '../screens/teklif/teklif_formu_screen.dart';
+import '../screens/teklif/tekliflerim_screen.dart';
 import '../widgets/uygulama_iskeleti.dart';
 import 'yetkiler.dart';
 
@@ -54,18 +59,19 @@ final ekranlar = <String, GoRouterWidgetBuilder>{
   '/ihalelerim/yeni': (_, _) => const IhaleFormuScreen(), // E16
   '/ihalelerim/:id/duzenle': (_, durum) =>
       IhaleFormuScreen(ihaleId: durum.pathParameters['id']), // E16
-  '/ihaleler/:id/teklifler': (_, _) =>
-      const GeciciScreen('Gelen Teklifler'), // E17
-  '/ihaleler/:id/kazanan': (_, _) =>
-      const GeciciScreen('Kazanan Seçimi'), // E18
+  '/ihaleler/:id/teklifler': (_, durum) =>
+      GelenTekliflerScreen(ihaleId: durum.pathParameters['id']!), // E17
+  '/ihaleler/:id/kazanan': (_, durum) =>
+      KazananScreen(ihaleId: durum.pathParameters['id']!), // E18
   '/urunlerim': (_, _) => const UrunlerimScreen(), // E19
   '/urunlerim/yeni': (_, _) => const UrunFormuScreen(), // E20
   '/urunlerim/:id': (_, durum) =>
       UrunFormuScreen(urunId: durum.pathParameters['id']), // E20
-  '/ihaleler/:id/teklif': (_, _) => const GeciciScreen('Teklif Formu'), // E21
-  '/tekliflerim': (_, _) =>
-      const GeciciScreen('Tekliflerim', sekme: true), // E22
-  '/teklifler/:id': (_, _) => const GeciciScreen('Teklif Detayı'), // E23
+  '/ihaleler/:id/teklif': (_, durum) =>
+      TeklifFormuScreen(ihaleId: durum.pathParameters['id']!), // E21
+  '/tekliflerim': (_, _) => const TekliflerimScreen(), // E22
+  '/teklifler/:id': (_, durum) =>
+      TeklifDetayScreen(teklifId: durum.pathParameters['id']!), // E23
   '/takip': (_, _) => const TakipEttiklerimScreen(), // E24
   '/yonetim/kullanicilar': (_, _) =>
       const GeciciScreen('Kullanıcılar', sekme: true), // E25

@@ -57,6 +57,8 @@ G3, G9, G10 ([02](../02-functional-requirements.md)). Ayrıca:
 - Ürün adı 2-120, açıklaması 1-500 karakterdir.
 - Teklifte kullanılmış ürünün kategorisi değişmez. Değişseydi kurum başka alandan bir ürünle verilmiş teklif görürdü. Bunu veritabanında bir tetikleyici engeller.
 
+- Firmalar listesinde yalnızca hesabı onaylı firmalar bulunur, onaysız firmanın adresi açılınca "Bu firma bulunamadı." yazar (G20).
+
 ## Backend
 
 | İşlem | Çağrı |

@@ -15,7 +15,8 @@ Tablolar: `teklif`, `teklif_sart_yaniti`, `ihale_sonucu`. Okuma `teklif_ozeti` g
 | Model | Alanlar |
 |---|---|
 | `Teklif` | id, ihaleId, ihaleBasligi, ihaleDurumu, sonTarih, kurumAdi, firmaId, firmaAdi, urunId, urunAdi, birimFiyatKurus, miktar, birim, toplamKurus, teslimGunu, aciklama, sonuc, verildi, guncellendi |
-| `SartYaniti` | sartId, sartMetni, karsiliyor, aciklama |
+| `SartYaniti` | sartId, sira, sartMetni, karsiliyor, aciklama |
+| `GelenTeklif` | Teklif, şart sayısı ve karşılanan şart sayısı |
 | `TeklifSonucu` | enum: bekliyor "Sonuç bekleniyor", kazandi "Kazandı", kaybetti "Kazanamadı" |
 | `IhaleSonucu` | ihaleId, teklifId, gerekce, secildi |
 
@@ -39,7 +40,8 @@ Tablolar: `teklif`, `teklif_sart_yaniti`, `ihale_sonucu`. Okuma `teklif_ozeti` g
 
 ### E17 Gelen Teklifler
 
-- Kurum ve denetçi için, yalnızca ihale kapanınca açılır. Açıkken "Teklifler 5 Ocak 2027'de açılacak." yazar. İptal edildiyse "İhale iptal edildiği için teklifler açılmaz." yazar.
+- Kurum ve denetçi için, yalnızca ihale kapanınca açılır. Açıkken "Teklifler 5 Ocak 2027 günü açılacak." yazar. İptal edildiyse "İhale iptal edildiği için teklifler açılmaz." yazar.
+- Teklif gelmeden kapandıysa "Bu ihaleye teklif verilmedi.", başka kurum açtıysa "Teklifleri yalnızca ihaleyi açan kurum görebilir." yazar.
 - Teklifler birim fiyata göre artan sıradadır. Kartta firma, birim fiyat, toplam, teslim süresi ve "4 şarttan 3'ünü karşılıyor".
 - Sıralama teslim süresine çevrilebilir. En düşük fiyat etiketlidir.
 - Kazanan seçildiyse kartı işaretlidir, gerekçe üstte görünür.
@@ -55,7 +57,8 @@ Tablolar: `teklif`, `teklif_sart_yaniti`, `ihale_sonucu`. Okuma `teklif_ozeti` g
 
 - Teklifler arasından biri seçilir, gerekçe yazılır (10-500 karakter).
 - Onay penceresi firma adını ve "Bu seçim değiştirilemez." cümlesini gösterir.
-- Seçimden sonra E17'ye dönülür.
+- Seçimden sonra E17'ye dönülür, E06'dan gelindiyse de E17 açılır.
+- Teklif yoksa veya kazanan seçildiyse form açılmaz: "Bu ihale için kazanan seçilemez."
 
 ## İş kuralları
 
@@ -82,7 +85,7 @@ G10-G16, G19, G23, G25 ([02](../02-functional-requirements.md)).
 
 ## Hata ve doğrulama
 
-- Fiyat `paraOku` ile kuruşa çevrilir: `48,50` ve `48.5` 4850 olur. `1.250,00`, `48,505`, `-5` ve boş metin reddedilir. Binlik ayırıcı mesajı: "Binlik ayırıcı kullanmayın."
+- Fiyat `paraOku` ile kuruşa çevrilir: `48,50` ve `48.5` 4850 olur. `1.250,00`, `48,505`, `-5` ve boş metin reddedilir. Biçim mesajı: "Tutarı 48,50 biçiminde yazın, binlik ayırıcı kullanmayın."
 - Teslim süresi 1-365.
 - Yanıtlanmamış şart varsa form gönderilmez ve o şarta kaydırılır.
 - Form açıkken ihale kapanırsa: "Teklif yalnızca ihale açıkken verilebilir, değiştirilebilir veya geri çekilebilir."

@@ -42,6 +42,7 @@ Set<IhaleDugmesi> ihaleDugmeleri({
   bool uygunUrunVar = false,
   bool teklifiVar = false,
   bool sonucSecildi = false,
+  bool teklifVerildi = true,
 }) {
   final OturumAcik(:rol, :yetkiler, :kurulusId) = oturum;
   final benim = rol == Rol.kurum && ihale.kurumId == kurulusId;
@@ -65,7 +66,10 @@ Set<IhaleDugmesi> ihaleDugmeleri({
     }, // G18
     IhaleDurumu.kapali when inceleyebilir && (benim || rol == Rol.denetci) => {
       IhaleDugmesi.teklifleriGor, // G15, G25
-      if (benim && !sonucSecildi && yetkiler.contains(Yetki.kazananSec))
+      if (benim &&
+          teklifVerildi &&
+          !sonucSecildi &&
+          yetkiler.contains(Yetki.kazananSec))
         IhaleDugmesi.kazananSec, // G16
     },
     _ => const {},

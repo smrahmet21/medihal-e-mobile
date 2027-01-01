@@ -279,6 +279,8 @@ Bu şema API'ye açılmaz. Güvenlik kuralları ve işlem fonksiyonları kullan�
 | `kurumum()`, `firmam()` | Onaylı hesabın kurum veya firma kimliği, yoksa `null` |
 | `ihale_durumu(yayin, son, iptal)` | `iptal`, `yakinda`, `acik`, `kapali` |
 | `teklif_inceleyebilir(ihale_id)` | `teklif.incele` yetkisi var, ihale kapalı ve kullanıcı ya ihalenin kurumu ya da denetçi |
+| `hesap_onayli(profil_id)` | Hesabın durumu `onayli` ise `true`. Firmaların kime görüneceğini belirler. G20 |
+| `firma_adi(firma_id)`, `urun_adi(urun_id)` | `teklif_ozeti` için ad. Firma sonradan askıya alınsa da teklifi görebilen adı da görür |
 | `kucult(metin)` | Türkçe küçük harf: `lower(translate(metin, 'Iİ', 'ıi'))` |
 | `kayit_yaz(islem, ihale_id, aciklama)` | `islem_kaydi` satırı ekler. Oturum yoksa (örnek veri, test) yapan adı "Sistem" olur |
 | `bildir(profil_id, ihale_id, tur, metin)` | Tercih açıksa `bildirim` satırı ekler |
@@ -360,6 +362,7 @@ Aynı ürün türünün, son 12 ayda kapanmış ve iptal edilmemiş ihalelerinde
 | `0004_islemler.sql` | İşlem fonksiyonları ve tetikleyiciler |
 | `0005_gorunumler.sql` | Görünümler, `ana_sayfa_ozeti`, `rapor_ozeti` |
 | `0006_sabit_veri.sql` | Roller, yetkiler, 81 il, 6 kategori, 18 ürün türü |
+| `0007_firma_gorunurlugu.sql` | Onaylanmamış ve askıdaki firmaların gizlenmesi |
 
 Uygulanmış bir dosya değiştirilmez, düzeltme yeni numaralı dosyayla yapılır.
 

@@ -516,8 +516,12 @@ void main() {
           durum: IhaleDurumu.kapali,
         );
         await ac(tester, Rol.kurum, adres);
-        expect(gorunen(), {'Teklifleri gör', 'Kazananı seç'});
+        expect(gorunen(), {'Teklifleri gör'});
         expect(find.text('Teklif verilmedi'), findsOneWidget);
+
+        kayit.teklifSayisi = 1;
+        await tester.asagiCek();
+        expect(gorunen(), {'Teklifleri gör', 'Kazananı seç'});
 
         kayit.sonucSecildi = true;
         await tester.asagiCek();
@@ -528,7 +532,7 @@ void main() {
         sahte.urun.koy('Steril eldiven');
         sahte.ihale
           ..koy('Açık')
-          ..koy('Kapalı', durum: IhaleDurumu.kapali)
+          ..koy('Kapalı', durum: IhaleDurumu.kapali).teklifSayisi = 1
           ..koy('Yakında', durum: IhaleDurumu.yakinda);
         for (final (rol, ihale, dugme, hedef) in [
           (Rol.firma, 1, 'Teklif ver', '/ihaleler/ihale-1/teklif'),

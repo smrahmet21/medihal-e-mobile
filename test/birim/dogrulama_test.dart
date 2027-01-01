@@ -50,6 +50,8 @@ void main() {
   }
 
   enCok('adres', Dogrulama.adres, 300);
+  enCok('teklif açıklaması', Dogrulama.teklifAciklamasi, 1000);
+  enCok('G23 şart açıklaması', Dogrulama.sartAciklamasi, 300);
   enCok('tanıtım', Dogrulama.tanitim, 1000);
 
   test('uzunluk mesajı alanı ve sınırı söyler', () {

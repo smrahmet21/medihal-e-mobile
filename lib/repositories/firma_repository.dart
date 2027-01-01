@@ -25,10 +25,18 @@ class FirmaRepository {
   final SupabaseClient _supabase;
 
   /// Ada göre sıralı. Kartların ihtiyacı olan her şey tek istekle gelir.
+  ///
+  /// Onaysız firmaları veritabanı gizler (G20). Yönetici onlara Kullanıcılar ekranında baktığı için
+  /// satırı okuyabilir, bu listede o da görmez. Profil başkalarına boş gelir.
   Future<List<Firma>> firmalar() => hatayiCevirerek(() async {
-    final satirlar = await _supabase.from('firma').select(firmaSutunlari);
-    return satirlar.map(Firma.fromJson).toList()
-      ..sort((a, b) => turkceKarsilastir(a.ad, b.ad));
+    final satirlar = await _supabase
+        .from('firma')
+        .select('$firmaSutunlari, profil(durum)');
+    return [
+      for (final satir in satirlar)
+        if (satir case {'profil': null} || {'profil': {'durum': 'onayli'}})
+          Firma.fromJson(satir),
+    ]..sort((a, b) => turkceKarsilastir(a.ad, b.ad));
   });
 
   Future<FirmaDetayi> detay(String id) => hatayiCevirerek(() async {

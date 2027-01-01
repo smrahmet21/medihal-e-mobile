@@ -150,6 +150,7 @@ void main() {
       bool uygunUrunVar = false,
       bool teklifiVar = false,
       bool sonucSecildi = false,
+      bool teklifVerildi = true,
       String? kurulusId,
       Set<String> kapatilan = const {},
     }) => ihaleDugmeleri(
@@ -168,6 +169,7 @@ void main() {
       uygunUrunVar: uygunUrunVar,
       teklifiVar: teklifiVar,
       sonucSecildi: sonucSecildi,
+      teklifVerildi: teklifVerildi,
     );
 
     test('firma, kategoride ürünü var, açık: teklif ver ve takip', () {
@@ -224,6 +226,12 @@ void main() {
 
     test('G16 kazanan seçildiyse yalnızca teklifler', () {
       expect(dugmeler(Rol.kurum, IhaleDurumu.kapali, sonucSecildi: true), {
+        IhaleDugmesi.teklifleriGor,
+      });
+    });
+
+    test('G16 teklif verilmediyse kazanan seçimi yok', () {
+      expect(dugmeler(Rol.kurum, IhaleDurumu.kapali, teklifVerildi: false), {
         IhaleDugmesi.teklifleriGor,
       });
     });

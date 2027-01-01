@@ -111,9 +111,9 @@ Genel kurallar:
 | rol, yetki, rol_yetki, sehir | select | Hepsi |
 | profil | select; update yalnızca (ad_soyad, telefon) | Kendi satırı. Okumada ayrıca `kullanici.yonet` |
 | kurum | select; update yalnızca (sehir_id, adres, tanitim) | Okuma: kendi satırı veya `ihale.oku`. Güncelleme: kendi satırı |
-| firma | select; update yalnızca (sehir_id, tanitim) | Okuma: kendi satırı veya `firma.oku`. Güncelleme: kendi satırı |
+| firma | select; update yalnızca (sehir_id, tanitim) | Okuma: kendi satırı, hesabı onaylı firmalar için `firma.oku`, hepsi için `kullanici.yonet`. Güncelleme: kendi satırı |
 | kategori, urun_turu | select, insert, update | Okuma: `ihale.oku`. Yazma: `kategori.yonet` |
-| urun | select, insert, update, delete | Okuma: `firma.oku`. Yazma: `firma_id = firmam()` ve `urun.yaz` |
+| urun | select, insert, update, delete | Okuma: `firma.oku` ve firmasını görebilmek. Yazma: `firma_id = firmam()` ve `urun.yaz` |
 | ihale | select, delete | Okuma: `ihale.oku`. Silme: `kurum_id = kurumum()`, `ihale.yaz` ve durum `yakinda` |
 | ihale_sarti | select | `ihale.oku` |
 | ihale_sorusu | yok | Yalnızca fonksiyonlar |

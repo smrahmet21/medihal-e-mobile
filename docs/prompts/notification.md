@@ -6,7 +6,7 @@
 | Ön koşul | [tender](tender.md), [bid](bid.md) |
 | Gereksinim | F19 / G14, G16, K6 |
 | Modül | [notification](../modules/notification.md) |
-| Üretilen | `supabase/migrations/0007_canli_bildirim.sql`, `models/bildirim.dart`, `repositories/bildirim_repository.dart`, `services/bildirim_akisi_service.dart`, `providers/bildirim_provider.dart`, `screens/bildirim/bildirimler_screen.dart` |
+| Üretilen | `supabase/migrations/0008_canli_bildirim.sql`, `models/bildirim.dart`, `repositories/bildirim_repository.dart`, `services/bildirim_akisi_service.dart`, `providers/bildirim_provider.dart`, `screens/bildirim/bildirimler_screen.dart` |
 
 ## Bağlam
 
@@ -46,7 +46,7 @@ Kabul ölçütleri:
 ```text
 docs/modules/notification.md "Backend" bölümünü oku.
 
-- 0007_canli_bildirim.sql: bildirim tablosunu supabase_realtime yayınına ekle.
+- 0008_canli_bildirim.sql: bildirim tablosunu supabase_realtime yayınına ekle.
 - bildirim_akisi_service.dart: oturum açılınca kendi profil_id'sine süzülmüş insert olayını dinle,
   çıkışta kanalı kapat. Kullanıcı değişince eski kanal açık kalmamalı.
 - Olay gelince liste ve sayı yenilenir, ekranda başka sayfa açıksa altta kısa bir uyarı çıkar.

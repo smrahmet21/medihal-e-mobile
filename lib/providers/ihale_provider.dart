@@ -126,6 +126,7 @@ final ihaleDugmeleriProvider = Provider.autoDispose
         uygunUrunVar: detay.uygunUrunVar,
         teklifiVar: detay.teklifSonucu != null,
         sonucSecildi: detay.sonucSecildi,
+        teklifVerildi: detay.teklifSayisi != 0,
       );
     });
 

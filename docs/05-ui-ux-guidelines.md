@@ -109,9 +109,13 @@ Durum yalnızca renkle değil, yazıyla da belirtilir. Uygulama açık temalıd�
 | `AramaKutusu`, `SuzgecAlani` | Listelerin üstündeki arama ve seçim kutuları |
 | `UrunKarti` | Ürünün adı ve açıklaması. Kartlar kategori başlığı altında toplanır |
 | `IhaleKarti` | Görsel, başlık, kurum, ürün ve miktar, durum, kalan gün |
+| `TeklifKarti` | Başlık, birim fiyat, toplam ve etiketler. Tekliflerim ve Gelen Teklifler kullanır |
 | `UrunGorseli` | Ürün türünün veya kategorinin fotoğrafı. Yoksa simge gösterir |
-| `DurumEtiketi`, `KategoriEtiketi`, `UyariEtiketi` | Renkli küçük etiket |
+| `DurumEtiketi`, `KategoriEtiketi`, `UyariEtiketi`, `SonucEtiketi`, `KazananEtiketi`, `BilgiEtiketi` | Renkli küçük etiket |
+| `BolumKarti` | Detay sayfalarındaki başlıklı kutu |
 | `BilgiSatiri` | Etiket ve değer |
+| `AltIslemler` | Detay sayfasının altında sabit duran düğmeler |
+| `SecimAlani` | Formda seçeneklerden birini işaretleten alan |
 | `AralikKarti` | Alt, orta, üst fiyat |
 | `OnayPenceresi` | Geri alınamayan işlemlerden önce sorar |
 | `NedenPenceresi` | Geri alınamayan işlemi, yazılan nedenle birlikte gönderir. Hata olursa yazılan kalır |

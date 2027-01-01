@@ -38,3 +38,10 @@ class OnayPenceresi extends StatelessWidget {
     );
   }
 }
+
+/// Teklif formu ve Teklif Detayı aynı soruyu sorar.
+const teklifGeriCekmeOnayi = OnayPenceresi(
+  baslik: 'Teklif geri çekilsin mi?',
+  mesaj: 'Teklifiniz silinir. İhale açık olduğu sürece yeniden teklif verebilirsiniz.',
+  onayMetni: 'Geri çek',
+);

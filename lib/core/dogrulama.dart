@@ -58,6 +58,14 @@ abstract final class Dogrulama {
         : 'Teslim süresi 1 ile 365 gün arasında olmalı.';
   }
 
+  /// Teklifin açıklaması, boş bırakılabilir.
+  static String? teklifAciklamasi(String? deger) =>
+      _enCok('Açıklama', deger, 1000);
+
+  /// Şart yanıtının açıklaması, boş bırakılabilir (G23).
+  static String? sartAciklamasi(String? deger) =>
+      _enCok('Şart açıklaması', deger, 300);
+
   static String? urunAdi(String? deger) => _uzunluk('Ürün adı', deger, 2, 120);
 
   static String? urunAciklamasi(String? deger) =>

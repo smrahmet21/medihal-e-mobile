@@ -6,7 +6,7 @@
 | Ön koşul | [tender](tender.md) |
 | Gereksinim | F14, F16, F17 / G10-G16, G19, G23, G25 |
 | Modül | [bid](../modules/bid.md) |
-| Üretilen | `models/teklif.dart`, `repositories/teklif_repository.dart`, `providers/teklif_provider.dart`, `screens/teklif/` |
+| Üretilen | `models/teklif.dart`, `repositories/teklif_repository.dart`, `providers/teklif_provider.dart`, `screens/teklif/`, `widgets/teklif_karti.dart` |
 
 ## Bağlam
 
@@ -37,6 +37,7 @@ ve E21 ekranını yaz.
 - Fiyatı loga, hata metnine ve yönlendirme adresine yazma (K6).
 
 TESTLER
+- test/birim/teklif_test.dart: modeller, şart özeti, sıralama.
 - test/widget/teklif_test.dart: toplam hesabı, eksik şart, dolu form, gönderirken kapalı düğme.
 - test/backend/teklif_test.dart: G10, G11, G12, G13, G23 senaryoları.
 ```
@@ -92,7 +93,8 @@ Bu adımda özellik ekleme. docs/02 "Kim neyi görür?" tablosunu oku ve kodu bu
    Her rol için üç yol dene: teklif tablosu, teklif_ozeti görünümü, kimlikle tek satır.
    Üç ihale durumu: açık, kapalı, iptal.
 2. Dolaylı sızıntıları ara ve her biri için test yaz: teklif_sayisi, teklif_araligi, ihale_ozeti,
-   bildirim metinleri, islem_kaydi, ana_sayfa_ozeti, rapor_ozeti, silinemeyen ürün mesajı, hata mesajları.
+   bildirim metinleri, islem_kaydi, ana_sayfa_ozeti, rapor_ozeti, silinemeyen ürün mesajı, hata mesajları,
+   API'nin tahmini satır sayısı.
 3. lib/ içinde fiyatın loga, adrese veya hata metnine yazıldığı yer var mı bak.
 
 BİTİNCE

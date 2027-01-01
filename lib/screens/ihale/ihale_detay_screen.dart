@@ -9,10 +9,11 @@ import '../../core/tema.dart';
 import '../../models/ihale.dart';
 import '../../models/ihale_detayi.dart';
 import '../../models/ihale_durumu.dart';
-import '../../models/teklif_sonucu.dart';
 import '../../providers/ihale_provider.dart';
 import '../../providers/urun_provider.dart';
+import '../../widgets/alt_islemler.dart';
 import '../../widgets/bilgi_satiri.dart';
+import '../../widgets/bolum_karti.dart';
 import '../../widgets/etiketler.dart';
 import '../../widgets/form_sayfasi.dart';
 import '../../widgets/neden_penceresi.dart';
@@ -121,7 +122,10 @@ class _Icerik extends StatelessWidget {
             when ihale.durum == IhaleDurumu.kapali)
           _Kart(
             baslik: 'Teklifinizin sonucu',
-            child: Text(sonuc.ad, style: _sonucBicimi(context, sonuc)),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: SonucEtiketi(sonuc),
+            ),
           ),
         if (detay.teklifSayisi case final sayi?)
           _Kart(
@@ -175,17 +179,6 @@ class _Icerik extends StatelessWidget {
       ],
     );
   }
-
-  TextStyle? _sonucBicimi(BuildContext context, TeklifSonucu sonuc) {
-    final renkler = DurumRenkleri.of(context);
-    return Theme.of(context).textTheme.titleMedium?.copyWith(
-      color: switch (sonuc) {
-        TeklifSonucu.kazandi => renkler.acik.yazi,
-        TeklifSonucu.bekliyor => renkler.yakinda.yazi,
-        TeklifSonucu.kaybetti => renkler.kapali.yazi,
-      },
-    );
-  }
 }
 
 class _Kart extends StatelessWidget {
@@ -197,26 +190,7 @@ class _Kart extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
-          children: [
-            if (baslik case final baslik?)
-              Semantics(
-                header: true,
-                child: Text(
-                  baslik,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-            child,
-          ],
-        ),
-      ),
-    ),
+    child: BolumKarti(baslik: baslik, child: child),
   );
 }
 
@@ -330,81 +304,67 @@ class _IslemlerState extends ConsumerState<_Islemler> {
     if (iptalEdildi && mounted) _bildir('İhale iptal edildi.');
   }
 
+  Future<void> _kazananSec() async {
+    final adres = '/ihaleler/${widget.ihaleId}';
+    final secildi = await context.push<bool>('$adres/kazanan');
+    if (secildi == true && mounted) {
+      await context.push<void>('$adres/teklifler');
+    }
+  }
+
   void _bildir(String mesaj) =>
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(mesaj)));
 
   @override
   Widget build(BuildContext context) {
-    if (widget.dugmeler.every((dugme) => dugme == IhaleDugmesi.takip)) {
-      // Düğme yokken de içerik telefonun gezinme çubuğunun üstünde biter.
-      return const SafeArea(child: SizedBox.shrink());
-    }
     final adres = '/ihaleler/${widget.ihaleId}';
     void git(String yol) => context.push(yol);
 
-    return Material(
-      color: Theme.of(context).colorScheme.surface,
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 8,
-            children: [
-              if (widget.dugmeler.contains(IhaleDugmesi.urunEkle))
-                const Text('Teklif vermek için bu alanda ürün ekleyin.'), // G10
-              // Yan yana sığmayan düğmeler alt alta geçer.
-              OverflowBar(
-                spacing: 12,
-                overflowSpacing: 8,
-                overflowAlignment: OverflowBarAlignment.center,
-                children: [
-                  for (final dugme in widget.dugmeler)
-                    ?switch (dugme) {
-                      IhaleDugmesi.takip => null,
-                      IhaleDugmesi.teklifVer => FilledButton(
-                        onPressed: () => git('$adres/teklif'),
-                        child: const Text('Teklif ver'),
-                      ),
-                      IhaleDugmesi.teklifiDuzenle => FilledButton(
-                        onPressed: () => git('$adres/teklif'),
-                        child: const Text('Teklifimi düzenle'),
-                      ),
-                      IhaleDugmesi.urunEkle => FilledButton(
-                        onPressed: () => git('/urunlerim/yeni'),
-                        child: const Text('Ürün ekle'),
-                      ),
-                      IhaleDugmesi.duzenle => FilledButton(
-                        onPressed: _siliniyor
-                            ? null
-                            : () =>
-                                  git('/ihalelerim/${widget.ihaleId}/duzenle'),
-                        child: const Text('Düzenle'),
-                      ),
-                      IhaleDugmesi.sil => TehlikeliDugme(
-                        onPressed: _siliniyor ? null : _sil,
-                        child: const Text('Sil'),
-                      ),
-                      IhaleDugmesi.iptalEt => TehlikeliDugme(
-                        onPressed: _iptalEt,
-                        child: const Text('İhaleyi iptal et'),
-                      ),
-                      IhaleDugmesi.teklifleriGor => OutlinedButton(
-                        onPressed: () => git('$adres/teklifler'),
-                        child: const Text('Teklifleri gör'),
-                      ),
-                      IhaleDugmesi.kazananSec => FilledButton(
-                        onPressed: () => git('$adres/kazanan'),
-                        child: const Text('Kazananı seç'),
-                      ),
-                    },
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
+    return AltIslemler(
+      mesaj: widget.dugmeler.contains(IhaleDugmesi.urunEkle)
+          ? 'Teklif vermek için bu alanda ürün ekleyin.' // G10
+          : null,
+      dugmeler: [
+        for (final dugme in widget.dugmeler)
+          ?switch (dugme) {
+            IhaleDugmesi.takip => null,
+            IhaleDugmesi.teklifVer => FilledButton(
+              onPressed: () => git('$adres/teklif'),
+              child: const Text('Teklif ver'),
+            ),
+            IhaleDugmesi.teklifiDuzenle => FilledButton(
+              onPressed: () => git('$adres/teklif'),
+              child: const Text('Teklifimi düzenle'),
+            ),
+            IhaleDugmesi.urunEkle => FilledButton(
+              onPressed: () => git('/urunlerim/yeni'),
+              child: const Text('Ürün ekle'),
+            ),
+            IhaleDugmesi.duzenle => FilledButton(
+              onPressed: _siliniyor
+                  ? null
+                  : () => git('/ihalelerim/${widget.ihaleId}/duzenle'),
+              child: const Text('Düzenle'),
+            ),
+            IhaleDugmesi.sil => TehlikeliDugme(
+              onPressed: _siliniyor ? null : _sil,
+              child: const Text('Sil'),
+            ),
+            IhaleDugmesi.iptalEt => TehlikeliDugme(
+              onPressed: _iptalEt,
+              child: const Text('İhaleyi iptal et'),
+            ),
+            IhaleDugmesi.teklifleriGor => OutlinedButton(
+              onPressed: () => git('$adres/teklifler'),
+              child: const Text('Teklifleri gör'),
+            ),
+            IhaleDugmesi.kazananSec => FilledButton(
+              onPressed: _kazananSec,
+              child: const Text('Kazananı seç'),
+            ),
+          },
+      ],
     );
   }
 }

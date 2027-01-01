@@ -26,16 +26,22 @@ int paraOku(String metin) {
 }
 
 /// `22500000` için `225.000,00 TL`.
-String paraYaz(int kurus) {
-  final ondalik = (kurus % 100).toString().padLeft(2, '0');
-  return '${sayiYaz(kurus ~/ 100)},$ondalik TL';
-}
+String paraYaz(int kurus) => '${sayiYaz(kurus ~/ 100)},${_ondalik(kurus)} TL';
+
+/// Form alanına yazılan tutar: `125000` için `1250,00`. [paraOku] bunu geri okur.
+String tutarYaz(int kurus) => '${kurus ~/ 100},${_ondalik(kurus)}';
+
+String _ondalik(int kurus) => (kurus % 100).toString().padLeft(2, '0');
 
 /// `5000` için `5.000`.
 String sayiYaz(int sayi) => NumberFormat.decimalPattern(_dil).format(sayi);
 
 /// `4 Ocak 2027`.
 String tarihYaz(DateTime tarih) => DateFormat('d MMMM y', _dil).format(tarih);
+
+/// `4 Ocak 2027 14:30`.
+String zamanYaz(DateTime zaman) =>
+    DateFormat('d MMMM y HH:mm', _dil).format(zaman);
 
 /// Aramada kullanılır. Veritabanındaki `ozel.kucult` ile aynı sonucu verir (G7).
 /// Dart'ın küçültmesi `İ` harfini iki karaktere böler, `I` harfini de `i` yapar.

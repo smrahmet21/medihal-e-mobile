@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/tema.dart';
 import '../models/ihale_durumu.dart';
+import '../models/teklif_sonucu.dart';
 
 /// İhale durumu. Renk tek başına yetmez, durum yazıyla da belirtilir (docs/05 "Renkler").
 class DurumEtiketi extends StatelessWidget {
@@ -19,6 +20,45 @@ class DurumEtiketi extends StatelessWidget {
       IhaleDurumu.iptal => renkler.iptal,
     });
   }
+}
+
+/// Teklifin sonucu. İptal edilen ihalede sonuç yerine bu yazar (docs/modules/bid.md "E22").
+class SonucEtiketi extends StatelessWidget {
+  const SonucEtiketi(this.sonuc, {this.ihaleIptal = false, super.key});
+
+  final TeklifSonucu sonuc;
+  final bool ihaleIptal;
+
+  @override
+  Widget build(BuildContext context) {
+    final renkler = DurumRenkleri.of(context);
+    if (ihaleIptal) return _Etiket('İhale iptal edildi', renkler.iptal);
+    return _Etiket(sonuc.ad, switch (sonuc) {
+      TeklifSonucu.bekliyor => renkler.yakinda,
+      TeklifSonucu.kazandi => renkler.acik,
+      TeklifSonucu.kaybetti => renkler.kapali,
+    });
+  }
+}
+
+/// Gelen Teklifler listesinde seçilen teklif.
+class KazananEtiketi extends StatelessWidget {
+  const KazananEtiketi({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      _Etiket('Kazanan', DurumRenkleri.of(context).acik);
+}
+
+/// Listede bir kaydı öne çıkaran bilgi, örneğin "En düşük fiyat".
+class BilgiEtiketi extends StatelessWidget {
+  const BilgiEtiketi(this.metin, {super.key});
+
+  final String metin;
+
+  @override
+  Widget build(BuildContext context) =>
+      _Etiket(metin, DurumRenkleri.of(context).kapali);
 }
 
 /// Kullanıcıdan iş bekleyen kayıtlarda durumun yanında durur, örneğin "Sonuç bekliyor".
