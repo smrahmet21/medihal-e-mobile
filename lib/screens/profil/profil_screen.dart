@@ -116,6 +116,7 @@ class _Menu extends ConsumerWidget {
           for (final (ad, adres, simge) in ogeler)
             if (adresAcikMi(adres, yetkiler) && !sekmeAdresleri.contains(adres))
               ListTile(
+                key: ValueKey(adres),
                 leading: Icon(simge),
                 title: Text(ad),
                 trailing: const Icon(Icons.chevron_right),

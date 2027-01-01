@@ -67,6 +67,7 @@ class _GirisScreenState extends ConsumerState<GirisScreen> {
         ),
         alanlar: [
           TextFormField(
+            key: const ValueKey('eposta'),
             controller: _eposta,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
@@ -76,6 +77,7 @@ class _GirisScreenState extends ConsumerState<GirisScreen> {
             decoration: const InputDecoration(labelText: 'E-posta'),
           ),
           SifreAlani(
+            key: const ValueKey('sifre'),
             etiket: 'Şifre',
             kontrolcu: _sifre,
             ipucu: AutofillHints.password,
@@ -84,6 +86,7 @@ class _GirisScreenState extends ConsumerState<GirisScreen> {
           ),
         ],
         alt: TextButton(
+          key: const ValueKey('kayitOl'),
           onPressed: () => context.push('/kayit'),
           child: const Text('Hesabınız yok mu? Kayıt olun'),
         ),

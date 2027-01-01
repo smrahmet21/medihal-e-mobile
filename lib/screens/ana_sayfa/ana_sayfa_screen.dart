@@ -295,6 +295,7 @@ class _AnaSayfaScreenState extends ConsumerState<AnaSayfaScreen> {
             children: [
               for (final (:ad, :adres, :simge) in kisayollar)
                 OutlinedButton.icon(
+                  key: ValueKey(adres),
                   onPressed: () => context.push(adres),
                   icon: Icon(simge),
                   label: Text(ad),

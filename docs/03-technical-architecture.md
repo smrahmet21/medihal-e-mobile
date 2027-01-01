@@ -118,7 +118,7 @@ Firma teklif verirken:
 |---|---|---|
 | `KuralHatasi` | Fonksiyon kuralı reddetti (`P0001`) veya kısıt bozuldu (`23xxx`) | Kuralın Türkçe mesajı |
 | `YetkiHatasi` | `42501` | "Bu işlem için yetkiniz yok." |
-| `BaglantiHatasi` | İnternet yok veya zaman aşımı | "Bağlantı kurulamadı. İnternetinizi kontrol edip yeniden deneyin." ve Yeniden dene düğmesi |
+| `BaglantiHatasi` | İnternet yok, açık bağlantı koptu veya zaman aşımı | "Bağlantı kurulamadı. İnternetinizi kontrol edip yeniden deneyin." ve Yeniden dene düğmesi |
 | `BeklenmeyenHata` | Diğerleri | "Bir sorun oluştu, yeniden deneyin." |
 
 Satır güvenliği, yetkisiz `update` ve `delete` için hata vermez, sıfır satır etkiler. Bu yüzden repository her güncelleme ve silmede `.select()` ile dönen satırı kontrol eder, boşsa `YetkiHatasi` fırlatır.

@@ -17,7 +17,10 @@ Tek bir bölüm için:
 flutter test test/birim
 flutter test test/widget
 flutter test test/backend --dart-define-from-file=env/test.json --concurrency=1
+flutter test integration_test --dart-define-from-file=env/test.json
 ```
+
+Son satır açık bir emülatör ister ve `testler.dart` içinde çalışmaz. Backend testleriyle aynı anda başlatılmaz, ikisi de aynı test projesini kullanır.
 
 ## Katmanlar
 
@@ -26,7 +29,10 @@ flutter test test/backend --dart-define-from-file=env/test.json --concurrency=1
 | `birim/` | Para, tarih, form sınırları, hata çevirisi, adres ve yetki eşleşmesi, oturum durumları | Hiçbir şeye |
 | `widget/` | Ekranların davranışı ve uygulamanın bütün olarak akışı | Sahte servis ve repository |
 | `backend/` | Kuralları ve yetkileri veritabanının uyguladığını, uygulamanın sunucuyla doğru konuştuğunu | Gerçek Supabase test projesi |
+| `../integration_test/` | Uygulamanın kendisiyle üç akış: teklif, hesap ve denetim | Emülatör ve gerçek Supabase test projesi |
 | `destek/` | Test değildir. Ortak adımlar, sahteler ve doküman okuyucu | |
+
+`birim/kaynak_test.dart` kodu çalıştırmaz, okur: gizli anahtar, `print`, kuruş yerine ondalık para, örnek veri ve katman atlayan çağrı arar. `docs/07` içindeki dosyaların var olduğuna da bakar.
 
 Güvenlik kuralları sahte istemciyle denenmez. Sahteyle geçen test, veritabanının rakip firmaya teklifi göstermediğini kanıtlamaz.
 
@@ -37,6 +43,7 @@ Güvenlik kuralları sahte istemciyle denenmez. Sahteyle geçen test, veritaban�
 - **Beklenen değer mümkünse dokümandan okunur.** Ekran adresleri, rollerin yetkileri ve renkler `destek/dokuman.dart` ile `docs/` tablolarından gelir. Doküman ile kod ayrılırsa test kalır.
 - **Her ekran `ekranKurallari` ile denenir:** 360 dp genişlikte 1,3 yazı boyutu, 800 dp genişlik, son satırın gezinme çubuğunun üstünde kalması, en az 48 dp dokunma alanı, ekran okuyucu için düğme adı ve yazının zeminden ayırt edilmesi.
 - **Her test kendi verisini kurar ve siler.** Testler sıraya ve birbirine bağlı değildir.
+- **Uçtan uca testte öğe `Key` ile bulunur ve sabit süre beklenmez.** Öğe gelene ve sayfa geçişi bitene kadar ekran çizilir, 30 saniyede gelmezse test ekrandaki yazıları göstererek kalır.
 - **Şifre ve anahtar yazılmaz,** `env/` dosyasından okunur.
 
 ## Testin kendisi nasıl kontrol edilir?

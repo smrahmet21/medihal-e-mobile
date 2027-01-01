@@ -265,6 +265,10 @@ void main() {
     ]) {
       await expectLater(repository.ver(ihale.id, deger), completes, reason: ad);
     }
+    // K3: en büyük miktar ve en yüksek fiyatla bulunan toplamda kuruş kaybolmaz.
+    await servis.from('ihale').update({'miktar': 1000000}).eq('id', ihale.id);
+    await repository.ver(ihale.id, await taslak(kurus: 999999999));
+    expect((await kendiTeklifi(ihale))!.teklif.toplamKurus, 999999999000000);
     for (final (ad, deger) in [
       ('fiyat 0', await taslak(kurus: 0)),
       ('eksi fiyat', await taslak(kurus: -1)),

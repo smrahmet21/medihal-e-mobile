@@ -111,6 +111,7 @@ class _KazananFormuState extends ConsumerState<_KazananFormu> {
         ),
       ),
       TextFormField(
+        key: const ValueKey('gerekce'),
         controller: _gerekce,
         textCapitalization: TextCapitalization.sentences,
         minLines: 3,

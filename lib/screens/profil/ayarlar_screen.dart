@@ -86,6 +86,7 @@ class AyarlarScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 24),
           OutlinedButton(
+            key: const ValueKey('cikis'),
             onPressed: () => _cikisYap(context, ref),
             child: const Text('Çıkış yap'),
           ),

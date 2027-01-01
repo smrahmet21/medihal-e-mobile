@@ -31,6 +31,7 @@ class OnayPenceresi extends StatelessWidget {
           child: Text(vazgecMetni),
         ),
         FilledButton(
+          key: const ValueKey('onay'),
           onPressed: () => Navigator.pop(context, true),
           child: Text(onayMetni),
         ),

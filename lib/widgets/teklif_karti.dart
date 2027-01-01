@@ -30,6 +30,7 @@ class TeklifKarti extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
+        key: ValueKey(teklif.id),
         onTap: () => context.push('/teklifler/${teklif.id}'),
         child: Padding(
           padding: const EdgeInsets.all(16),

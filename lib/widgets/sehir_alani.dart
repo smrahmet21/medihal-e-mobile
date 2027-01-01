@@ -17,6 +17,7 @@ class SehirAlani extends ConsumerWidget {
       durum: ref.watch(sehirlerProvider),
       yenile: () => ref.invalidate(sehirlerProvider),
       icerik: (sehirler) => DropdownButtonFormField<int>(
+        key: const ValueKey('sehir'),
         initialValue: secili,
         isExpanded: true,
         menuMaxHeight: 400,
@@ -25,7 +26,11 @@ class SehirAlani extends ConsumerWidget {
         decoration: const InputDecoration(labelText: 'Şehir'),
         items: [
           for (final sehir in sehirler)
-            DropdownMenuItem(value: sehir.id, child: Text(sehir.ad)),
+            DropdownMenuItem(
+              key: ValueKey(sehir.id),
+              value: sehir.id,
+              child: Text(sehir.ad),
+            ),
         ],
       ),
     );

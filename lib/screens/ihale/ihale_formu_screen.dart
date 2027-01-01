@@ -148,6 +148,7 @@ class _IhaleFormuState extends ConsumerState<_IhaleFormu> {
         else
           _KilitliUrun(kategori: ihale.kategoriAdi, urun: ihale.urunAdi),
         TextFormField(
+          key: const ValueKey('miktar'),
           controller: _miktar,
           keyboardType: TextInputType.number,
           textInputAction: TextInputAction.next,
@@ -159,6 +160,7 @@ class _IhaleFormuState extends ConsumerState<_IhaleFormu> {
           ),
         ),
         TextFormField(
+          key: const ValueKey('baslik'),
           controller: _baslik,
           textCapitalization: TextCapitalization.sentences,
           textInputAction: TextInputAction.next,
@@ -169,6 +171,7 @@ class _IhaleFormuState extends ConsumerState<_IhaleFormu> {
           ),
         ),
         TextFormField(
+          key: const ValueKey('aciklama'),
           controller: _aciklama,
           textCapitalization: TextCapitalization.sentences,
           minLines: 3,
@@ -180,6 +183,7 @@ class _IhaleFormuState extends ConsumerState<_IhaleFormu> {
           ),
         ),
         TarihAlani(
+          key: const ValueKey('yayinTarihi'),
           etiket: 'Yayın tarihi',
           ilkDeger: _yayin,
           enErken: _bugun,
@@ -187,6 +191,7 @@ class _IhaleFormuState extends ConsumerState<_IhaleFormu> {
           kontrol: (tarih) => tarih == null ? 'Yayın tarihini seçin.' : null,
         ),
         TarihAlani(
+          key: const ValueKey('sonTarih'),
           etiket: 'Son tarih',
           ilkDeger: _son,
           enErken: switch (_yayin) {
@@ -199,7 +204,7 @@ class _IhaleFormuState extends ConsumerState<_IhaleFormu> {
             return _yayin == null ? null : Dogrulama.tarihler(_yayin, tarih);
           },
         ),
-        _Sartlar(_sartlar),
+        _Sartlar(_sartlar, key: const ValueKey('sartlar')),
       ],
     );
   }
@@ -211,6 +216,7 @@ class _IhaleFormuState extends ConsumerState<_IhaleFormu> {
     ];
     return [
       DropdownButtonFormField<int>(
+        key: const ValueKey('kategori'),
         initialValue: _kategoriId,
         isExpanded: true,
         onChanged: (id) => setState(() {
@@ -223,12 +229,16 @@ class _IhaleFormuState extends ConsumerState<_IhaleFormu> {
         items: [
           for (final kategori in widget.kategoriler)
             if (kategori.aktif) // G3
-              DropdownMenuItem(value: kategori.id, child: Text(kategori.ad)),
+              DropdownMenuItem(
+                key: ValueKey(kategori.id),
+                value: kategori.id,
+                child: Text(kategori.ad),
+              ),
         ],
       ),
       DropdownButtonFormField<int>(
         // Kategori değişince alan baştan kurulur, eski seçim görünmez.
-        key: ValueKey(_kategoriId),
+        key: ValueKey('urun-$_kategoriId'),
         initialValue: _urunTuruId,
         isExpanded: true,
         onChanged: (id) => setState(() => _urunTuruId = id),
@@ -239,7 +249,11 @@ class _IhaleFormuState extends ConsumerState<_IhaleFormu> {
         ),
         items: [
           for (final tur in turler)
-            DropdownMenuItem(value: tur.id, child: Text(tur.ad)),
+            DropdownMenuItem(
+              key: ValueKey(tur.id),
+              value: tur.id,
+              child: Text(tur.ad),
+            ),
         ],
       ),
     ];
@@ -281,7 +295,7 @@ class _KilitliUrun extends StatelessWidget {
 
 /// Firmaların tek tek yanıtlayacağı şartlar (G23). Liste yerinde değiştirilir.
 class _Sartlar extends StatefulWidget {
-  const _Sartlar(this.sartlar);
+  const _Sartlar(this.sartlar, {super.key});
 
   static const enCok = 20;
 
@@ -354,6 +368,7 @@ class _SartlarState extends State<_Sartlar> {
                 }),
               ),
             OutlinedButton.icon(
+              key: const ValueKey('sartEkle'),
               onPressed: sartlar.length >= _Sartlar.enCok
                   ? null
                   : () => degistir(() => sartlar.add(TextEditingController())),

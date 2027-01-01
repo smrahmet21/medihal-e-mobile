@@ -259,6 +259,25 @@ void main() {
     });
   });
 
+  test(
+    'G14 G22 teklif.incele firmaya elle yazılsa da rakip teklif görünmez',
+    () async {
+      final ihale = await ihaleAc(sartlar: ['Steril olmalı.']);
+      final teklifId = await teklifVer(Hesap.firma1, ihale, _fiyat);
+      await kapat(ihale);
+      await _kazananSec(ihale, teklifId);
+
+      const satir = {'rol_kodu': 'firma', 'yetki_kodu': 'teklif.incele'};
+      addTearDown(() => servis.from('rol_yetki').delete().match(satir));
+      await servis.from('rol_yetki').insert(satir);
+
+      final rakip = await giris(Hesap.firma2);
+      await _goremez(rakip, ihale, teklifId);
+      expect(await rakip.from('ihale_sonucu').select(), isEmpty);
+      await yetkisiz(_teklifSayisi(rakip, ihale));
+    },
+  );
+
   group('Dolaylı yollar', () {
     test('G16 teklif vermeyen firma sonuçtan haberdar olmaz', () async {
       final ihale = await ihaleAc();

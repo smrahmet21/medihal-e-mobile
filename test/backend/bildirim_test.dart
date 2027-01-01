@@ -90,6 +90,34 @@ void main() {
       expect(gelen.tur, BildirimTuru.iptal);
       expect(gelen.metin, '${ihale.baslik} ihalesi iptal edildi.');
     });
+
+    test(
+      'G14 iptali teklif veren de takip eden de aynı metinle alır',
+      () async {
+        final ihale = await ihaleAc();
+        await teklifVer(Hesap.firma1, ihale, 7319);
+        final takip = await giris(Hesap.firma2);
+        await IhaleRepository(takip)
+            .takipEt(ihale.id, profilId: takip.auth.currentUser!.id);
+        await IhaleRepository(await giris(Hesap.kurum1))
+            .iptalEt(ihale.id, neden: 'İhtiyaç ortadan kalktı.');
+
+        for (final (hesap, gelir) in [
+          (Hesap.firma1, true),
+          (Hesap.firma2, true),
+          (Hesap.firma3, false),
+        ]) {
+          expect(
+            [
+              for (final b in await gelenler(hesap, ihale))
+                if (b.tur == BildirimTuru.iptal) b.metin,
+            ],
+            [if (gelir) '${ihale.baslik} ihalesi iptal edildi.'],
+            reason: hesap.name,
+          );
+        }
+      },
+    );
   });
 
   group('okuma ve silme', () {

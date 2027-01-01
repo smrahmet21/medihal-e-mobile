@@ -53,7 +53,7 @@ class TeklifDetayScreen extends ConsumerWidget {
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 720),
-              child: _Icerik(detay),
+              child: _Icerik(detay, key: ValueKey('teklif-$teklifId')),
             ),
           ),
         ),
@@ -66,7 +66,7 @@ class TeklifDetayScreen extends ConsumerWidget {
 }
 
 class _Icerik extends StatelessWidget {
-  const _Icerik(this.detay);
+  const _Icerik(this.detay, {super.key});
 
   final TeklifDetayi detay;
 

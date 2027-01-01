@@ -198,6 +198,7 @@ class _KullaniciKarti extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
+        key: ValueKey(kullanici.id),
         onTap: () => context.push('/yonetim/kullanicilar/${kullanici.id}'),
         child: Padding(
           padding: const EdgeInsets.all(16),

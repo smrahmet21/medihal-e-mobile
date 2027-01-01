@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:medihale_mobil/core/hatalar.dart';
 import 'package:supabase/supabase.dart';
 
+import '../destek/dokuman.dart' as dokuman;
+
 /// Backend testlerinin ortak yardımcıları. Testler yalnızca test projesine bağlanır:
 /// env/uygulama.json içinde secret anahtar, env/yonetim.json içinde publishable anahtar
 /// bulunmadığı için o dosyalarla çalıştırılınca [ortamiHazirla] testleri durdurur.
@@ -185,11 +187,20 @@ Future<void> ihaleTemizle(String id, String baslik) async {
   await servis.from('ihale_sonucu').delete().eq('ihale_id', id);
   await servis.from('teklif').delete().eq('ihale_id', id);
   await servis.from('ihale').delete().eq('id', id);
-  // Silme işlemi, ihale kimliği boş bir kayıt daha üretir.
-  await servis
+  // Silinen ihalenin kayıtlarında ihale kimliği boştur. Başlıkta joker karakter olabildiği için
+  // karşılaştırma burada yapılır.
+  final sonKayitlar = await servis
       .from('islem_kaydi')
-      .delete()
-      .eq('aciklama', '$baslik ihalesini sildi.');
+      .select('id, aciklama')
+      .isFilter('ihale_id', null)
+      .like('islem', 'ihale.%')
+      .order('zaman', ascending: false)
+      .limit(20);
+  await servis.from('islem_kaydi').delete().inFilter('id', [
+    for (final kayit in sonKayitlar)
+      if ((kayit['aciklama'] as String).startsWith('$baslik ihalesini '))
+        kayit['id'] as String,
+  ]);
 }
 
 /// İhaleyi dün kapanmış yapar.
@@ -246,13 +257,48 @@ Future<void> reddedilir(
   Future<Object?> istek,
   String kod, {
   String? kural,
+  String? neden,
+  String? mesaj,
 }) async {
   var hata = isA<PostgrestException>().having((h) => h.code, 'code', kod);
   if (kural != null) hata = hata.having((h) => h.hint, 'hint', kural);
-  await expectLater(istek, throwsA(hata));
+  if (mesaj != null) hata = hata.having((h) => h.message, 'message', mesaj);
+  await expectLater(istek, throwsA(hata), reason: neden);
 }
 
-Future<void> yetkisiz(Future<Object?> istek) => reddedilir(istek, '42501');
+Future<void> yetkisiz(Future<Object?> istek, {String? neden, String? mesaj}) =>
+    reddedilir(istek, '42501', neden: neden, mesaj: mesaj);
+
+/// Uygulamanın çağırabildiği bütün fonksiyonların bu istemciyi yetki hatasıyla çevirdiğini doğrular.
+/// [kapida] ise fonksiyon hiç çalışmamalıdır: içindeki kontrol ikinci kilittir, ona kalmamalı.
+Future<void> hicbirFonksiyonuCagiramaz(
+  SupabaseClient istemci, {
+  bool kapida = false,
+}) async {
+  final fonksiyonlar = dokuman.fonksiyonlar();
+  expect(fonksiyonlar.length, greaterThan(14));
+  for (final MapEntry(key: ad, value: alanlar) in fonksiyonlar.entries) {
+    await yetkisiz(
+      istemci.rpc<Object?>(
+        ad,
+        params: {
+          for (final MapEntry(key: alan, value: tur) in alanlar.entries)
+            alan: switch (tur) {
+              'uuid' => '00000000-0000-0000-0000-000000000000',
+              'integer' || 'bigint' => 1,
+              'boolean' => true,
+              'date' => gun(0),
+              'text' => 'Deneme metni',
+              'jsonb' || 'text[]' => <String>[],
+              _ => throw StateError('$ad: $tur türü için değer yok'),
+            },
+        },
+      ),
+      neden: ad,
+      mesaj: kapida ? 'permission denied for function $ad' : null,
+    );
+  }
+}
 
 /// Repository'den gelen kural hatası. [kural] veritabanının bildirdiği numaradır.
 Matcher kuralHatasi(String kural, [String? mesaj]) {

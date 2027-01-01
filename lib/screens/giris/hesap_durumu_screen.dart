@@ -65,6 +65,7 @@ class HesapDurumuScreen extends ConsumerWidget {
                     HataKutusu(hata: hata),
                   if (!askida)
                     FilledButton(
+                      key: const ValueKey('yenile'),
                       onPressed: oturum.isLoading
                           ? null
                           : () => _yenile(context, ref),
@@ -73,6 +74,7 @@ class HesapDurumuScreen extends ConsumerWidget {
                       ),
                     ),
                   OutlinedButton(
+                    key: const ValueKey('cikis'),
                     onPressed: ref.read(oturumProvider.notifier).cikisYap,
                     child: const Text('Çıkış yap'),
                   ),

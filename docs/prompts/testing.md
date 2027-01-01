@@ -79,7 +79,8 @@ integration_test/ içinde üç akış yaz. Emülatörde gerçek test projesine b
 3. denetim_akisi_test.dart: denetçi açık ihalede teklif göremez, kapanınca görür, hiçbir yerde
    değiştirme düğmesi görmez.
 
-- Öğeleri metin yerine Key ile bul. Sabit süre bekleme, öğe görünene kadar bekle.
+- Öğeleri metin yerine Key ile bul. Sabit süre bekleme, öğe görünene ve sayfa geçişi bitene kadar bekle.
+- Yarıda kesilen çalıştırmadan açık oturum kalabilir, akışın başında kapat.
 - Her akış kendi verisini oluşturur ve sonunda temizler.
 - service_role istemcisi yalnızca integration_test/ içinde kurulur, lib/ içine girmez.
 ```
@@ -92,6 +93,7 @@ Kabul ölçütleri:
 
 ```text
 1. 30 ekranı şu durumlarda aç: 360 dp genişlik, 800 dp genişlik, 1,3 yazı boyutu, uçak modu.
+   Uçak modunu iki yerde dene: ekran açılırken ve açık form gönderilirken.
    Taşma, sonsuz yükleniyor, İngilizce hata mesajı ve kapalı kalan düğme ara. Bulduklarını listele, düzelt.
 2. lib/ içinde şunları ara ve sonucu yaz: secret, service_role, print(, double (para ile ilgili),
    package:flutter/material.dart, sahte veri.

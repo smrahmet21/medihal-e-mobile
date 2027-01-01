@@ -32,6 +32,7 @@ class SecimAlani<T extends Object> extends StatelessWidget {
         children: [
           for (final (:deger, :baslik, :aciklama) in secenekler)
             RadioListTile<T>(
+              key: ValueKey(deger),
               value: deger,
               title: Text(baslik),
               subtitle: aciklama == null ? null : Text(aciklama),

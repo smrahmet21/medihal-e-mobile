@@ -97,6 +97,7 @@ class UygulamaIskeleti extends ConsumerWidget {
         destinations: [
           for (final (_, sekme) in acikSekmeler)
             NavigationDestination(
+              key: ValueKey(sekme.adres),
               label: sekme.ad,
               icon: Icon(sekme.simge),
               selectedIcon: Icon(sekme.seciliSimge),
@@ -115,6 +116,7 @@ class BildirimZili extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final okunmamis = ref.watch(okunmamisBildirimProvider).value ?? 0;
     return IconButton(
+      key: const ValueKey('zil'),
       tooltip: okunmamis == 0
           ? 'Bildirimler'
           : 'Bildirimler, $okunmamis okunmamış',

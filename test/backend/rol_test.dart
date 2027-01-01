@@ -7,6 +7,7 @@ import 'package:medihale_mobil/models/rol.dart';
 import 'package:medihale_mobil/models/yetki.dart';
 import 'package:medihale_mobil/repositories/kullanici_repository.dart';
 import 'package:medihale_mobil/repositories/rol_repository.dart';
+import 'package:supabase/supabase.dart';
 
 import '../destek/dokuman.dart' as dokuman;
 import 'ortak.dart';
@@ -83,6 +84,136 @@ void main() {
       expect(await firma.from('ihale_ozeti').select('id'), isNotEmpty);
       await yonetici.yetkiDegistir(Rol.firma, Yetki.ihaleOku, acik: false);
       expect(await firma.from('ihale_ozeti').select('id'), isEmpty);
+    });
+
+    test('her yetki kapatılınca veritabanı işlemi durdurur', () async {
+      final ihale = await ihaleAc();
+      await teklifVer(Hesap.firma1, ihale, 4850);
+      final soruId = await (await giris(Hesap.firma1)).rpc<String>(
+        'soru_sor',
+        params: {'p_ihale_id': ihale.id, 'p_soru': 'Teslim yeri neresi?'},
+      );
+      await kapat(ihale);
+      const kimlik = '00000000-0000-0000-0000-000000000000';
+
+      /// Yetki varken olmayan veya kapalı ihale için kural hatası gelir, yokken istek yetkide durur.
+      /// Böylece deneme hiçbir kaydı değiştirmez.
+      Future<bool> cagir(
+        SupabaseClient istemci,
+        String ad,
+        Map<String, Object?> alanlar,
+      ) async {
+        try {
+          await istemci.rpc<Object?>(ad, params: alanlar);
+          return true;
+        } on PostgrestException catch (hata) {
+          return hata.code != '42501';
+        }
+      }
+
+      /// Satırın kendisi hatalıdır, yetki olsa da eklenmez. Yetki yoksa ondan önce reddedilir.
+      Future<bool> ekle(
+        SupabaseClient istemci,
+        String tablo,
+        Map<String, Object?> satir,
+      ) async {
+        try {
+          await istemci.from(tablo).insert(satir);
+          fail('$tablo hatalı satırı kabul etti.');
+        } on PostgrestException catch (hata) {
+          return hata.code != '42501';
+        }
+      }
+
+      Future<bool> dolu(PostgrestFilterBuilder<List<dynamic>> sorgu) async =>
+          (await sorgu.limit(1)).isNotEmpty;
+
+      final islemler = <String, Future<bool> Function(SupabaseClient)>{
+        Yetki.ihaleOku: (i) async {
+          final sonuclar = {
+            await dolu(i.from('ihale').select()),
+            await dolu(i.from('ihale_ozeti').select()),
+            await dolu(i.from('kategori').select()),
+            await cagir(i, 'ihale_sorulari', {'p_ihale_id': ihale.id}),
+          };
+          return sonuclar.single;
+        },
+        Yetki.ihaleYaz: (i) =>
+            cagir(i, 'ihale_iptal', {'p_ihale_id': kimlik, 'p_neden': ''}),
+        Yetki.takipYaz: (i) => ekle(i, 'favori_ihale', {
+          'profil_id': i.auth.currentUser!.id,
+          'ihale_id': kimlik,
+        }),
+        Yetki.soruSor: (i) =>
+            cagir(i, 'soru_sor', {'p_ihale_id': kimlik, 'p_soru': ''}),
+        Yetki.soruYanitla: (i) =>
+            cagir(i, 'soru_yanitla', {'p_soru_id': soruId, 'p_yanit': ''}),
+        Yetki.teklifVer: (i) async {
+          final sonuclar = {
+            await cagir(i, 'teklif_geri_cek', {'p_ihale_id': kimlik}),
+            await cagir(i, 'teklif_araligi', {'p_ihale_id': kimlik}),
+          };
+          return sonuclar.single;
+        },
+        Yetki.teklifIncele: (i) =>
+            dolu(i.from('teklif').select().eq('ihale_id', ihale.id)),
+        Yetki.kazananSec: (i) => cagir(i, 'kazanan_sec', {
+          'p_ihale_id': ihale.id,
+          'p_teklif_id': kimlik,
+          'p_gerekce': '',
+        }),
+        Yetki.firmaOku: (i) async {
+          final urunler = await dolu(i.from('urun').select());
+          final firmalar = await dolu(
+            i.from('firma').select().neq('profil_id', i.auth.currentUser!.id),
+          );
+          // Yönetici, onaylayacağı firmayı bu yetki olmadan da görür (docs/06).
+          final yonetici = i == await giris(Hesap.yonetici);
+          expect(firmalar, yonetici || urunler);
+          return urunler;
+        },
+        Yetki.urunYaz: (i) async => ekle(i, 'urun', {
+          'firma_id': await kurulusId(Hesap.firma1, 'firma'),
+          'kategori_id': (await urunTuru('Sedye')).kategoriId,
+          'ad': '',
+          'aciklama': '',
+        }),
+        Yetki.kategoriYonet: (i) =>
+            ekle(i, 'kategori', {'ad': '', 'renk': 'yok'}),
+        Yetki.kayitOku: (i) => dolu(i.from('islem_kaydi').select()),
+        Yetki.raporOku: (i) =>
+            cagir(i, 'rapor_ozeti', {'p_baslangic': gun(0), 'p_bitis': gun(0)}),
+      };
+      const hesaplar = {
+        Rol.yonetici: Hesap.yonetici,
+        Rol.kurum: Hesap.kurum1,
+        Rol.firma: Hesap.firma1,
+        Rol.denetci: Hesap.denetci,
+      };
+
+      var denenen = 0;
+      for (final MapEntry(key: rol, value: yetkiler)
+          in dokuman.rolYetkileri().entries) {
+        final istemci = await giris(hesaplar[rol]!);
+        // Kaldırılamayan iki yetkinin testi aşağıdadır.
+        for (final kod in yetkiler.difference({
+          Yetki.rolYonet,
+          Yetki.kullaniciYonet,
+        })) {
+          final islem = islemler[kod]!;
+          geriAl(rol, kod, acik: true);
+          expect(await islem(istemci), isTrue, reason: '${rol.ad} $kod açık');
+          await yonetici.yetkiDegistir(rol, kod, acik: false);
+          expect(
+            await islem(istemci),
+            isFalse,
+            reason: '${rol.ad} $kod kapalı',
+          );
+          await yonetici.yetkiDegistir(rol, kod, acik: true);
+          denenen++;
+        }
+      }
+      expect(denenen, 22);
     });
 
     test('bir rolün yetkisi değişince diğer roller etkilenmez', () async {

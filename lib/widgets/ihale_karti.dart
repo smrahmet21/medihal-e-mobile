@@ -29,6 +29,7 @@ class IhaleKarti extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           InkWell(
+            key: ValueKey(ihale.id),
             onTap: () => context.push('/ihaleler/${ihale.id}'),
             child: Padding(
               padding: const EdgeInsets.all(12),

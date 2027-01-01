@@ -196,6 +196,7 @@ class _FormSayfasiState extends State<FormSayfasi> {
                   if (hata != null) HataKutusu(hata: hata),
                   ...widget.alanlar,
                   FilledButton(
+                    key: const ValueKey('gonder'),
                     onPressed: _suren == null ? _gonder : null,
                     child: _dugmeIci(_Islem.gonder, widget.gonderMetni),
                   ),

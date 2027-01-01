@@ -27,7 +27,11 @@ class AralikKarti extends StatelessWidget {
     child: switch (durum) {
       _ when durum.gosterilir => switch (durum.value) {
         null => const Text('Bu ürün için yeterli geçmiş teklif yok.'),
-        final aralik => _Aralik(aralik: aralik, ihale: ihale),
+        final aralik => _Aralik(
+          key: const ValueKey('aralik'),
+          aralik: aralik,
+          ihale: ihale,
+        ),
       },
       AsyncError(:final error) => HataKutusu(hata: error, yenile: yenile),
       _ => const Center(
@@ -40,7 +44,7 @@ class AralikKarti extends StatelessWidget {
 }
 
 class _Aralik extends StatelessWidget {
-  const _Aralik({required this.aralik, required this.ihale});
+  const _Aralik({required this.aralik, required this.ihale, super.key});
 
   final TeklifAraligi aralik;
   final Ihale ihale;

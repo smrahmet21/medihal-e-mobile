@@ -180,6 +180,23 @@ void main() {
     }
   });
 
+  test('açık bağlantı yanıt gelmeden koparsa bağlantı hatasıdır', () async {
+    final sunucu = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(sunucu.close);
+    sunucu.listen((baglanti) => baglanti.listen((_) => baglanti.destroy()));
+    final istemci = PostgrestClient(
+      'http://${sunucu.address.address}:${sunucu.port}',
+    );
+    addTearDown(istemci.dispose);
+
+    await expectLater(
+      hatayiCevirerek(
+        () => istemci.from('profil').update({'ad_soyad': 'Deneme'}).eq('id', 1),
+      ),
+      throwsA(isA<BaglantiHatasi>()),
+    );
+  });
+
   test('çevrilmiş hata olduğu gibi kalır, yabancı hata beklenmeyendir', () {
     const hata = YetkiHatasi();
     expect(hatayaCevir(hata), same(hata));

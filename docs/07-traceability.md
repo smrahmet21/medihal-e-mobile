@@ -1,6 +1,6 @@
 # 7. İzlenebilirlik
 
-Gereksinimden prompt'a, prompt'tan koda ve teste giden yol. Kod ve test sütunları planlanan dosyaları gösterir. Bir faz bitince gerçek dosyalarla karşılaştırılır, fark varsa bu tablo düzeltilir.
+Gereksinimden prompt'a, prompt'tan koda ve teste giden yol. Buradaki her dosyanın gerçekten var olduğunu `test/birim/kaynak_test.dart` kontrol eder.
 
 ## Ödev maddeleri
 
@@ -45,7 +45,7 @@ Gereksinimden prompt'a, prompt'tan koda ve teste giden yol. Kod ve test sütunla
 | G1, G2 | `dogrulama.dart` | `check` kısıtı | `birim/dogrulama_test`, `widget/ihale_test`, `backend/ihale_test` |
 | G3 | Listeden seçim | `ihale_kaydet` | `widget/ihale_test`, `backend/ihale_test`, `backend/katalog_test` |
 | G4, G5, G8 | `dogrulama.dart` | `not null` ve `check` kısıtı | `birim/dogrulama_test`, `widget/ihale_test`, `backend/ihale_test` |
-| G6 | Yalnızca `Text` kullanılır | | `widget/ihale_test` |
+| G6 | Yalnızca `Text` kullanılır | | `widget/ihale_test`, `birim/kaynak_test` |
 | G7 | | `ihale_ozeti.arama_metni` | `backend/ihale_test` |
 | G9 | `dogrulama.dart` | `check` ve ikili yabancı anahtar | `birim/dogrulama_test`, `widget/ihale_test`, `backend/ihale_test` |
 | G10, G11 | Düğme gizlenir, form açılmaz | `teklif_ver`, `teklif_geri_cek` | `birim/ihale_test`, `widget/teklif_test`, `backend/teklif_test`, `backend/katalog_test` |
@@ -58,8 +58,30 @@ Gereksinimden prompt'a, prompt'tan koda ve teste giden yol. Kod ve test sütunla
 | G19 | Neden penceresi | `ihale_iptal`, `teklif_inceleyebilir` | `widget/ihale_test`, `widget/teklif_test`, `backend/ihale_test`, `backend/gizlilik_test` |
 | G20 | E03 ekranı | `ozel.yetkim_var`, `firma_oku` kuralı | `birim/router_test`, `widget/giris_test`, `widget/kullanici_test`, `backend/hesap_test`, `backend/kullanici_test`, `backend/katalog_test` |
 | G21 | Seçenek yok | Kayıt tetikleyicisi, sütun izni, `rol_degistir` | `widget/giris_test`, `widget/profil_test`, `widget/kullanici_test`, `backend/hesap_test`, `backend/oturum_test`, `backend/profil_test`, `backend/rol_test` |
-| G22 | Anahtar kapalı | `rol_yetkisi_degistir`, `teklif_inceleyebilir` | `birim/router_test`, `birim/yonetim_test`, `widget/roller_test`, `backend/oturum_test`, `backend/rol_test` |
+| G22 | Anahtar kapalı | `rol_yetkisi_degistir`, `teklif_inceleyebilir` | `birim/router_test`, `birim/yonetim_test`, `widget/roller_test`, `backend/oturum_test`, `backend/rol_test`, `backend/gizlilik_test` |
 | G23 | Form gönderilmez | `teklif_ver` | `widget/teklif_test`, `backend/teklif_test` |
 | G24 | Düğme gizlenir | `ihale_sorulari`, `soru_sor`, `soru_yanitla` | `widget/soru_test`, `backend/soru_test`, `backend/gizlilik_test` |
 | G25 | Düğme gizlenir | `teklif_inceleyebilir` | `widget/teklif_test`, `backend/gizlilik_test`, `backend/rol_test` |
 | G26 | | `ozel.kayit_yaz`, `islem_kaydi` satır kuralı | `backend/gizlilik_test`, `backend/kullanici_test`, `backend/rol_test`, `backend/rapor_test` |
+
+## Kalite gereksinimleri
+
+| Gereksinim | Nasıl sağlanır? | Test |
+|---|---|---|
+| K1 | `UcDurum` parçası | `widget/uc_durum_test` ve ekran testlerinde "K1" ile başlayanlar |
+| K2 | Satır kuralı, sütun izni, fonksiyon | `test/backend/` testlerinin tamamı arayüz olmadan çalışır |
+| K3 | `bicim.dart`, `bigint` sütunlar | `birim/bicim_test`, `birim/kaynak_test`, `backend/teklif_test` |
+| K4 | `widgets/kart_listesi.dart`, en çok 560 dp genişlikte form | Her ekran testinde `ekranKurallari`, `widget/kart_listesi_test` |
+| K5 | `hatalar.dart` | `birim/hatalar_test` |
+| K6 | Veritabanı mesajlarında tutar yazılmaz | `backend/gizlilik_test`, `backend/rapor_test`, `birim/kaynak_test` |
+| K7 | Veri yalnızca `repositories/` üzerinden gelir | `birim/kaynak_test` |
+
+## Uçtan uca akışlar
+
+Emülatörde uygulamanın kendisiyle, gerçek test projesine karşı.
+
+| Akış | Kurallar | Test |
+|---|---|---|
+| İhale açılır, iki firma teklif verir, kazanan seçilir | G13-G17 | `integration_test/teklif_akisi_test.dart` |
+| Kurum kayıt olur, onaylanır, ihale açar | G20 | `integration_test/hesap_akisi_test.dart` |
+| Denetçi teklifi ancak kapanınca görür, bir şey değiştiremez | G25 | `integration_test/denetim_akisi_test.dart` |

@@ -57,6 +57,9 @@ UygulamaHatasi hatayaCevir(Object hata) => switch (hata) {
   TimeoutException() ||
   SocketException() ||
   TlsException() => const BaglantiHatasi(),
+  // Açık bağlantı yanıt beklerken koparsa `http` paketinin kendi hatası gelir. Paket projeye
+  // doğrudan eklenmediği için türüyle değil adıyla tanınır.
+  _ when '$hata'.startsWith('ClientException') => const BaglantiHatasi(),
   _ => const BeklenmeyenHata(),
 };
 

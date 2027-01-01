@@ -2,14 +2,21 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:medihale_mobil/core/yetkiler.dart';
+import 'package:medihale_mobil/models/hesap_durumu.dart';
 import 'package:medihale_mobil/models/ihale_durumu.dart';
 import 'package:medihale_mobil/models/islem_kaydi.dart';
 import 'package:medihale_mobil/models/rapor.dart';
 import 'package:medihale_mobil/models/rol.dart';
 import 'package:medihale_mobil/repositories/ihale_repository.dart';
+import 'package:medihale_mobil/repositories/katalog_repository.dart';
 import 'package:medihale_mobil/repositories/kayit_repository.dart';
+import 'package:medihale_mobil/repositories/kullanici_repository.dart';
 import 'package:medihale_mobil/repositories/rapor_repository.dart';
+import 'package:medihale_mobil/repositories/rol_repository.dart';
 import 'package:medihale_mobil/repositories/soru_repository.dart';
+import 'package:medihale_mobil/repositories/teklif_repository.dart';
+import 'package:supabase/supabase.dart';
 
 import '../destek/dokuman.dart' as dokuman;
 import 'ortak.dart';
@@ -329,6 +336,134 @@ void main() {
         for (final kayit in [...ilk, ...ikinci]) kayit.id,
       }, hasLength(45));
     });
+
+    test(
+      'G26 dokümandaki her işlem yapanın adıyla, fiyatsız yazılır',
+      () async {
+        const fiyat = 7319;
+        final sonKayit = await servis
+            .from('islem_kaydi')
+            .select('zaman')
+            .order('zaman', ascending: false)
+            .limit(1)
+            .single();
+        PostgrestFilterBuilder<T> buTestinkiler<T>(
+          PostgrestFilterBuilder<T> sorgu,
+        ) => sorgu.gt('zaman', sonKayit['zaman'] as String);
+        addTearDown(() => buTestinkiler(servis.from('islem_kaydi').delete()));
+
+        // İhale ve teklif
+        final ihaleler = IhaleRepository(await giris(Hesap.kurum1));
+        final yakinda = await ihaleAc(yayin: 1);
+        final detay = (await ihaleler.detay(yakinda.id)).kayit.ihale;
+        await ihaleler.kaydet((
+          baslik: detay.baslik,
+          aciklama: 'Değişen açıklama metni.',
+          kategoriId: detay.kategoriId,
+          urunTuruId: detay.urunTuruId,
+          miktar: detay.miktar,
+          yayinTarihi: detay.yayinTarihi,
+          sonTarih: detay.sonTarih,
+          sartlar: [],
+        ), id: yakinda.id);
+        await ihaleler.sil(yakinda.id);
+        final iptal = await ihaleAc();
+        await ihaleler.iptalEt(iptal.id, neden: 'İhtiyaç ortadan kalktı.');
+
+        final ihale = await ihaleAc();
+        final teklifler = TeklifRepository(await giris(Hesap.firma1));
+        await teklifVer(Hesap.firma1, ihale, fiyat);
+        await teklifVer(Hesap.firma1, ihale, fiyat + 1);
+        await teklifler.geriCek(ihale.id);
+        final teklifId = await teklifVer(Hesap.firma1, ihale, fiyat);
+        await kapat(ihale);
+        await kazananSec(ihale, teklifId);
+
+        // Hesap, rol ve katalog
+        final yonetici = await giris(Hesap.yonetici);
+        final hesap = await hesapAc('denetci');
+        final kullanicilar = KullaniciRepository(yonetici);
+        await kullanicilar.durumDegistir(hesap.id, HesapDurumu.onayli);
+        await kullanicilar.durumDegistir(
+          hesap.id,
+          HesapDurumu.askida,
+          neden: 'Deneme nedeni',
+        );
+        await kullanicilar.durumDegistir(hesap.id, HesapDurumu.onayli);
+        final roller = RolRepository(yonetici);
+        await roller.rolDegistir(hesap.id, Rol.yonetici);
+        addTearDown(
+          () => servis.from('rol_yetki').upsert({
+            'rol_kodu': 'denetci',
+            'yetki_kodu': Yetki.raporOku,
+          }),
+        );
+        for (final acik in [false, true]) {
+          await roller.yetkiDegistir(Rol.denetci, Yetki.raporOku, acik: acik);
+        }
+        final katalog = KatalogRepository(yonetici);
+        final ad = 'Deneme ${DateTime.now().microsecondsSinceEpoch}';
+        addTearDown(() => servis.from('kategori').delete().eq('ad', ad));
+        await katalog.kategoriKaydet(ad: ad, renk: '#1F5A9C');
+        final kategori = (await katalog.kategoriler()).singleWhere(
+          (k) => k.ad == ad,
+        );
+        await katalog.kategoriAktifligi(kategori.id, aktif: false);
+        addTearDown(
+          () =>
+              servis.from('urun_turu').delete().eq('kategori_id', kategori.id),
+        );
+        await katalog.urunTuruKaydet(
+          kategoriId: kategori.id,
+          ad: 'Röntgen filmi',
+          birim: 'kutu',
+        );
+        final tur = (await katalog.urunTurleri()).singleWhere(
+          (t) => t.kategoriId == kategori.id,
+        );
+        await katalog.urunTuruAktifligi(tur.id, aktif: false);
+
+        final kayitlar = await buTestinkiler(
+          servis.from('islem_kaydi').select('islem, yapan_adi, aciklama'),
+        );
+        final profiller = await servis
+            .from('profil')
+            .select('eposta, ad_soyad');
+        String adi(Hesap hesap) =>
+            profiller.singleWhere(
+                  (p) => p['eposta'] == hesap.eposta,
+                )['ad_soyad']
+                as String;
+        final yapanlar = <String, Set<String>>{};
+        for (final kayit in kayitlar) {
+          // Tarihi test değiştirir, onu uygulama yapmaz.
+          if (kayit['yapan_adi'] == 'Sistem') continue;
+          (yapanlar[kayit['islem'] as String] ??= {}).add(
+            kayit['yapan_adi'] as String,
+          );
+        }
+        expect(yapanlar, {
+          for (final kod in dokuman.islemKodlari())
+            kod: {
+              adi(switch (kod.split('.').first) {
+                'ihale' || 'kazanan' => Hesap.kurum1,
+                'teklif' => Hesap.firma1,
+                _ => Hesap.yonetici,
+              }),
+            },
+        });
+
+        for (final kayit in kayitlar) {
+          final metin = [ihale, iptal, yakinda].fold(
+            kayit['aciklama'] as String,
+            (metin, i) => metin.replaceAll(i.baslik, ''),
+          );
+          for (final tutar in ['7319', '7320', '73,19', '73.19', '73,2']) {
+            expect(metin, isNot(contains(tutar)));
+          }
+        }
+      },
+    );
 
     test('kurum ve firmaya kayıt gelmez', () async {
       await ihaleAc();

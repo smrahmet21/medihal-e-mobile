@@ -184,6 +184,7 @@ class _TeklifFormuState extends ConsumerState<_TeklifFormu> {
           yenile: () => ref.invalidate(aralik),
         ),
         DropdownButtonFormField<String>(
+          key: const ValueKey('hangiUrun'),
           initialValue: _urunId,
           isExpanded: true,
           onChanged: (id) => _urunId = id,
@@ -198,6 +199,7 @@ class _TeklifFormuState extends ConsumerState<_TeklifFormu> {
           ],
         ),
         TextFormField(
+          key: const ValueKey('birimFiyat'),
           controller: _fiyat,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           textInputAction: TextInputAction.next,
@@ -220,6 +222,7 @@ class _TeklifFormuState extends ConsumerState<_TeklifFormu> {
           ),
         ),
         TextFormField(
+          key: const ValueKey('teslimGunu'),
           controller: _teslim,
           keyboardType: TextInputType.number,
           textInputAction: TextInputAction.next,

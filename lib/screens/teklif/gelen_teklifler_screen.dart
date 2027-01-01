@@ -49,7 +49,7 @@ class _GelenTekliflerScreenState extends ConsumerState<GelenTekliflerScreen> {
         durum: durum,
         yenile: _yenile,
         icerik: (veri) => switch (_engel(veri)) {
-          final mesaj? => BosDurum(mesaj: mesaj),
+          final mesaj? => BosDurum(key: const ValueKey('engel'), mesaj: mesaj),
           null => _liste(veri),
         },
       ),

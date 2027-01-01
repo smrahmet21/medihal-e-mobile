@@ -4,6 +4,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase/supabase.dart';
 
+import '../destek/dokuman.dart' as dokuman;
 import 'ortak.dart';
 
 void main() {
@@ -75,29 +76,50 @@ void main() {
   });
 
   group('Onaysız hesap', () {
-    for (final durum in ['beklemede', 'askida']) {
-      test('G20 $durum hesap yalnızca kendi bilgisini görür', () async {
-        final hesap = await hesapAc('kurum', durum: durum);
+    for (final (rol, durum) in [
+      ('kurum', 'beklemede'),
+      ('firma', 'beklemede'),
+      ('firma', 'askida'),
+      ('denetci', 'askida'),
+    ]) {
+      test('G20 $durum $rol yalnızca kendi bilgisini görür', () async {
+        final hesap = await hesapAc(rol, durum: durum);
         final istemci = hesap.istemci;
 
-        for (final tablo in [
-          'ihale',
-          'ihale_ozeti',
-          'ihale_sarti',
-          'firma',
-          'urun',
-          'kategori',
-          'teklif',
-          'teklif_ozeti',
-          'islem_kaydi',
-        ]) {
-          expect(await istemci.from(tablo).select(), isEmpty, reason: tablo);
-        }
         final profiller = await istemci.from('profil').select('id, durum');
         expect(profiller, [
           {'id': hesap.id, 'durum': durum},
         ]);
-        expect(await istemci.from('kurum').select(), hasLength(1));
+        for (final tablo in ['kurum', 'firma']) {
+          expect(
+            await istemci.from(tablo).select(),
+            hasLength(tablo == rol ? 1 : 0),
+            reason: tablo,
+          );
+        }
+        final tercihler = await istemci
+            .from('bildirim_tercihi')
+            .select('profil_id');
+        expect(tercihler, [
+          {'profil_id': hesap.id},
+        ]);
+
+        // Bu tablolarda kişiye ait bilgi yoktur.
+        const sabitler = {'sehir', 'rol', 'yetki', 'rol_yetki'};
+        final digerleri = dokuman.tablolar().difference({
+          ...sabitler,
+          'profil',
+          'kurum',
+          'firma',
+          'bildirim_tercihi',
+          'ihale_sorusu',
+        });
+        expect(digerleri, hasLength(13));
+        for (final tablo in digerleri) {
+          expect(await istemci.from(tablo).select(), isEmpty, reason: tablo);
+        }
+        await yetkisiz(istemci.from('ihale_sorusu').select()); // G24
+        await hicbirFonksiyonuCagiramaz(istemci);
       });
     }
 
@@ -312,42 +334,16 @@ void main() {
     test('yalnızca şehirleri okur', () async {
       final istemci = oturumsuz();
       expect(await istemci.from('sehir').select('id'), hasLength(81));
-      for (final tablo in [
-        'rol',
-        'yetki',
-        'rol_yetki',
-        'profil',
-        'kurum',
-        'firma',
-        'kategori',
-        'urun_turu',
-        'urun',
-        'ihale',
-        'ihale_sarti',
-        'ihale_sorusu',
-        'favori_ihale',
-        'teklif',
-        'teklif_sart_yaniti',
-        'ihale_sonucu',
-        'bildirim',
-        'bildirim_tercihi',
-        'islem_kaydi',
-        'ihale_ozeti',
-        'teklif_ozeti',
-      ]) {
-        await yetkisiz(istemci.from(tablo).select());
+      // 20 tablo ve 2 görünüm.
+      final tablolar = dokuman.tablolar();
+      expect(tablolar, hasLength(22));
+      for (final tablo in tablolar.difference({'sehir'})) {
+        await yetkisiz(istemci.from(tablo).select(), neden: tablo);
       }
     });
 
-    test('işlem fonksiyonlarını çağıramaz', () async {
-      final istemci = oturumsuz();
-      await yetkisiz(istemci.rpc<Object?>('ana_sayfa_ozeti'));
-      await yetkisiz(
-        istemci.rpc<Object?>(
-          'teklif_sayisi',
-          params: {'p_ihale_id': '00000000-0000-0000-0000-000000000000'},
-        ),
-      );
+    test('hiçbir işlem fonksiyonunu çağıramaz', () async {
+      await hicbirFonksiyonuCagiramaz(oturumsuz(), kapida: true);
     });
   });
 

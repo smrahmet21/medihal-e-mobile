@@ -177,6 +177,7 @@ class _HesapTuruAlani extends StatelessWidget {
                   for (final MapEntry(key: tur, value: aciklama)
                       in _hesapTurleri.entries)
                     RadioListTile(
+                      key: ValueKey(tur),
                       value: tur,
                       title: Text(tur.ad),
                       subtitle: Text(aciklama),

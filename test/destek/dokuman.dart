@@ -96,6 +96,32 @@ Set<String> islemKodlari() => {
         kod[1]!,
 };
 
+/// supabase/migrations/ ile açılan tablo ve görünümler. Yenisi eklenince testlere kendiliğinden girer.
+Set<String> tablolar() => {
+  for (final ad in RegExp(
+    r'create (?:table|view) public\.(\w+)',
+  ).allMatches(_migrationlar()))
+    ad[1]!,
+};
+
+/// Uygulamanın çağırabildiği fonksiyonlar ve parametrelerinin türleri.
+Map<String, Map<String, String>> fonksiyonlar() => {
+  for (final tanim in RegExp(
+    r'create function public\.(\w+)\(([^)]*)\)',
+  ).allMatches(_migrationlar()))
+    tanim[1]!: {
+      for (final alan in RegExp(
+        r'(p_\w+) ([a-z]+(?:\[\])?)',
+      ).allMatches(tanim[2]!))
+        alan[1]!: alan[2]!,
+    },
+};
+
+String _migrationlar() => [
+  for (final dosya in Directory('supabase/migrations').listSync())
+    if (dosya is File) dosya.readAsStringSync(),
+].join('\n');
+
 /// Markdown tablo satırlarının hücreleri.
 Iterable<List<String>> _satirlar(String dosya) sync* {
   for (final satir in File(dosya).readAsLinesSync()) {

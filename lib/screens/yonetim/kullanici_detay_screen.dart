@@ -147,6 +147,7 @@ class _KullaniciDetayScreenState extends ConsumerState<KullaniciDetayScreen> {
       switch (kullanici.durum) {
         HesapDurumu.beklemede => [
           FilledButton(
+            key: const ValueKey('hesabiOnayla'),
             onPressed: _suruyor ? null : () => _onayla(kullanici),
             child: const Text('Onayla'),
           ),
@@ -157,6 +158,7 @@ class _KullaniciDetayScreenState extends ConsumerState<KullaniciDetayScreen> {
         ],
         HesapDurumu.onayli => [
           TehlikeliDugme(
+            key: const ValueKey('askiyaAl'),
             onPressed: _suruyor ? null : () => _askiyaAl(ret: false),
             child: const Text('Askıya al'),
           ),

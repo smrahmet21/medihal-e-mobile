@@ -254,6 +254,9 @@ void main() {
         addTearDown(() async {
           await servis.from('urun_turu').delete().eq('kategori_id', kategoriId);
           await servis.from('kategori').delete().eq('id', kategoriId);
+          for (final ad in ['Pasif $no', 'Ürün $no']) {
+            await servis.from('islem_kaydi').delete().like('aciklama', '$ad %');
+          }
         });
         await servis.from('urun_turu').insert({
           'kategori_id': kategoriId,

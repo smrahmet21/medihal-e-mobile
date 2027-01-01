@@ -67,7 +67,7 @@ class IhaleDetayScreen extends ConsumerWidget {
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 720),
-              child: _Icerik(detay),
+              child: _Icerik(detay, key: ValueKey('ihale-$ihaleId')),
             ),
           ),
         ),
@@ -77,7 +77,7 @@ class IhaleDetayScreen extends ConsumerWidget {
 }
 
 class _Icerik extends StatelessWidget {
-  const _Icerik(this.detay);
+  const _Icerik(this.detay, {super.key});
 
   final IhaleDetayi detay;
 
@@ -129,6 +129,7 @@ class _Icerik extends StatelessWidget {
           ),
         if (detay.teklifSayisi case final sayi?)
           _Kart(
+            key: const ValueKey('teklifSayisi'),
             baslik: 'Teklifler',
             child: Text(
               sayi > 0
@@ -182,7 +183,7 @@ class _Icerik extends StatelessWidget {
 }
 
 class _Kart extends StatelessWidget {
-  const _Kart({required this.child, this.baslik});
+  const _Kart({required this.child, this.baslik, super.key});
 
   final String? baslik;
   final Widget child;
@@ -330,36 +331,44 @@ class _IslemlerState extends ConsumerState<_Islemler> {
           ?switch (dugme) {
             IhaleDugmesi.takip => null,
             IhaleDugmesi.teklifVer => FilledButton(
+              key: const ValueKey(IhaleDugmesi.teklifVer),
               onPressed: () => git('$adres/teklif'),
               child: const Text('Teklif ver'),
             ),
             IhaleDugmesi.teklifiDuzenle => FilledButton(
+              key: const ValueKey(IhaleDugmesi.teklifiDuzenle),
               onPressed: () => git('$adres/teklif'),
               child: const Text('Teklifimi düzenle'),
             ),
             IhaleDugmesi.urunEkle => FilledButton(
+              key: const ValueKey(IhaleDugmesi.urunEkle),
               onPressed: () => git('/urunlerim/yeni'),
               child: const Text('Ürün ekle'),
             ),
             IhaleDugmesi.duzenle => FilledButton(
+              key: const ValueKey(IhaleDugmesi.duzenle),
               onPressed: _siliniyor
                   ? null
                   : () => git('/ihalelerim/${widget.ihaleId}/duzenle'),
               child: const Text('Düzenle'),
             ),
             IhaleDugmesi.sil => TehlikeliDugme(
+              key: const ValueKey(IhaleDugmesi.sil),
               onPressed: _siliniyor ? null : _sil,
               child: const Text('Sil'),
             ),
             IhaleDugmesi.iptalEt => TehlikeliDugme(
+              key: const ValueKey(IhaleDugmesi.iptalEt),
               onPressed: _iptalEt,
               child: const Text('İhaleyi iptal et'),
             ),
             IhaleDugmesi.teklifleriGor => OutlinedButton(
+              key: const ValueKey(IhaleDugmesi.teklifleriGor),
               onPressed: () => git('$adres/teklifler'),
               child: const Text('Teklifleri gör'),
             ),
             IhaleDugmesi.kazananSec => FilledButton(
+              key: const ValueKey(IhaleDugmesi.kazananSec),
               onPressed: _kazananSec,
               child: const Text('Kazananı seç'),
             ),
