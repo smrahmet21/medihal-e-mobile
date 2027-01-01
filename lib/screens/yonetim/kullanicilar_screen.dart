@@ -27,7 +27,15 @@ const _sekmeler = <HesapDurumu, ({String ad, String bosMesaji})>{
 
 /// E25
 class KullanicilarScreen extends ConsumerStatefulWidget {
-  const KullanicilarScreen({super.key});
+  const KullanicilarScreen({
+    this.sekme = HesapDurumu.beklemede,
+    this.rol,
+    super.key,
+  });
+
+  /// İlk açılan sekme ve rol süzgeci.
+  final HesapDurumu sekme;
+  final Rol? rol;
 
   @override
   ConsumerState<KullanicilarScreen> createState() => _KullanicilarScreenState();
@@ -36,7 +44,7 @@ class KullanicilarScreen extends ConsumerStatefulWidget {
 class _KullanicilarScreenState extends ConsumerState<KullanicilarScreen> {
   // Sekme değişince arama ve süzgeç korunur.
   final _arama = TextEditingController();
-  Rol? _rol;
+  late Rol? _rol = widget.rol;
 
   @override
   void dispose() {
@@ -49,6 +57,7 @@ class _KullanicilarScreenState extends ConsumerState<KullanicilarScreen> {
     final bekleyen = ref.watch(bekleyenHesapProvider).value ?? 0;
     return DefaultTabController(
       length: _sekmeler.length,
+      initialIndex: _sekmeler.keys.toList().indexOf(widget.sekme),
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Kullanıcılar'),

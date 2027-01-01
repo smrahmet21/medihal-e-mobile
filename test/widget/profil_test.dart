@@ -131,6 +131,8 @@ void main() {
         ..hesap(Rol.kurum);
       await sahte.ac(tester);
       sahte.profil.hata = const BaglantiHatasi();
+      // Ana sayfa profili okumuştu, yenilenmezse eldeki veri görünürdü.
+      await tester.asagiCek();
       await tester.git('/profil');
       expect(find.text(const BaglantiHatasi().mesaj), findsOneWidget);
       sahte.profil.hata = null;

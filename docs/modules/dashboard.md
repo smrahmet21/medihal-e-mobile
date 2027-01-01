@@ -28,7 +28,27 @@ Fonksiyonun döndürdüğü sayılar:
 ### E04 Ana Sayfa
 
 - Üstte kullanıcının ve kuruluşunun adı.
-- Dört sayı kartı. Dokununca ilgili ekran, ilgili süzgeçle açılır. Bekleyen iş varsa ilk kart vurgulanır.
+- Dört sayı kartı. Dokununca ilgili ekran, ilgili süzgeçle açılır. Kullanıcıdan iş bekleyen sayı ilk karttadır, 0 değilse vurgulanır. Denetçi hiçbir şeyi değiştiremediği için kartı vurgulanmaz.
+
+| Kartın rolü | Kart | Alan | Açılan ekran |
+|---|---|---|---|
+| Kurum | Sonuç bekleyen ihale | `sonuc_bekleyen` | İhalelerim, Kapalı |
+| Kurum | Yanıtsız soru | `yanitsiz_soru` | İhalelerim, Açık |
+| Kurum | Açık ihale | `acik_ihale` | İhalelerim, Açık |
+| Kurum | Yakında açılacak ihale | `yakinda` | İhalelerim, Yakında |
+| Firma | Teklif verebileceğiniz ihale | `alanimda_acik` | İhaleler, Açık |
+| Firma | Bekleyen teklif | `bekleyen_teklif` | Tekliflerim, Bekleyen |
+| Firma | Kazanan teklif | `kazanilan` | Tekliflerim, Kazanan |
+| Firma | Takip ettiğiniz, son 3 gün | `takip_son_3_gun` | Takip ettiklerim |
+| Yönetici | Onay bekleyen hesap | `onay_bekleyen` | Kullanıcılar, Onay bekleyen |
+| Yönetici | Kurum | `kurum_sayisi` | Kullanıcılar, Onaylı, Kurum |
+| Yönetici | Firma | `firma_sayisi` | Kullanıcılar, Onaylı, Firma |
+| Yönetici | Açık ihale | `acik_ihale` | İhaleler, Açık |
+| Denetçi | Açık ihale | `acik_ihale` | İhaleler, Açık |
+| Denetçi | Son 30 günde kapanan ihale | `son_30_gunde_kapanan` | İhaleler, Kapalı |
+| Denetçi | Sonuç bekleyen ihale | `sonuc_bekleyen` | İhaleler, Kapalı |
+| Denetçi | Bugünkü işlem kaydı | `bugunku_kayit` | İşlem Kayıtları |
+
 - Role göre bir ihale listesi (en çok 5) ve Tümünü gör bağlantısı:
 
 | Rol | Liste | Kısayollar |
@@ -65,5 +85,5 @@ Bütün modüllere bağlantı verir. Teklif, ihale veya onay işleminden sonra s
 
 - Dört rolün her biri doğru kartları ve kısayolları görür.
 - Bir kurum başka kurumun sayılarını almaz.
-- Yetkisi kapatılan modülün kısayolu kaybolur.
+- Yetkisi kapatılan modülün kısayolu ve kartı kaybolur.
 - Ürünsüz firma yönlendirme yazısını görür.

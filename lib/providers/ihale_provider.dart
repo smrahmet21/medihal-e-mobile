@@ -9,6 +9,7 @@ import '../models/oturum.dart';
 import '../models/rol.dart';
 import '../models/teklif_sonucu.dart';
 import '../repositories/ihale_repository.dart';
+import 'ana_sayfa_provider.dart';
 import 'oturum_provider.dart';
 import 'sayfali_liste.dart';
 import 'urun_provider.dart';
@@ -119,7 +120,11 @@ class TakipNotifier extends Notifier<bool> {
       if (ref.mounted) state = !takipte;
       rethrow;
     }
-    if (ref.mounted) ref.invalidate(takipEttiklerimProvider);
+    if (ref.mounted) {
+      ref
+        ..invalidate(takipEttiklerimProvider)
+        ..anaSayfayiYenile();
+    }
   }
 }
 
@@ -168,6 +173,7 @@ class TakipEttiklerimNotifier extends AsyncNotifier<List<TakipEdilen>> {
       if (ref.mounted) state = AsyncData(onceki);
       rethrow;
     }
+    if (ref.mounted) ref.anaSayfayiYenile();
   }
 }
 
@@ -219,6 +225,7 @@ class IhalelerimNotifier extends AsyncNotifier<List<SonucluIhale>> {
   void _listeleriYenile() {
     ref
       ..invalidateSelf()
-      ..invalidate(ihalelerProvider);
+      ..invalidate(ihalelerProvider)
+      ..anaSayfayiYenile();
   }
 }

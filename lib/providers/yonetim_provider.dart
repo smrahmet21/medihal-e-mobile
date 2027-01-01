@@ -7,6 +7,7 @@ import '../models/rol.dart';
 import '../models/yetki.dart';
 import '../repositories/kullanici_repository.dart';
 import '../repositories/rol_repository.dart';
+import 'ana_sayfa_provider.dart';
 import 'firma_provider.dart';
 import 'oturum_provider.dart';
 import 'sayfali_liste.dart';
@@ -74,7 +75,8 @@ class KullaniciNotifier extends AsyncNotifier<Kullanici> {
           ..invalidate(kullanicilarProvider)
           ..invalidate(bekleyenHesapProvider)
           // Firmalar listesinde yalnızca onaylı firmalar bulunur (G20).
-          ..invalidate(firmalarProvider);
+          ..invalidate(firmalarProvider)
+          ..anaSayfayiYenile();
       }
     }
   }

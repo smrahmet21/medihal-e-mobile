@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/yetkiler.dart';
 import '../models/rol.dart';
+import '../providers/bildirim_provider.dart';
 import '../providers/oturum_provider.dart';
 
 final class Sekme {
@@ -106,14 +107,13 @@ class UygulamaIskeleti extends ConsumerWidget {
   }
 }
 
-/// Sekme ekranlarının üst çubuğunda durur. Okunmamış sayısı bildirim modülüyle gelecek.
-class BildirimZili extends StatelessWidget {
-  const BildirimZili({this.okunmamis = 0, super.key});
-
-  final int okunmamis;
+/// Sekme ekranlarının üst çubuğunda durur. Sayı okunamazsa zil yine çalışır.
+class BildirimZili extends ConsumerWidget {
+  const BildirimZili({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final okunmamis = ref.watch(okunmamisBildirimProvider).value ?? 0;
     return IconButton(
       tooltip: okunmamis == 0
           ? 'Bildirimler'
@@ -121,6 +121,7 @@ class BildirimZili extends StatelessWidget {
       onPressed: () => context.push('/bildirimler'),
       icon: Badge.count(
         count: okunmamis,
+        maxCount: 9,
         isLabelVisible: okunmamis > 0,
         child: const Icon(Icons.notifications_outlined),
       ),

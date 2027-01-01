@@ -31,12 +31,16 @@ const _sekmeler = <TeklifSonucu, ({String ad, String bosMesaji})>{
 
 /// E22
 class TekliflerimScreen extends ConsumerWidget {
-  const TekliflerimScreen({super.key});
+  const TekliflerimScreen({this.sekme = TeklifSonucu.bekliyor, super.key});
+
+  /// İlk açılan sekme.
+  final TeklifSonucu sekme;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return DefaultTabController(
       length: _sekmeler.length,
+      initialIndex: _sekmeler.keys.toList().indexOf(sekme),
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Tekliflerim'),

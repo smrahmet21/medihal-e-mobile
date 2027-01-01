@@ -22,12 +22,16 @@ const _sekmeler = <IhaleDurumu, String>{
 
 /// E15
 class IhalelerimScreen extends ConsumerWidget {
-  const IhalelerimScreen({super.key});
+  const IhalelerimScreen({this.sekme = IhaleDurumu.acik, super.key});
+
+  /// İlk açılan sekme.
+  final IhaleDurumu sekme;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return DefaultTabController(
       length: _sekmeler.length,
+      initialIndex: _sekmeler.keys.toList().indexOf(sekme),
       child: Scaffold(
         appBar: AppBar(
           title: const Text('İhalelerim'),
@@ -75,10 +79,7 @@ class _Liste extends ConsumerWidget {
     final sonucGorebilir = ref
         .watch(yetkilerProvider)
         .contains(Yetki.teklifIncele);
-    bool bekliyor(SonucluIhale kayit) =>
-        sonucGorebilir &&
-        kayit.ihale.durum == IhaleDurumu.kapali &&
-        !kayit.sonucSecildi;
+    bool bekliyor(SonucluIhale kayit) => sonucGorebilir && kayit.sonucBekliyor;
 
     return KartListesi(
       altBosluk: KartListesi.dugmePayi,

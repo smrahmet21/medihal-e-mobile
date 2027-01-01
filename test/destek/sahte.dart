@@ -5,15 +5,20 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:medihale_mobil/core/hatalar.dart';
+import 'package:medihale_mobil/models/ana_sayfa_ozeti.dart';
+import 'package:medihale_mobil/models/bildirim.dart';
 import 'package:medihale_mobil/models/bildirim_tercihi.dart';
 import 'package:medihale_mobil/models/firma.dart';
 import 'package:medihale_mobil/models/hesap_durumu.dart';
 import 'package:medihale_mobil/models/ihale.dart';
 import 'package:medihale_mobil/models/ihale_durumu.dart';
+import 'package:medihale_mobil/models/ihale_sorusu.dart';
+import 'package:medihale_mobil/models/islem_kaydi.dart';
 import 'package:medihale_mobil/models/kategori.dart';
 import 'package:medihale_mobil/models/kullanici.dart';
 import 'package:medihale_mobil/models/kurum.dart';
 import 'package:medihale_mobil/models/profil.dart';
+import 'package:medihale_mobil/models/rapor.dart';
 import 'package:medihale_mobil/models/rol.dart';
 import 'package:medihale_mobil/models/sehir.dart';
 import 'package:medihale_mobil/models/teklif.dart';
@@ -22,12 +27,16 @@ import 'package:medihale_mobil/models/teklif_sonucu.dart';
 import 'package:medihale_mobil/models/urun.dart';
 import 'package:medihale_mobil/models/urun_turu.dart';
 import 'package:medihale_mobil/models/yetki.dart';
+import 'package:medihale_mobil/repositories/bildirim_repository.dart';
 import 'package:medihale_mobil/repositories/firma_repository.dart';
 import 'package:medihale_mobil/repositories/ihale_repository.dart';
 import 'package:medihale_mobil/repositories/katalog_repository.dart';
+import 'package:medihale_mobil/repositories/kayit_repository.dart';
 import 'package:medihale_mobil/repositories/kullanici_repository.dart';
 import 'package:medihale_mobil/repositories/profil_repository.dart';
+import 'package:medihale_mobil/repositories/rapor_repository.dart';
 import 'package:medihale_mobil/repositories/rol_repository.dart';
+import 'package:medihale_mobil/repositories/soru_repository.dart';
 import 'package:medihale_mobil/repositories/teklif_repository.dart';
 import 'package:medihale_mobil/repositories/urun_repository.dart';
 import 'package:medihale_mobil/services/auth_service.dart';
@@ -47,6 +56,10 @@ class Sahte {
   late final teklif = SahteTeklifRepository(ihale);
   final kullanici = SahteKullaniciRepository();
   late final rol = SahteRolRepository(kullanici);
+  final bildirim = SahteBildirimRepository();
+  final soru = SahteSoruRepository();
+  late final rapor = SahteRaporRepository(profil);
+  final kayit = SahteKayitRepository();
 
   List<Override> get overrides => [
     authServiceProvider.overrideWithValue(auth),
@@ -58,6 +71,10 @@ class Sahte {
     teklifRepositoryProvider.overrideWithValue(teklif),
     kullaniciRepositoryProvider.overrideWithValue(kullanici),
     rolRepositoryProvider.overrideWithValue(rol),
+    bildirimRepositoryProvider.overrideWithValue(bildirim),
+    soruRepositoryProvider.overrideWithValue(soru),
+    raporRepositoryProvider.overrideWithValue(rapor),
+    kayitRepositoryProvider.overrideWithValue(kayit),
   ];
 
   /// Uygulamanın tamamını sahte parçalarla açar.
@@ -908,6 +925,33 @@ class SahteIhaleRepository implements IhaleRepository {
     ];
   }
 
+  /// Ana sayfanın kısa listelerinden son isteneni.
+  String? kisaListe;
+
+  Future<List<Ihale>> _kisa(String ad, bool Function(Ihale ihale) uyar) async {
+    kisaListe = ad;
+    if (hata case final hata?) throw hata;
+    return [
+      for (final SahteIhale(:ihale) in kayitlar)
+        if (uyar(ihale)) ihale,
+    ].take(IhaleRepository.kisaListeBoyu).toList();
+  }
+
+  @override
+  Future<List<Ihale>> alandakiAciklar(Set<int> kategoriler) => _kisa(
+    'alandakiAciklar',
+    (ihale) =>
+        ihale.durum == IhaleDurumu.acik &&
+        kategoriler.contains(ihale.kategoriId),
+  );
+
+  @override
+  Future<List<Ihale>> sonAcilanlar() => _kisa('sonAcilanlar', (_) => true);
+
+  @override
+  Future<List<Ihale>> sonKapananlar() =>
+      _kisa('sonKapananlar', (ihale) => ihale.durum == IhaleDurumu.kapali);
+
   @override
   Future<int> soruSayisi(String ihaleId) async => _bul(ihaleId).soruSayisi;
 
@@ -1255,4 +1299,231 @@ class SahteTeklifRepository implements TeklifRepository {
 
   @override
   Future<IhaleSonucu?> ihaleSonucu(String ihaleId) async => _sonuclar[ihaleId];
+}
+
+/// Bildirimleri bellekte tutar, en yenisi baştadır.
+class SahteBildirimRepository implements BildirimRepository {
+  final kayitlar = <Bildirim>[];
+  final _akis = StreamController<Bildirim?>.broadcast();
+
+  /// Dolu ise okuma, sonraki sayfa veya yazma bu hatayla biter.
+  Object? hata;
+  Object? devamHatasi;
+  Object? yazmaHatasi;
+
+  /// Dolu ise yazma bu tamamlanana kadar bekler.
+  Completer<void>? bekleyenYazma;
+
+  /// Kanalı açık olan hesaplar.
+  final dinleyenler = <String>[];
+
+  Bildirim koy(
+    String metin, {
+    BildirimTuru tur = BildirimTuru.yeniIhale,
+    String? ihaleId = 'ihale-1',
+    bool okundu = false,
+  }) {
+    final bildirim = Bildirim(
+      id: 'bildirim-${kayitlar.length + 1}',
+      ihaleId: ihaleId,
+      tur: tur,
+      metin: metin,
+      okundu: okundu,
+      olusturuldu: DateTime(2027, 1, 4, 14, 30),
+    );
+    kayitlar.insert(0, bildirim);
+    return bildirim;
+  }
+
+  /// Uygulama açıkken gelen bildirim.
+  void gelir(String metin, {BildirimTuru tur = BildirimTuru.yeniIhale}) =>
+      _akis.add(koy(metin, tur: tur));
+
+  /// Kopan bağlantı geri geldi.
+  void yenidenBaglan() => _akis.add(null);
+
+  Future<void> _yaz() async {
+    await bekleyenYazma?.future;
+    if (yazmaHatasi case final hata?) throw hata;
+  }
+
+  @override
+  Future<List<Bildirim>> bildirimler({int atla = 0}) async {
+    if (hata case final hata?) throw hata;
+    if (atla > 0) {
+      if (devamHatasi case final hata?) throw hata;
+    }
+    return kayitlar.skip(atla).take(BildirimRepository.sayfaBoyu).toList();
+  }
+
+  @override
+  Future<int> okunmamisSayisi() async {
+    if (hata case final hata?) throw hata;
+    return kayitlar.where((kayit) => !kayit.okundu).length;
+  }
+
+  @override
+  Future<void> okunduYap(String id) async {
+    await _yaz();
+    final sira = kayitlar.indexWhere((kayit) => kayit.id == id);
+    kayitlar[sira] = kayitlar[sira].okunmus();
+  }
+
+  @override
+  Future<void> hepsiniOkunduYap() async {
+    await _yaz();
+    for (final (sira, kayit) in kayitlar.indexed.toList()) {
+      kayitlar[sira] = kayit.okunmus();
+    }
+  }
+
+  @override
+  Future<void> sil(String id) async {
+    await _yaz();
+    kayitlar.removeWhere((kayit) => kayit.id == id);
+  }
+
+  @override
+  Stream<Bildirim?> yeniler(String profilId) {
+    late final StreamController<Bildirim?> kanal;
+    late final StreamSubscription<Bildirim?> abonelik;
+    kanal = StreamController(
+      onListen: () {
+        dinleyenler.add(profilId);
+        abonelik = _akis.stream.listen(kanal.add);
+      },
+      onCancel: () {
+        dinleyenler.remove(profilId);
+        return abonelik.cancel();
+      },
+    );
+    return kanal.stream;
+  }
+}
+
+class SahteSoruRepository implements SoruRepository {
+  final kayitlar = <IhaleSorusu>[];
+
+  /// Dolu ise okuma veya yazma bu hatayla biter.
+  Object? hata;
+  Object? yazmaHatasi;
+
+  void koy(String soru, {String? yanit, bool benim = false}) => kayitlar.insert(
+    0,
+    IhaleSorusu(
+      id: 'soru-${kayitlar.length + 1}',
+      soru: soru,
+      yanit: yanit,
+      soruldu: DateTime(2027, 1, 4, 10),
+      yanitlandi: yanit == null ? null : DateTime(2027, 1, 5, 11),
+      benim: benim,
+    ),
+  );
+
+  @override
+  Future<List<IhaleSorusu>> sorular(String ihaleId) async {
+    if (hata case final hata?) throw hata;
+    return [...kayitlar];
+  }
+
+  @override
+  Future<void> sor(String ihaleId, String soru) async {
+    if (yazmaHatasi case final hata?) throw hata;
+    koy(soru, benim: true);
+  }
+
+  @override
+  Future<void> yanitla(String soruId, String yanit) async {
+    if (yazmaHatasi case final hata?) throw hata;
+    final sira = kayitlar.indexWhere((kayit) => kayit.id == soruId);
+    final IhaleSorusu(:id, :soru, :soruldu, :benim) = kayitlar[sira];
+    kayitlar[sira] = IhaleSorusu(
+      id: id,
+      soru: soru,
+      yanit: yanit,
+      soruldu: soruldu,
+      yanitlandi: DateTime(2027, 1, 5, 11),
+      benim: benim,
+    );
+  }
+}
+
+/// Ana sayfa sayılarının alan adları docs/modules/dashboard.md tablosundan gelir.
+class SahteRaporRepository implements RaporRepository {
+  SahteRaporRepository(this._profil);
+
+  final SahteProfilRepository _profil;
+
+  /// Yazılmayan alan 0'dır.
+  Map<String, int> sayilar = {};
+
+  /// Dönemin raporu. Yazılmayan dönemde ihale yoktur.
+  Map<RaporDonemi, RaporOzeti> raporlar = {};
+
+  Object? ozetHatasi;
+  Object? hata;
+
+  /// Dolu ise rapor bu tamamlanana kadar bekler.
+  Completer<void>? bekleyen;
+  int ozetOkunma = 0;
+
+  @override
+  Future<AnaSayfaOzeti> anaSayfa() async {
+    ozetOkunma++;
+    if (ozetHatasi case final hata?) throw hata;
+    return AnaSayfaOzeti({
+      for (final alan in dokuman.ozetAlanlari()[_profil.rol]!)
+        alan: sayilar[alan] ?? 0,
+    });
+  }
+
+  @override
+  Future<RaporOzeti?> rapor(RaporDonemi donem) async {
+    await bekleyen?.future;
+    if (hata case final hata?) throw hata;
+    return raporlar[donem];
+  }
+
+  @override
+  Future<RaporOzeti> aralik(DateTime ilkGun, DateTime sonGun) =>
+      throw UnimplementedError();
+}
+
+/// Kayıtları bellekte tutar, sıra eklenme sırasıdır.
+class SahteKayitRepository implements KayitRepository {
+  final _kayitlar = <IslemKaydi>[];
+  Object? hata;
+  Object? devamHatasi;
+  final istekler = <KayitSuzgeci>[];
+
+  void koy(
+    String islem, {
+    String aciklama = 'Eldiven Alımı ihalesini açtı.',
+    String? ihaleId,
+    String yapan = 'Ayşe Yılmaz',
+    DateTime? zaman,
+  }) => _kayitlar.add(
+    IslemKaydi(
+      id: 'kayit-${_kayitlar.length + 1}',
+      yapanAdi: yapan,
+      islem: islem,
+      ihaleId: ihaleId,
+      aciklama: aciklama,
+      zaman: zaman ?? DateTime(2027, 1, 4, 14, 30),
+    ),
+  );
+
+  @override
+  Future<List<IslemKaydi>> kayitlar(KayitSuzgeci suzgec, {int atla = 0}) async {
+    istekler.add(suzgec);
+    if (hata case final hata?) throw hata;
+    if (atla > 0) {
+      if (devamHatasi case final hata?) throw hata;
+    }
+    return _kayitlar
+        .where((kayit) => suzgec.islem == null || kayit.islem == suzgec.islem)
+        .skip(atla)
+        .take(KayitRepository.sayfaBoyu)
+        .toList();
+  }
 }

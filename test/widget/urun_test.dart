@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:medihale_mobil/core/hatalar.dart';
+import 'package:medihale_mobil/core/yetkiler.dart';
 import 'package:medihale_mobil/models/rol.dart';
 import 'package:medihale_mobil/widgets/urun_karti.dart';
 
@@ -37,6 +38,8 @@ void main() {
     ) async {
       final bekleyen = sahte.urun.bekleyen = Completer<void>();
       sahte.urun.koy('Steril eldiven');
+      // İhale listesi olmayan ana sayfa ürünleri okumaz, ilk okuyan bu ekran olur.
+      sahte.hesap(Rol.firma, yetkiler: {Yetki.urunYaz});
       await sahte.ac(tester);
       tester.yonlendirici.push<void>('/urunlerim').ignore();
       await tester.pump();

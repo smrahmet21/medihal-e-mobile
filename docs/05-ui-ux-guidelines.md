@@ -48,7 +48,7 @@ Alt çubukta her rol için dört sekme vardır. Bildirim zili ve okunmamış say
 | Yönetici | Ana Sayfa | İhaleler | Kullanıcılar | Profil |
 | Denetçi | Ana Sayfa | İhaleler | Raporlar | Profil |
 
-Diğer ekranlara Ana Sayfa'daki kısayollardan, Profil menüsünden veya ilgili kaydın içinden gidilir.
+Diğer ekranlara Ana Sayfa'daki kısayollardan, Profil menüsünden veya ilgili kaydın içinden gidilir. Ana Sayfa'daki kart, sekme ekranını adresin sonundaki süzgeçle açar: `/ihalelerim?sekme=kapali`. Tanınmayan süzgeç yok sayılır.
 
 ```mermaid
 flowchart TD
@@ -121,7 +121,8 @@ Durum yalnızca renkle değil, yazıyla da belirtilir. Uygulama açık temalıd�
 | `OnayPenceresi` | Geri alınamayan işlemlerden önce sorar |
 | `NedenPenceresi` | Geri alınamayan işlemi, yazılan nedenle birlikte gönderir. Hata olursa yazılan kalır |
 | `TehlikeliDugme` | Silme ve iptal gibi işlemlerin kırmızı çerçeveli düğmesi |
-| `CubukGrafik` | Raporlardaki yatay çubuklar |
+| `SayiKarti`, `SayiIzgarasi` | Büyük sayı ve başlığı. Telefonda ikişer, 600 dp ve üstünde dörder dizilir |
+| `CubukGrafik` | Raporlardaki yatay çubuklar. Değer her zaman yazıyla da görünür |
 
 ## Üç durum
 

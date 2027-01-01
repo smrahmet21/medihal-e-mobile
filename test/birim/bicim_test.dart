@@ -98,6 +98,22 @@ void main() {
     expect(zamanYaz(DateTime(2027, 1, 4, 9, 5)), '4 Ocak 2027 09:05');
   });
 
+  test('saatYaz ve ayYaz', () {
+    expect(saatYaz(DateTime(2027, 1, 4, 9, 5)), '09:05');
+    expect(ayYaz(DateTime(2027, 2)), 'Şub 2027');
+    expect(ayYaz(DateTime(2026, 8)), 'Ağu 2026');
+  });
+
+  test('ondalikYaz virgül ve tek hane kullanır', () {
+    expect(ondalikYaz(2.5), '2,5');
+    expect(ondalikYaz(3), '3,0');
+    expect(ondalikYaz(1234.5), '1234,5');
+  });
+
+  test('gunKodu veritabanının beklediği biçimdedir, saati atar', () {
+    expect(gunKodu(DateTime(2027, 1, 4, 23, 59)), '2027-01-04');
+  });
+
   test('tarihYaz ayı Türkçe yazar', () {
     expect(tarihYaz(DateTime(2027, 1, 4)), '4 Ocak 2027');
     expect(tarihYaz(DateTime(2027, 8, 31)), '31 Ağustos 2027');

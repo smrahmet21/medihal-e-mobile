@@ -25,6 +25,9 @@ class IhaleRepository {
 
   static const sayfaBoyu = 20;
 
+  /// Ana sayfada gösterilen ihale sayısı.
+  static const kisaListeBoyu = 5;
+
   final SupabaseClient _supabase;
 
   /// Süzgece uyan ihalelerin [atla] kayıttan sonraki sayfası.
@@ -86,6 +89,35 @@ class IhaleRepository {
     return satirlar.map(Ihale.fromJson).toList();
   });
 
+  /// Son tarihi en yakın olandan başlar.
+  Future<List<Ihale>> alandakiAciklar(Set<int> kategoriler) => _kisaListe(
+    (ihaleler) => ihaleler
+        .eq('durum', IhaleDurumu.acik.name)
+        .inFilter('kategori_id', kategoriler.toList())
+        .order('son_tarih', ascending: true),
+  );
+
+  Future<List<Ihale>> sonAcilanlar() =>
+      _kisaListe((ihaleler) => ihaleler.order('olusturuldu', ascending: false));
+
+  Future<List<Ihale>> sonKapananlar() => _kisaListe(
+    (ihaleler) => ihaleler
+        .eq('durum', IhaleDurumu.kapali.name)
+        .order('son_tarih', ascending: false),
+  );
+
+  Future<List<Ihale>> _kisaListe(
+    PostgrestTransformBuilder<PostgrestList> Function(
+      PostgrestFilterBuilder<PostgrestList> ihaleler,
+    )
+    sec,
+  ) => hatayiCevirerek(() async {
+    final satirlar = await sec(_supabase.from('ihale_ozeti').select(_sutunlar))
+        .order('id', ascending: true)
+        .limit(kisaListeBoyu);
+    return satirlar.map(Ihale.fromJson).toList();
+  });
+
   Future<int> soruSayisi(String ihaleId) => hatayiCevirerek(() async {
     final sorular = await _supabase.rpc<List<dynamic>>(
       'ihale_sorulari',
@@ -129,8 +161,8 @@ class IhaleRepository {
         'p_kategori_id': taslak.kategoriId,
         'p_urun_turu_id': taslak.urunTuruId,
         'p_miktar': taslak.miktar,
-        'p_yayin_tarihi': _gun(taslak.yayinTarihi),
-        'p_son_tarih': _gun(taslak.sonTarih),
+        'p_yayin_tarihi': gunKodu(taslak.yayinTarihi),
+        'p_son_tarih': gunKodu(taslak.sonTarih),
         'p_sartlar': taslak.sartlar,
       },
     ),
@@ -175,9 +207,6 @@ class IhaleRepository {
 
 SonucluIhale _sonuclu(Map<String, dynamic> satir) =>
     (ihale: Ihale.fromJson(satir), sonucSecildi: satir['ihale_sonucu'] != null);
-
-/// `2027-01-31`.
-String _gun(DateTime tarih) => tarih.toIso8601String().substring(0, 10);
 
 /// Kullanıcının yazdığı `%`, `_` ve `\` joker sayılmaz. `*` ise API'de kaçırılamayan bir jokerdir,
 /// tek karakter tutan `_` ile değiştirilir.

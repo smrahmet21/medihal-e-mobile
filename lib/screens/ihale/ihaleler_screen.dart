@@ -18,7 +18,10 @@ import '../../widgets/uygulama_iskeleti.dart';
 
 /// E05
 class IhalelerScreen extends ConsumerStatefulWidget {
-  const IhalelerScreen({super.key});
+  const IhalelerScreen({this.durum = IhaleDurumu.acik, super.key});
+
+  /// Açılıştaki durum süzgeci, hepsi için `null`.
+  final IhaleDurumu? durum;
 
   @override
   ConsumerState<IhalelerScreen> createState() => _IhalelerScreenState();
@@ -27,7 +30,12 @@ class IhalelerScreen extends ConsumerStatefulWidget {
 class _IhalelerScreenState extends ConsumerState<IhalelerScreen> {
   final _arama = TextEditingController();
   Timer? _bekleyenArama;
-  IhaleSuzgeci _suzgec = varsayilanSuzgec;
+  late IhaleSuzgeci _suzgec = (
+    kelime: '',
+    durum: widget.durum,
+    kategoriId: null,
+    sehirId: null,
+  );
 
   @override
   void dispose() {

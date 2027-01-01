@@ -19,9 +19,9 @@ Tablolar: `islem_kaydi`. Raporlar `ihale`, `teklif`, `ihale_sonucu`, `kategori` 
 
 ### E30 Raporlar
 
-- Dönem seçimi: son 30 gün, son 6 ay, son 12 ay (varsayılan). İhale, son tarihine göre döneme girer.
-- Sayı kartları: toplam ihale, sonuçlanan ihale oranı, kapanmış ihale başına ortalama teklif.
-- `CubukGrafik` ile kategoriye ve aya göre ihale sayısı. Her çubukta değer yazar.
+- Dönem seçimi: son 30 gün, son 6 ay, son 12 ay (varsayılan). Her dönem bugün biter, bugünün tarihi sunucudan gelir. İhale, son tarihine göre döneme girer, bu yüzden süresi devam eden ihale rapora ancak son gününde girer.
+- Sayı kartları: toplam ihale ve durumlara dağılımı, sonuçlanan ihale oranı, kapanmış ihale başına ortalama teklif. Kapanan ihale yoksa oran ve ortalama yerine "-" yazar.
+- `CubukGrafik` ile kategoriye ve aya göre ihale sayısı. Her çubukta değer yazar. Ay ortasında "son 12 ay" 13 takvim ayına yayılır, hepsi gösterilir.
 - Dönemde ihale yoksa: "Bu dönemde ihale yok."
 
 ### E29 İşlem Kayıtları

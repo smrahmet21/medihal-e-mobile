@@ -144,6 +144,11 @@ typedef IhaleTaslagi = ({
 /// [sonucSecildi], teklifleri inceleyebilen hesap için doğrudur. Diğerlerinde hep `false` olur.
 typedef SonucluIhale = ({Ihale ihale, bool sonucSecildi});
 
+extension SonucBekleme on SonucluIhale {
+  /// Kapandı ama kazananı seçilmedi.
+  bool get sonucBekliyor => ihale.durum == IhaleDurumu.kapali && !sonucSecildi;
+}
+
 extension IhaleSirasi on Iterable<Ihale> {
   /// Açık ve yakında olanlar son tarihi yakın olandan, bitenler en son bitenden başlar.
   List<Ihale> sirala() => toList()

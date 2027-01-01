@@ -22,8 +22,8 @@ Tablo: `ihale_sorusu`.
 
 - Sorular yeniden eskiye sıralanır. Yanıtı varsa altında, yoksa "Yanıt bekleniyor" yazar.
 - Firma kendi sorusunda "Sizin sorunuz" etiketini görür.
-- Firma, ihale açıkken altta soru yazma alanı görür. Üstünde: "Sorunuzu herkes görür, adınız görünmez. Fiyat ve firma bilgisi yazmayın."
-- Kurum kendi ihalesinde yanıtsız sorunun altında Yanıtla düğmesini görür.
+- Firma, ihale açıkken altta Soru sor düğmesini görür. Düğme alttan kısa bir form açar. Üstünde: "Sorunuzu herkes görür, adınız görünmez. Fiyat ve firma bilgisi yazmayın."
+- Kurum kendi açık ihalesinde yanıtsız sorunun altında Yanıtla düğmesini görür. Yanıt değiştirilemediği için göndermeden önce sorulur.
 - Boş durum: "Henüz soru sorulmadı."
 
 ## İş kuralları
@@ -42,7 +42,7 @@ Okuma `ihale.oku`, sorma `soru.sor`, yanıtlama `soru.yanitla` ve ihalenin sahib
 
 ## Hata ve doğrulama
 
-Soru 10-500, yanıt 1-1000 karakter. İhale kapandıysa: "Bu ihale kapandığı için soru sorulamaz."
+Soru 10-500, yanıt 1-1000 karakter. İhale açık değilse: "Soru yalnızca ihale açıkken sorulabilir." Ekran açıkken ihale kapandıysa bu mesajdan sonra düğme de kalkar.
 
 ## Diğer modüllerle ilişki
 

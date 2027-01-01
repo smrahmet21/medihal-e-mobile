@@ -6,6 +6,7 @@ import '../models/teklif.dart';
 import '../models/teklif_araligi.dart';
 import '../models/urun.dart';
 import '../repositories/teklif_repository.dart';
+import 'ana_sayfa_provider.dart';
 import 'ihale_provider.dart';
 import 'oturum_provider.dart';
 import 'urun_provider.dart';
@@ -39,7 +40,8 @@ class TekliflerimNotifier extends AsyncNotifier<List<Teklif>> {
   void _yenile(String ihaleId) => ref
     ..invalidateSelf()
     ..invalidate(ihaleDetayiProvider(ihaleId))
-    ..invalidate(takipEttiklerimProvider);
+    ..invalidate(takipEttiklerimProvider)
+    ..anaSayfayiYenile();
 }
 
 /// E23
@@ -126,6 +128,7 @@ class GelenTekliflerNotifier extends AsyncNotifier<GelenTeklifler> {
     // İhale detayını izlediği için bu sağlayıcı da yenilenir.
     ref
       ..invalidate(ihalelerimProvider)
-      ..invalidate(ihaleDetayiProvider(ihaleId));
+      ..invalidate(ihaleDetayiProvider(ihaleId))
+      ..anaSayfayiYenile();
   }
 }

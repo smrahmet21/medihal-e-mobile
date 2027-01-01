@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/urun.dart';
 import '../repositories/urun_repository.dart';
+import 'ana_sayfa_provider.dart';
 import 'oturum_provider.dart';
 
 /// Giriş yapmış firmanın ürünleri. E19, E20 ve teklif formu kullanır.
@@ -40,11 +41,16 @@ class UrunlerimNotifier extends AsyncNotifier<List<Urun>> {
         aciklama: aciklama,
       );
     }
-    ref.invalidateSelf();
+    _yenile();
   }
 
   Future<void> sil(String id) async {
     await ref.read(urunRepositoryProvider).sil(id);
-    ref.invalidateSelf();
+    _yenile();
   }
+
+  /// Firmanın alanı değişmiş olabilir, ana sayfadaki sayı da yenilenir.
+  void _yenile() => ref
+    ..invalidateSelf()
+    ..anaSayfayiYenile();
 }

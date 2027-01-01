@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:medihale_mobil/models/ana_sayfa_ozeti.dart';
+import 'package:medihale_mobil/models/bildirim.dart';
 import 'package:medihale_mobil/models/firma.dart';
 import 'package:medihale_mobil/models/hesap_durumu.dart';
 import 'package:medihale_mobil/models/ihale_durumu.dart';
+import 'package:medihale_mobil/models/ihale_sorusu.dart';
 import 'package:medihale_mobil/models/profil.dart';
 import 'package:medihale_mobil/models/rol.dart';
 import 'package:medihale_mobil/models/sehir.dart';
@@ -127,6 +130,89 @@ void main() {
   test('Sehir.fromJson', () {
     final sehir = Sehir.fromJson({'id': 34, 'ad': 'İstanbul'});
     expect((sehir.id, sehir.ad), (34, 'İstanbul'));
+  });
+
+  group('Bildirim', () {
+    const satir = {
+      'id': 'b1',
+      'ihale_id': '4f1c',
+      'tur': 'yeni_ihale',
+      'metin': 'Cerrahi Malzeme alanında yeni ihale: Eldiven Alımı',
+      'okundu': false,
+      'olusturuldu': '2027-01-04T11:30:00+00:00',
+    };
+
+    test('bütün alanları doğru sütundan okur', () {
+      final bildirim = Bildirim.fromJson(satir);
+      expect(bildirim.id, 'b1');
+      expect(bildirim.ihaleId, '4f1c');
+      expect(bildirim.tur, BildirimTuru.yeniIhale);
+      expect(bildirim.metin, satir['metin']);
+      expect(bildirim.okundu, isFalse);
+      expect(bildirim.olusturuldu.toUtc(), DateTime.utc(2027, 1, 4, 11, 30));
+    });
+
+    test('hesap bildiriminin ihalesi yoktur', () {
+      final bildirim = Bildirim.fromJson({
+        ...satir,
+        'ihale_id': null,
+        'tur': 'hesap',
+      });
+      expect(bildirim.ihaleId, isNull);
+      expect(bildirim.tur, BildirimTuru.hesap);
+    });
+
+    test('tanımadığı tür listeyi bozmaz', () {
+      final bildirim = Bildirim.fromJson({...satir, 'tur': 'duyuru'});
+      expect(bildirim.tur, BildirimTuru.diger);
+      expect(bildirim.metin, satir['metin']);
+    });
+
+    test('okunmus yalnızca okundu alanını değiştirir', () {
+      final once = Bildirim.fromJson(satir);
+      final sonra = once.okunmus();
+      expect(sonra.okundu, isTrue);
+      expect(
+        (sonra.id, sonra.ihaleId, sonra.tur, sonra.metin, sonra.olusturuldu),
+        (once.id, once.ihaleId, once.tur, once.metin, once.olusturuldu),
+      );
+    });
+  });
+
+  group('IhaleSorusu.fromJson', () {
+    const satir = {
+      'id': 's1',
+      'soru': 'Teslimat tek seferde mi?',
+      'yanit': 'Evet, tek seferde.',
+      'soruldu': '2027-01-04T11:30:00+00:00',
+      'yanitlandi': '2027-01-05T08:00:00+00:00',
+      'benim': true,
+    };
+
+    test('bütün alanları doğru sütundan okur', () {
+      final soru = IhaleSorusu.fromJson(satir);
+      expect(soru.id, 's1');
+      expect(soru.soru, 'Teslimat tek seferde mi?');
+      expect(soru.yanit, 'Evet, tek seferde.');
+      expect(soru.soruldu.toUtc(), DateTime.utc(2027, 1, 4, 11, 30));
+      expect(soru.yanitlandi!.toUtc(), DateTime.utc(2027, 1, 5, 8));
+      expect(soru.benim, isTrue);
+    });
+
+    test('yanıtlanmamış sorunun yanıtı ve zamanı boştur', () {
+      final soru = IhaleSorusu.fromJson({
+        ...satir,
+        'yanit': null,
+        'yanitlandi': null,
+      });
+      expect((soru.yanit, soru.yanitlandi), (null, null));
+    });
+  });
+
+  test('ana sayfa özeti sayıları alan adıyla verir', () {
+    final ozet = AnaSayfaOzeti.fromJson({'acik_ihale': 3, 'yakinda': 0});
+    expect(ozet.alanlar, {'acik_ihale', 'yakinda'});
+    expect((ozet['acik_ihale'], ozet['yakinda']), (3, 0));
   });
 
   test('enum değerleri veritabanındaki kodlarla aynıdır', () {

@@ -248,14 +248,14 @@ void main() {
       ) async {
         sahte
           ..hesap(rol)
-          ..kullanici.koy(Rol.kurum, kurulus: 'Şehir Hastanesi');
+          ..kullanici.koy(Rol.kurum, kurulus: 'Başka Hastane');
         await sahte.ac(tester);
         for (final adres in [
           '/yonetim/kullanicilar',
           '/yonetim/kullanicilar/hesap-1',
         ]) {
           await tester.git(adres);
-          expect(find.text('Şehir Hastanesi'), findsNothing);
+          expect(find.text('Başka Hastane'), findsNothing);
           expect(find.widgetWithText(AppBar, 'Ana Sayfa'), findsOneWidget);
         }
       });

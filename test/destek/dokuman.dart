@@ -68,6 +68,34 @@ Map<String, Set<Rol>> verilebilirRolTablosu() => {
             : _roller(satir.last),
 };
 
+/// docs/modules/dashboard.md "Veri": her rolün ana sayfa sayıları.
+Map<Rol, Set<String>> ozetAlanlari() => {
+  for (final satir in _satirlar('docs/modules/dashboard.md'))
+    if (satir.length == 2)
+      for (final rol in Rol.values)
+        if (satir.first == rol.ad)
+          rol: {
+            for (final alan in RegExp('`([a-z0-9_]+)`').allMatches(satir.last))
+              alan[1]!,
+          },
+};
+
+/// docs/modules/dashboard.md "Ekran": her rolün ana sayfa kısayolları.
+Map<Rol, List<String>> kisayollar() => {
+  for (final satir in _satirlar('docs/modules/dashboard.md'))
+    if (satir.length == 3)
+      for (final rol in Rol.values)
+        if (satir.first == rol.ad) rol: satir.last.split(', '),
+};
+
+/// docs/modules/reporting.md "Kaydedilen işlemler": işlem kodları.
+Set<String> islemKodlari() => {
+  for (final satir in _satirlar('docs/modules/reporting.md'))
+    if (satir.length == 2)
+      for (final kod in RegExp('`([a-z_]+[.][a-z_]+)`').allMatches(satir.first))
+        kod[1]!,
+};
+
 /// Markdown tablo satırlarının hücreleri.
 Iterable<List<String>> _satirlar(String dosya) sync* {
   for (final satir in File(dosya).readAsLinesSync()) {

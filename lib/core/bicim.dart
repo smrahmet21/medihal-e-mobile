@@ -43,6 +43,18 @@ String tarihYaz(DateTime tarih) => DateFormat('d MMMM y', _dil).format(tarih);
 String zamanYaz(DateTime zaman) =>
     DateFormat('d MMMM y HH:mm', _dil).format(zaman);
 
+/// `14:30`.
+String saatYaz(DateTime zaman) => DateFormat('HH:mm', _dil).format(zaman);
+
+/// `Oca 2027`.
+String ayYaz(DateTime ay) => DateFormat('MMM y', _dil).format(ay);
+
+/// `2,5`.
+String ondalikYaz(double sayi) => NumberFormat('0.0', _dil).format(sayi);
+
+/// Veritabanına gönderilen gün: `2027-01-31`.
+String gunKodu(DateTime gun) => gun.toIso8601String().substring(0, 10);
+
 /// Aramada kullanılır. Veritabanındaki `ozel.kucult` ile aynı sonucu verir (G7).
 /// Dart'ın küçültmesi `İ` harfini iki karaktere böler, `I` harfini de `i` yapar.
 String turkceKucult(String metin) =>

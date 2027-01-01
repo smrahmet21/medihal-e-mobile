@@ -363,6 +363,7 @@ Aynı ürün türünün, son 12 ayda kapanmış ve iptal edilmemiş ihalelerinde
 | `0005_gorunumler.sql` | Görünümler, `ana_sayfa_ozeti`, `rapor_ozeti` |
 | `0006_sabit_veri.sql` | Roller, yetkiler, 81 il, 6 kategori, 18 ürün türü |
 | `0007_firma_gorunurlugu.sql` | Onaylanmamış ve askıdaki firmaların gizlenmesi |
+| `0008_canli_bildirim.sql` | `bildirim` tablosunun Realtime yayınına eklenmesi |
 
 Uygulanmış bir dosya değiştirilmez, düzeltme yeni numaralı dosyayla yapılır.
 

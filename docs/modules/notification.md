@@ -38,7 +38,7 @@ Metinde fiyat, rakip firma adı ve teklif sayısı bulunmaz. İptal metni teklif
 
 - Yeniden eskiye sıralı. Okunmamış olan kalın ve noktalıdır. Türe göre simgesi vardır.
 - Dokununca okundu olur ve ilgili ihale açılır. Kazanan bildirimi firmayı ihale detayına götürür.
-- Yana kaydırınca silinir. Üstte Hepsini okundu yap.
+- Yana kaydırınca silinir, silinemezse yerine döner ve nedeni yazar. Ekran okuyucuda aynı işlem "Bildirimi sil" adıyla bulunur. Üstte Hepsini okundu yap.
 - Boş durum: "Henüz bildiriminiz yok."
 
 ### Zil
@@ -60,7 +60,11 @@ Sekme ekranlarının üst çubuğundadır. Okunmamış sayısını gösterir, 9'
 
 `bildirim` tablosu `supabase_realtime` yayınına eklenir. Realtime satır güvenliğine uyar, kullanıcı yalnızca kendi satırını alır.
 
-Akış oturum açılınca başlar, çıkışta kapanır. Uygulama arka plandan dönünce liste yeniden okunur, çünkü o arada gelen olaylar kaçmış olabilir.
+Akış oturum açılınca başlar, çıkışta kapanır. Uygulama arka plandan dönünce ve bağlantı yeniden kurulunca liste yeniden okunur, çünkü o arada gelen olaylar kaçmış olabilir.
+
+Kanalın açılması yetmez: Supabase tablo dinlemesini birkaç saniye sonra hazırlar, aradaki satırlar akıştan gelmez. Liste bu yüzden "dinleme hazır" olayı (`onSystemEvents`) gelince okunur.
+
+Bildirim gelince zil, liste ve ana sayfa yenilenir. Konusu olan ihalenin detayı veya soruları ekranda açıksa o da yenilenir. Bildirimler ekranı açık değilse altta kısa bir mesaj çıkar.
 
 ## Yetki
 
