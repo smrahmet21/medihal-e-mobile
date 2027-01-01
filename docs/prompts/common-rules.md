@@ -34,7 +34,7 @@ Flutter 3.50.4, Dart 3.14.4. Eski sürümün kodunu yazma:
 
 ## Adlandırma
 
-- Alan adları Türkçe ve Türkçe karaktersiz: `birimFiyatKurus`, `sonTarih`. Teknik ekler İngilizce: `IhaleRepository`, `ihaleListesiProvider`, `IhaleDetayScreen`.
+- Alan adları Türkçe ve Türkçe karaktersiz: `birimFiyatKurus`, `sonTarih`. Teknik ekler İngilizce: `IhaleRepository`, `ihalelerProvider`, `IhaleDetayScreen`.
 - Dosya adı `snake_case`: `ihale_detay_screen.dart`.
 - Yorum yalnızca kodun kendisinden anlaşılmayan nedeni açıklar.
 

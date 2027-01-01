@@ -36,13 +36,13 @@ flowchart TD
     F --> B
     E -- Yapay zekâ uymadı --> G[Hangi kurala uymadığını yazıp yeniden iste]
     G --> C
-    D -- Evet --> H[Günlüğe yaz ve commit at]
+    D -- Evet --> H[Günlüğe yaz, faz bitince commit at]
 ```
 
 1. Yeni bir sohbet aç. Claude Code ortak kuralları kendisi okur.
 2. Prompt dosyasındaki "Bağlam" bölümünü ve "Adım 1" kutusunu ver. Claude Code'da şunu yazmak yeter: `docs/prompts/bid.md dosyasını oku ve yalnızca Adım 1'i uygula.`
 3. Kabul ölçütlerini kendin kontrol et. Yapay zekânın "tamamlandı" demesi yeterli değildir.
-4. [prompt-log.md](prompt-log.md) dosyasına satır ekle ve commit at.
+4. [prompt-log.md](prompt-log.md) dosyasına satır ekle. Commit, fazın bütün adımları bitince atılır.
 5. Sonraki adıma geç.
 
 Elle küçük düzeltme yapılabilir. Aynı hata ikinci kez çıkarsa düzeltme koda değil, [common-rules.md](common-rules.md) dosyasına da yazılır.
@@ -68,14 +68,19 @@ Her modül prompt'u aynı düzendedir:
 | 10 | Test senaryoları |
 | 11 | Kod standartları |
 
-3. **Adımlar:** yapay zekâya verilecek metin ve o adımın kabul ölçütleri.
+3. **Adımlar:** yapay zekâya verilecek metin ve o adımın kabul ölçütleri. Prompt yeniden kullanılabilsin diye ölçütlerin kutuları boş bırakılır, sonuçları günlükte yazar.
 
 Aynı bilgi iki yerde tutulmaz. Kuralın metni `docs/02` dosyasında, ekranın ayrıntısı modül dokümanında durur, prompt bunlara numarayla başvurur.
 
 ## Commit mesajı
 
-Mesajda prompt'un adı ve adımı yazar, böylece hangi kodun hangi prompt'tan çıktığı geçmişten görülür:
+Her fazın sonunda bir commit atılır. Mesajda prompt'un adı ve adımı yazar, böylece hangi kodun hangi prompt'tan çıktığı geçmişten görülür:
 
 ```
-Kapali teklif formu eklendi [bid 1]
+Faz 6: Kapalı teklif, teklif aralığı ve kazanan seçimi
+
+[bid adım 1] Teklif Formu
+[price-range adım 1] Teklif aralığı kartı
+
+Testler: 791 yerel, 161 backend
 ```

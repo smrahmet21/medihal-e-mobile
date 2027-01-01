@@ -68,6 +68,7 @@ Bir katman yalnızca sağındakini çağırır. Böylece testte repository yerin
 docs/                    PDD dokümanları
   modules/               modül gereksinimleri
   prompts/               yapay zekâya verilen prompt'lar ve günlük
+  ekran-goruntuleri/     README'deki görüntüler
 lib/
   main.dart              başlangıç
   uygulama.dart          MaterialApp ve yönlendirici
@@ -127,8 +128,8 @@ Satır güvenliği, yetkisiz `update` ve `delete` için hata vermez, sıfır sat
 
 - `env/uygulama.json`: `SUPABASE_URL` ve `SUPABASE_PUBLISHABLE_KEY`. Uygulama `--dart-define-from-file` ile okur.
 - `env/yonetim.json`: uygulama projesinin adresi, secret anahtarı ve örnek hesapların şifresi. Yalnızca `tool/ornek_veri.dart` okur.
-- `env/test.json`: test projesinin adresi, iki anahtarı ve örnek hesapların şifresi. `test/backend/` okur.
-- Secret anahtar bütün güvenlik kurallarını atlar. Yalnızca `test/backend/` ve `tool/` kullanır, `lib/` içinde asla geçmez.
+- `env/test.json`: test projesinin adresi, iki anahtarı ve örnek hesapların şifresi. `test/backend/` ve `integration_test/` okur.
+- Secret anahtar bütün güvenlik kurallarını atlar. Yalnızca `test/backend/`, `integration_test/` ve `tool/` kullanır, `lib/` içinde asla geçmez.
 - Üç dosya da `.gitignore` içindedir. Repoda yalnızca içi boş `env/*.ornek.json` örnekleri bulunur.
 
 İki ayrı Supabase projesi kullanılır: biri uygulama, biri testler için. Ücretsiz plan iki etkin projeye izin verir.
