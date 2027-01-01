@@ -50,7 +50,8 @@ Yapay zekâya hangi aşamada ne verildiği, ne çıktığı ve neyin elle düzel
 | 42 | 01.01.2027 | 9 | [testing](testing.md) Adım 2 | Eksik testleri yazma | Zayıf ve eksik satırların hepsi tamamlandı. 6 kural test projesinde bilerek bozuldu, yeni testlerin 6'sı da kaldı, kurallar geri alınınca geçti. Üç eski testin test projesinde işlem kaydı bıraktığı fark edildi, temizlikleri düzeltildi | `d53da67` |
 | 43 | 01.01.2027 | 9 | [testing](testing.md) Adım 3 | Uçtan uca üç akış | Üç akış art arda iki kez geçti. İlk çalıştırmada kalmalarının nedeni testti: biri açık ihalede olmayan düğmeyi arıyor, biri sayfa geçişi bitmeden geri basıyordu. Denetçi akışı, ekran hata gösterse de geçebiliyordu, hata kutusu da aranır oldu. Uygulama 3 yerden bilerek bozuldu, üç akış da kaldı. Öğrenilenler prompt'a yazıldı | `d53da67` |
 | 44 | 02.01.2027 | 9 | [testing](testing.md) Adım 4 | Ekran ve APK kontrolü | 30 ekran emülatörde dört rolle, gerçek veriyle ve üç boyutta açıldı, sonra uçak modunda denendi. Taşma, sonsuz yükleniyor ve İngilizce mesaj çıkmadı. Bir hata bulundu: açık form gönderilirken internet kesilince "Bağlantı kurulamadı" yerine "Bir sorun oluştu" yazıyordu. Kopan bağlantıyı üreten test yazıldı, kaldı, düzeltince geçti. Release APK internete bağlandı. Gizli anahtar ve örnek şifre APK içinde değerleriyle arandı, yok. `lib/` aramalarında sorunlu sonuç yok | `d53da67` |
-| 45 | 02.01.2027 | 10 | Serbest prompt, aşağıda | README, ekran görüntüleri ve dokümanların son denetimi | README kurulum adımları ve 12 görüntüyle yazıldı, görüntüler release APK'dan alındı. Dokümandaki tablo ve sütunlar gerçek veritabanıyla, ekran metinleri ve sınıf adları kodla karşılaştırıldı. 4 küçük fark düzeltildi: secret anahtarı uçtan uca testlerin de kullandığı yazmıyordu, commit mesajı örneği kullanılandan farklıydı, kurallardaki örnek sağlayıcı adı kodda yoktu, kabul kutularının neden boş olduğu belirsizdi | Commit sonrası yazılacak |
+| 45 | 02.01.2027 | 10 | Serbest prompt, aşağıda | README, ekran görüntüleri ve dokümanların son denetimi | README kurulum adımları ve 12 görüntüyle yazıldı, görüntüler release APK'dan alındı. Dokümandaki tablo ve sütunlar gerçek veritabanıyla, ekran metinleri ve sınıf adları kodla karşılaştırıldı. 4 küçük fark düzeltildi: secret anahtarı uçtan uca testlerin de kullandığı yazmıyordu, commit mesajı örneği kullanılandan farklıydı, kurallardaki örnek sağlayıcı adı kodda yoktu, kabul kutularının neden boş olduğu belirsizdi | `e3f75a1` |
+| 46 | 02.01.2027 | 10 | Serbest prompt, aşağıda | Uygulama simgesi ve yeni APK | Flutter'ın varsayılan simgesi yerine giriş ekranındaki sağlık çantası çizildi, yeni paket eklenmedi. İlk akla gelen beyaz üstüne kırmızı artı Kızılhaç amblemine benzediği için kullanılmadı, neden docs/05'e yazıldı. Emülatörde uygulama listesinde ve açılışta görüldü. APK içindeki gizli anahtar aramasının ilk sonucu geçersizdi: dosyalar açılmamıştı, içinde olması gereken anahtar da bulunamayınca anlaşıldı. Düzgün açılıp yeniden arandı, gizli değer yok | Commit sonrası yazılacak |
 
 ## Tam metinler
 
@@ -102,3 +103,7 @@ Zayıf veya eksik bulunan satırlar ve Adım 2'den sonraki durumları:
 > Evet gönder, sonra Faz 10'a başla.
 
 Faz 10 kod üretmediği için prompt dosyası yoktur. Kapsamı plandaki "Teslim" listesinden alındı: README, ekran görüntüleri, dokümanların uygulamayla karşılaştırılması ve APK'nın yayımlanmaya hazırlanması.
+
+### 46. Uygulama simgesi
+
+> Evet gönder, sonra simgeyi yap ve yeni APK üret.

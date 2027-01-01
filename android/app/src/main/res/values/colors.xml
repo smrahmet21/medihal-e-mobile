@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- docs/05 "Renkler" tablosundaki koyu renk -->
+    <color name="simge_zemini">#0B4A4F</color>
+</resources>

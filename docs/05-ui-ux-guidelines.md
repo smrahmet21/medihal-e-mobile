@@ -93,6 +93,10 @@ Web sürümüyle aynıdır. `core/tema.dart` içinde tanımlanır, ekranda doğr
 
 Durum yalnızca renkle değil, yazıyla da belirtilir. Uygulama açık temalıdır, koyu tema yoktur.
 
+## Uygulama simgesi
+
+Giriş ekranındaki sağlık çantası: "koyu" renkte zemin üstünde beyaz. Artı işareti zemin rengindedir. Beyaz üstüne kırmızı artı kullanılmaz, Kızılhaç amblemine benzer ve o amblem korumalıdır. Dosyaları `android/app/src/main/res/` içindedir: Android 8 ve üstü için çizim, eskileri için PNG.
+
 ## Ortak parçalar (`lib/widgets/`)
 
 | Parça | Görevi |
