@@ -346,7 +346,7 @@ Aynı ürün türünün, son 12 ayda kapanmış ve iptal edilmemiş ihalelerinde
 İkisi de `with (security_invoker = true)` ile oluşturulur. Bu yazılmazsa görünüm satır güvenliğini atlar ve bütün teklifler herkese açılır.
 
 - **`ihale_ozeti`**: `ihale` ile kurum adı, şehrin kimliği ve adı, kategori adı ve rengi, ürün adı, birim, görsel, `durum`, `kalan_gun`, `takipte` ve `arama_metni` (başlık, kurum, ürün, açıklama; `ozel.kucult` uygulanmış).
-- **`teklif_ozeti`**: `teklif` ile ihale başlığı ve durumu, kurum adı, miktar, birim, firma adı, ürün adı ve `toplam_kurus` (miktar × birim fiyat).
+- **`teklif_ozeti`**: `teklif` ile ihale başlığı, durumu ve son tarihi, kurum adı, miktar, birim, firma adı, ürün adı ve `toplam_kurus` (miktar × birim fiyat).
 
 ## Dosyalar
 
@@ -378,9 +378,9 @@ Uygulanmış bir dosya değiştirilmez, düzeltme yeni numaralı dosyayla yapıl
 
 `tool/ornek_veri.dart`, secret anahtarla çalışır ve şunları oluşturur:
 
-- 7 onaylı hesap: 1 yönetici, 1 denetçi, 2 kurum, 3 firma. Şifreleri `env/yonetim.json` veya `env/test.json` dosyasından okur, koda yazılmaz.
+- 7 onaylı hesap: `yonetici`, `denetci`, `kurum1`, `kurum2`, `firma1`, `firma2`, `firma3`. E-postaları `firma1@ornek.test` biçimindedir. Şifreleri `env/yonetim.json` veya `env/test.json` dosyasından okur, koda yazılmaz.
 - Üç firmaya web sürümündeki 7 ürün.
 - Cerrahi eldiven ve Tansiyon aleti için ikişer kapanmış ihale. Her birine üç firma teklif vermiştir, böylece teklif aralığı ilk günden görünür.
-- Bir yakında, iki açık, bir kapanmış ama kazananı seçilmemiş ihale.
+- Bir yakında, iki açık, bir kapanmış ama kazananı seçilmemiş ihale. Sonuncusuna da üç firma teklif vermiştir ve dört şartı vardır, böylece karşılaştırma ve kazanan seçimi denenebilir.
 
 Cerrahi eldiven için geçmiş fiyatlar 42, 48, 55, 50, 45, 60 TL'dir. 5.000 çiftlik ihalede beklenen aralık: 225.000, 240.000, 275.000 TL.

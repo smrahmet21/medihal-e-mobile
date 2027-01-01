@@ -37,7 +37,7 @@ Yapay zekâ araçları eski sürümlerin koduyla eğitildiği için bu dördün�
 3. `supabase_flutter` 2'de `order()` varsayılan olarak büyükten küçüğe sıralar. `ascending:` her zaman açıkça yazılır.
 4. Riverpod 3 hata veren sağlayıcıyı kendiliğinden yeniden dener. `ProviderScope(retry: (sayi, hata) => null)` ile kapatılır, yoksa yetki hatası defalarca tekrarlanır.
 
-Supabase tarafında: Mayıs 2026'dan sonra açılan projelerde yeni tablo API'ye kendiliğinden açılmaz. Her tablo için `grant` yazılır, yazılmazsa `42501 permission denied` hatası gelir.
+Supabase tarafında: yeni tablonun API'ye kendiliğinden açılıp açılmadığı projenin ayarına bağlıdır. Bu projelerde açılıyordu: `anon` dahil bütün rollere bütün izinler veriliyordu. Bu yüzden `0003_guvenlik.sql` önce izinleri ve bu varsayılanı geri alır, sonra her tablo için gerekeni `grant` ile verir. Yeni tabloda `grant` yazılmazsa `42501 permission denied` hatası gelir.
 
 ## Katmanlar
 

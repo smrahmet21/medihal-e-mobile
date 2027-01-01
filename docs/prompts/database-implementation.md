@@ -8,7 +8,7 @@
 | Karşılanan kurallar | G1-G5, G8-G26'nın veritabanı tarafı |
 | Üretilen | `supabase/migrations/0001` - `0006`, `tool/ornek_veri.dart`, `test/backend/ortak.dart` ve ilk backend testleri |
 
-Dosyalar Supabase panelindeki SQL Editor'de sırayla çalıştırılır, önce test projesinde, sonra uygulama projesinde. Her adım ayrı sohbette verilebilir.
+Dosyalar sırayla çalıştırılır, önce test projesinde, sonra uygulama projesinde. Panelin SQL Editor'ü veya Supabase MCP sunucusu kullanılabilir. Bir dosyanın başarılı olduğu görülmeden sonraki çalıştırılmaz: 0003 atlanırsa 0004-0006 yine hatasız çalışır ama bütün tablolar herkese açık kalır. Her adım ayrı sohbette verilebilir.
 
 ## Bağlam
 
@@ -63,7 +63,7 @@ docs/04 "Yardımcı fonksiyonlar" ile docs/06 dosyasının tamamını oku.
 0002_yardimcilar.sql ve 0003_guvenlik.sql dosyalarını yaz.
 
 0002_yardimcilar.sql
-- ozel şemasını ve tablodaki 8 fonksiyonu oluştur.
+- ozel şemasını ve tablodaki 9 fonksiyonu oluştur.
 - bugun(): (now() at time zone 'Europe/Istanbul')::date.
 - yetkim_var, kurumum, firmam: hesap onaylı değilse false veya null döner (G20).
 - teklif_inceleyebilir: teklif.incele yetkisi VE durum kapali VE (rol denetci VEYA ihale kurumunun
@@ -74,8 +74,8 @@ docs/04 "Yardımcı fonksiyonlar" ile docs/06 dosyasının tamamını oku.
 
 0003_guvenlik.sql
 - 20 tablonun hepsinde satır güvenliğini aç.
-- Önce anon ve authenticated rollerindeki bütün tablo izinlerini geri al, sonra docs/06'daki
-  tabloda yazanları ver. Sütun izinlerini aynen uygula: profil (ad_soyad, telefon),
+- Önce anon ve authenticated rollerindeki bütün tablo izinlerini ve yeni tablolara verilen varsayılan
+  izinleri (alter default privileges) geri al, sonra docs/06'daki tabloda yazanları ver. Sütun izinlerini aynen uygula: profil (ad_soyad, telefon),
   kurum (sehir_id, adres, tanitim), firma (sehir_id, tanitim), bildirim (okundu).
 - anon yalnızca sehir okur.
 - service_role için bütün tablolarda select, insert, update, delete ver.
@@ -93,7 +93,7 @@ Tablo tablo hangi izin ve kuralların yazıldığını docs/06 ile karşılaşt�
 
 Kabul ölçütleri:
 
-- [ ] Panelde Security Advisor, satır güvenliği kapalı tablo uyarısı vermiyor.
+- [ ] Panelde Security Advisor, satır güvenliği kapalı tablo uyarısı vermiyor. Beklenen iki not: `ihale_sorusu` tablosunda kural yok (G24) ve işlem fonksiyonlarını giriş yapmış kullanıcı çağırabiliyor (tasarım böyle).
 - [ ] `teklif`, `ihale_sonucu`, `islem_kaydi` için `authenticated` rolünde yalnızca `select` var.
 - [ ] `ihale_sorusu` için hiç izin yok.
 
@@ -195,3 +195,4 @@ Kabul ölçütleri:
 - [ ] Bütün backend testleri geçiyor.
 - [ ] Bozma denemesi: test projesinde `teklif_oku` kuralı `using (true)` yapılınca gizlilik testleri kalıyor, geri alınınca geçiyor.
 - [ ] Örnek veri uygulama projesine de yüklendi. Cerrahi eldiven için aralık 45, 48 ve 55 TL.
+- [ ] İki projenin izinleri, kuralları ve fonksiyonları karşılaştırıldı, aynı çıktı.

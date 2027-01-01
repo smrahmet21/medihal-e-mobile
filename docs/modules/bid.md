@@ -14,7 +14,7 @@ Tablolar: `teklif`, `teklif_sart_yaniti`, `ihale_sonucu`. Okuma `teklif_ozeti` g
 
 | Model | Alanlar |
 |---|---|
-| `Teklif` | id, ihaleId, ihaleBasligi, ihaleDurumu, kurumAdi, firmaId, firmaAdi, urunId, urunAdi, birimFiyatKurus, miktar, birim, toplamKurus, teslimGunu, aciklama, sonuc, verildi, guncellendi |
+| `Teklif` | id, ihaleId, ihaleBasligi, ihaleDurumu, sonTarih, kurumAdi, firmaId, firmaAdi, urunId, urunAdi, birimFiyatKurus, miktar, birim, toplamKurus, teslimGunu, aciklama, sonuc, verildi, guncellendi |
 | `SartYaniti` | sartId, sartMetni, karsiliyor, aciklama |
 | `TeklifSonucu` | enum: bekliyor "Sonuç bekleniyor", kazandi "Kazandı", kaybetti "Kazanamadı" |
 | `IhaleSonucu` | ihaleId, teklifId, gerekce, secildi |
