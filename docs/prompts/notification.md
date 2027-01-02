@@ -24,6 +24,31 @@
 
 ## Adım 1: Liste ve zil
 
+**Bitince:** Kullanıcı bildirimlerini okur, okundu yapar ve siler. Zil okunmamış sayısını gösterir.
+
+### Çıktılar
+
+| Dosya | Durum | İçindekiler |
+|---|---|---|
+| `lib/models/bildirim.dart` | Yeni | `Bildirim`, `BildirimTuru`. Bilinmeyen tür listeyi bozmaz |
+| `lib/repositories/bildirim_repository.dart` | Yeni | `bildirimler`, `okunmamisSayisi`, `okunduYap`, `hepsiniOkunduYap`, `sil` |
+| `lib/providers/bildirim_provider.dart` | Yeni | `bildirimlerProvider`, `okunmamisBildirimProvider` |
+| `lib/screens/bildirim/bildirimler_screen.dart` | Yeni | E10 |
+| `lib/widgets/uygulama_iskeleti.dart` | Genişler | Zildeki gerçek sayı, 9'dan çoksa "9+" |
+| `lib/core/router.dart` | Genişler | E10 |
+| `test/birim/modeller_test.dart` | Genişler | `Bildirim.fromJson`, bilinmeyen tür |
+| `test/widget/bildirim_test.dart` | Yeni | Liste, okundu, silme, zil |
+
+### İş sırası
+
+1. Model. Tür adı tanınmazsa genel türe düşer.
+2. Repository. Sayı, satırlar indirilmeden istenir.
+3. Liste sağlayıcısı, ortak `SayfaliNotifier` üstüne.
+4. Ekran: okunmamış görünümü, dokunma, kaydırarak silme, menüdeki aynı işlem.
+5. Zil.
+
+### Verilecek prompt
+
 ```text
 docs/modules/notification.md dosyasını oku. Modeli, repository'yi, sağlayıcıları, E10 ekranını ve zilin
 sayısını yaz.
@@ -36,12 +61,57 @@ sayısını yaz.
 TEST: üç durum, okunmamış görünümü, 9+ gösterimi, hepsini okundu yapma.
 ```
 
-Kabul ölçütleri:
+### Kontrol
+
+```
+flutter test test/birim/modeller_test.dart test/widget/bildirim_test.dart
+```
+
+Emülatörde `firma1` ile bir bildirime dokunulur: ihale hemen açılır, geri dönünce bildirim okunmuş ve zildeki sayı bir azalmıştır. Uçak modunda silinen bildirim yerine döner.
+
+### Kabul ölçütleri
 
 - [ ] Yeni ihale bildirimi doğru ihaleyi açıyor.
 - [ ] Zildeki sayı okundukça azalıyor.
 
 ## Adım 2: Canlı akış
+
+**Bitince:** Uygulama açıkken bildirim kendiliğinden gelir ve zil artar.
+
+### Çıktılar
+
+| Dosya | Durum | İçindekiler |
+|---|---|---|
+| `supabase/migrations/0008_canli_bildirim.sql` | Yeni | `bildirim` tablosunu canlı yayına ekleyen tek satır |
+| `lib/services/bildirim_akisi_service.dart` | Yeni | `eklenenler(...)`: kendine ait yeni satırların akışı |
+| `lib/repositories/bildirim_repository.dart` | Genişler | `yeniler(profilId)`: akıştaki satırı modele çevirir |
+| `lib/providers/bildirim_provider.dart` | Genişler | `sonBildirimProvider`: oturumla başlar, çıkışta kapanır |
+| `lib/uygulama.dart` | Genişler | Hangi ekranda olunursa olunsun altta kısa mesaj |
+| `test/widget/bildirim_test.dart` | Genişler | Akış gelince zil, liste ve açık ekran |
+| `test/backend/bildirim_test.dart` | Yeni | Kime ne gider, canlı akış, başkasının bildirimi |
+
+```mermaid
+sequenceDiagram
+    participant K as Kurum
+    participant V as Veritabanı
+    participant R as Realtime
+    participant F as Firmanın uygulaması
+    K->>V: ihale_kaydet
+    V->>V: İlgili firmalara bildirim satırı
+    V->>R: Yeni satır
+    R->>F: Yalnızca kendi satırı
+    F->>F: Zil artar, liste yenilenir, kısa mesaj çıkar
+```
+
+### İş sırası
+
+1. SQL dosyası, önce test projesinde.
+2. Akış servisi. Kanal açıldıktan sonra dinlemenin hazır olduğunu bildiren olay beklenir, o anda liste bir kez daha okunur.
+3. Sağlayıcı: kullanıcı değişince eski kanal kapanır.
+4. Altta çıkan kısa mesaj.
+5. Backend testi, iki firmayla.
+
+### Verilecek prompt
 
 ```text
 docs/modules/notification.md "Backend" bölümünü oku.
@@ -56,7 +126,20 @@ TEST: test/backend/bildirim_test.dart: modül dokümanındaki senaryolar. Realti
 diğer firmaya giden bildirimin gelmediğini de doğrula.
 ```
 
-Kabul ölçütleri:
+### Kontrol
+
+```
+flutter test test/widget/bildirim_test.dart
+flutter test test/backend/bildirim_test.dart --dart-define-from-file=env/test.json --concurrency=1
+```
+
+Yayının açık olduğu SQL Editor'de görülür:
+
+```
+select tablename from pg_publication_tables where pubname = 'supabase_realtime';
+```
+
+### Kabul ölçütleri
 
 - [ ] İki cihazda (veya emülatör ve telefon) kurum ihale açınca firmanın zili kendiliğinden artıyor.
 - [ ] Çıkış yapıp başka hesapla girince önceki hesabın bildirimi gelmiyor.

@@ -24,6 +24,45 @@
 
 ## Adım 1: Profil ve düzenleme
 
+**Bitince:** Kullanıcı bilgilerini görür ve değiştirebildiklerini düzenler. Kilitli alanlar yalnızca okunur.
+
+### Çıktılar
+
+| Dosya | Durum | İçindekiler |
+|---|---|---|
+| `lib/models/kurum.dart` | Yeni | `Kurum` |
+| `lib/models/profil.dart` | Genişler | `ProfilAyrintisi`: profil ve varsa kurumu ya da firması |
+| `lib/repositories/profil_repository.dart` | Genişler | `ayrintilar`, `profilKaydet`, `kurumKaydet`, `firmaKaydet` |
+| `lib/providers/profil_provider.dart` | Yeni | `profilimProvider`: okuma ve kaydetme |
+| `lib/core/dogrulama.dart` | Genişler | `adres`, `tanitim` |
+| `lib/core/hatalar.dart` | Genişler | "Adres en çok 300 karakter olabilir." gibi üst sınır mesajları |
+| `lib/widgets/sehir_alani.dart` | Yeni | 81 ilden seçim. Kayıt formu da bunu kullanır |
+| `lib/screens/giris/kayit_screen.dart` | Genişler | Kendi şehir listesi yerine ortak parçayı kullanır |
+| `lib/screens/profil/profil_screen.dart` | Yeni | E11 |
+| `lib/screens/profil/profil_duzenle_screen.dart` | Yeni | E12 |
+| `lib/core/router.dart` | Genişler | E11 ve E12 |
+| `test/widget/profil_test.dart` | Yeni | Dört rolde görünen alanlar ve menü |
+| `test/backend/profil_test.dart` | Yeni | Kendi bilgisi değişir, kilitli alan ve başkasının bilgisi değişmez |
+
+Değişen ve kilitli alanlar:
+
+| Alan | Kurum | Firma | Denetçi, yönetici |
+|---|---|---|---|
+| Ad soyad, telefon | Değişir | Değişir | Değişir |
+| Şehir, tanıtım | Değişir | Değişir | Yok |
+| Adres | Değişir | Yok | Yok |
+| Kuruluş adı, vergi numarası | Kilitli | Kilitli | Yok |
+| E-posta, rol | Kilitli | Kilitli | Kilitli |
+
+### İş sırası
+
+1. Model ve okuma sorgusu.
+2. Kaydetme. İki tablo ayrı güncellenir, ikincisi kaydedilemezse hatada hangisi olduğu yazar.
+3. Profil ekranı ve role göre menü.
+4. Düzenleme formu.
+
+### Verilecek prompt
+
 ```text
 docs/modules/profile-settings.md dosyasını oku. E11 ve E12'yi yaz.
 
@@ -38,12 +77,48 @@ TESTLER
   başkasının profilini değiştiremez.
 ```
 
-Kabul ölçütleri:
+### Kontrol
+
+```
+flutter test test/widget/profil_test.dart
+flutter test test/backend/profil_test.dart --dart-define-from-file=env/test.json --concurrency=1
+```
+
+Dört rolün örnek hesabıyla Profil sekmesi açılır, görünen alanlar yukarıdaki tabloyla karşılaştırılır.
+
+### Kabul ölçütleri
 
 - [ ] Kurum, firma ve denetçi kendine uygun formu görüyor.
 - [ ] Yetki testleri geçiyor.
 
 ## Adım 2: Ayarlar ve şifre
+
+**Bitince:** Kullanıcı bildirimlerini seçer, şifresini değiştirir ve çıkış yapar.
+
+### Çıktılar
+
+| Dosya | Durum | İçindekiler |
+|---|---|---|
+| `lib/models/bildirim_tercihi.dart` | Yeni | `BildirimTercihi`, `TercihTuru` |
+| `lib/repositories/profil_repository.dart` | Genişler | `tercih`, `tercihKaydet` |
+| `lib/providers/profil_provider.dart` | Genişler | `bildirimTercihiProvider` |
+| `lib/services/auth_service.dart` | Genişler | `sifreDegistir` |
+| `lib/core/ortam.dart` | Genişler | `surum` |
+| `lib/screens/profil/ayarlar_screen.dart` | Yeni | E13 |
+| `lib/screens/profil/sifre_degistir_screen.dart` | Yeni | E14 |
+| `lib/core/router.dart` | Genişler | E13 ve E14 |
+| `lib/screens/gecici_screen.dart` | Genişler | Çıkış düğmesi kaldırılır, yeri artık Ayarlar |
+| `test/widget/profil_test.dart` | Genişler | Tercih, çıkış onayı ve şifre formu |
+| `test/backend/profil_test.dart` | Genişler | Şifrenin gerçekten değişmesi |
+
+### İş sırası
+
+1. Tercih modeli, okuma ve kaydetme.
+2. Ayarlar ekranı. Düğme önce değişir, kaydedilemezse geri döner.
+3. Şifre değiştirme servisi ve formu.
+4. Çıkış düğmesi. Onay ister, internet yokken de çalışır.
+
+### Verilecek prompt
 
 ```text
 docs/modules/profile-settings.md dosyasındaki E13 ve E14 bölümlerini,
@@ -61,7 +136,17 @@ TESTLER
 - test/backend/profil_test.dart içine: yanlış şifreyle değişmez, değişince eskisiyle girilemez.
 ```
 
-Kabul ölçütleri:
+### Kontrol
+
+```
+flutter test test/widget/profil_test.dart
+flutter test test/backend/profil_test.dart --dart-define-from-file=env/test.json --concurrency=1
+flutter run --dart-define-from-file=env/uygulama.json --dart-define=SURUM=1.0.0
+```
+
+Son komutla açılan uygulamada Ayarlar ekranı "1.0.0" yazar, `SURUM` verilmezse "geliştirme" yazar. Uçak modunda tercih değiştirilince düğme eski yerine dönmelidir.
+
+### Kabul ölçütleri
 
 - [ ] Şifre değişince eski şifreyle girilemiyor.
 - [ ] Çıkıştan sonra başka rolle girince önceki kullanıcının hiçbir verisi görünmüyor.

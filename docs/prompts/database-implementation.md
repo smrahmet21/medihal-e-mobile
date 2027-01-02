@@ -26,6 +26,34 @@ Dosyalar sırayla çalıştırılır, önce test projesinde, sonra uygulama proj
 
 ## Adım 1: Tablolar
 
+**Bitince:** Veritabanında bütün tablolar vardır ve bozuk veri kabul etmez. Henüz kimseye izin verilmemiştir.
+
+### Çıktılar
+
+| Dosya | Durum | İçindekiler |
+|---|---|---|
+| `supabase/migrations/0001_tablolar.sql` | Yeni | 20 tablo, adlandırılmış kısıtlar, 11 dizin, tablo açıklamaları |
+
+Tablolar yabancı anahtar sırasına göre oluşturulur:
+
+| Sıra | Tablolar | Neden burada? |
+|---|---|---|
+| 1 | `rol`, `yetki`, `rol_yetki`, `profil` | Hesabın rolü ve yetkisi her şeyden önce gelir. `profil`, Supabase'in `auth.users` tablosuna bağlıdır |
+| 2 | `sehir`, `kurum`, `firma` | Kuruluşlar profile ve şehre bağlı |
+| 3 | `kategori`, `urun_turu`, `urun` | Ürün, firmaya ve kategoriye bağlı |
+| 4 | `ihale`, `ihale_sarti`, `ihale_sorusu`, `favori_ihale` | İhale, kuruma ve ürün türüne bağlı |
+| 5 | `teklif`, `teklif_sart_yaniti`, `ihale_sonucu` | Teklif, ihaleye, firmaya ve ürüne bağlı |
+| 6 | `bildirim`, `bildirim_tercihi`, `islem_kaydi` | Olayları yazar, en son gelir |
+
+### İş sırası
+
+1. Tabloları yukarıdaki sırayla yaz, her tabloda önce sütunlar, sonra kısıtlar.
+2. Kısıt adlarını `<tablo>_<alan>_<anlam>` biçiminde ver. Faz 3'te `hatalar.dart` Türkçe mesajı bu addan bulur.
+3. Dizinleri ekle: süzülen ve yabancı anahtar olan sütunlar.
+4. Dosyayı boş test projesinde çalıştır, sonra bozuk kayıtlarla dene.
+
+### Verilecek prompt
+
 ```text
 docs/04-database-design.md dosyasını baştan sona oku. supabase/migrations/0001_tablolar.sql dosyasını yaz.
 
@@ -50,13 +78,51 @@ BİTİNCE
 Tablo sayısını ve dokümanla farkın olup olmadığını yaz.
 ```
 
-Kabul ölçütleri:
+### Kontrol
+
+SQL Editor'de:
+
+```
+select count(*) from information_schema.tables
+where table_schema = 'public' and table_type = 'BASE TABLE';
+```
+
+Beklenen sonuç 20. Ardından 1999 tarihli ve 0 miktarlı iki ihale eklemeyi dene. İkisi de kısıtın adıyla reddedilmelidir.
+
+### Kabul ölçütleri
 
 - [ ] Dosya boş projede hatasız çalışıyor.
 - [ ] Table Editor'de 20 tablo var.
 - [ ] Elle eklenen 1999 tarihli ve 0 miktarlı ihale reddediliyor.
 
 ## Adım 2: Yardımcılar ve güvenlik
+
+**Bitince:** Her tablo kilitlidir ve yalnızca `docs/06` tablosunda yazan kadarı açıktır.
+
+### Çıktılar
+
+| Dosya | Durum | İçindekiler |
+|---|---|---|
+| `supabase/migrations/0002_yardimcilar.sql` | Yeni | `ozel` şeması ve 9 fonksiyon: `bugun`, `yetkim_var`, `kurumum`, `firmam`, `ihale_durumu`, `teklif_inceleyebilir`, `kucult`, `kayit_yaz`, `bildir` |
+| `supabase/migrations/0003_guvenlik.sql` | Yeni | İzinlerin geri alınması, 20 tabloda satır güvenliği, tablo ve sütun izinleri, 35 satır kuralı |
+
+Üç kilit birlikte çalışır:
+
+| Kilit | Sorusu | Örnek |
+|---|---|---|
+| İzin (`grant`) | Bu rol bu tabloya hiç dokunabilir mi? | `teklif` tablosunda yalnızca okuma var, yazma fonksiyonla |
+| Sütun izni | Hangi sütunu değiştirebilir? | `profil` tablosunda ad ve telefon değişir, rol değişmez |
+| Satır kuralı (`policy`) | Hangi satırları görür? | Firma yalnızca kendi teklifini görür |
+
+### İş sırası
+
+1. `ozel` şemasını ve fonksiyonları yaz. Satır kuralları bunları çağıracağı için önce gelir.
+2. Var olan izinleri ve yeni tablolara verilen varsayılan izinleri geri al.
+3. Satır güvenliğini 20 tabloda aç. Kural yazılmamış tablo bu anda kimseye satır vermez.
+4. İzinleri, sonra kuralları tablo tablo ver.
+5. En kritik kuralı en son yeniden oku: `teklif_oku`. Firma kendi teklifini, `ozel.teklif_inceleyebilir` izin verirse kurum ve denetçi görür.
+
+### Verilecek prompt
 
 ```text
 docs/04 "Yardımcı fonksiyonlar" ile docs/06 dosyasının tamamını oku.
@@ -91,13 +157,69 @@ BİTİNCE
 Tablo tablo hangi izin ve kuralların yazıldığını docs/06 ile karşılaştıran bir tablo ver.
 ```
 
-Kabul ölçütleri:
+### Kontrol
+
+SQL Editor'de, üç sorgu da boş dönmelidir:
+
+```
+-- satır güvenliği kapalı tablo
+select relname from pg_class
+where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity;
+
+-- giriş yapmamış kullanıcının şehir dışında okuyabildiği tablo
+select table_name from information_schema.role_table_grants
+where grantee = 'anon' and table_schema = 'public' and table_name <> 'sehir';
+
+-- teklif, sonuç ve kayıt tablolarına doğrudan yazma izni
+select table_name, privilege_type from information_schema.role_table_grants
+where grantee = 'authenticated' and privilege_type <> 'SELECT'
+  and table_name in ('teklif', 'ihale_sonucu', 'islem_kaydi');
+```
+
+### Kabul ölçütleri
 
 - [ ] Panelde Security Advisor, satır güvenliği kapalı tablo uyarısı vermiyor. Beklenen iki not: `ihale_sorusu` tablosunda kural yok (G24) ve işlem fonksiyonlarını giriş yapmış kullanıcı çağırabiliyor (tasarım böyle).
 - [ ] `teklif`, `ihale_sonucu`, `islem_kaydi` için `authenticated` rolünde yalnızca `select` var.
 - [ ] `ihale_sorusu` için hiç izin yok.
 
 ## Adım 3: İşlem fonksiyonları ve tetikleyiciler
+
+**Bitince:** Kurallı bütün işlemler veritabanında çalışır. Uygulama değiştirilse bile G1-G26 bozulamaz.
+
+### Çıktılar
+
+| Dosya | Durum | İçindekiler |
+|---|---|---|
+| `supabase/migrations/0004_islemler.sql` | Yeni | 13 işlem fonksiyonu, 5 tetikleyici fonksiyonu ve 6 tetikleyici |
+
+| Grup | Fonksiyonlar | Kullanan modül |
+|---|---|---|
+| İhale | `ihale_kaydet`, `ihale_iptal` | [tender](tender.md) |
+| Teklif | `teklif_ver`, `teklif_geri_cek`, `teklif_sayisi`, `teklif_araligi`, `kazanan_sec` | [bid](bid.md), [price-range](price-range.md) |
+| Soru | `soru_sor`, `soru_yanitla`, `ihale_sorulari` | [tender-questions](tender-questions.md) |
+| Hesap ve rol | `hesap_durumu_degistir`, `rol_degistir`, `rol_yetkisi_degistir` | [user-management](user-management.md), [role-management](role-management.md) |
+
+| Tetikleyici | Çalıştığı an |
+|---|---|
+| `yeni_hesap` | Kayıt olunca `profil` ve kuruluş satırını açar |
+| `yeni_ihale_bildir` | İhale açılınca ilgili firmalara bildirim yazar |
+| `ihale_kaydi`, `kategori_kaydi`, `urun_turu_kaydi` | Değişiklikleri işlem kaydına yazar |
+| `urun_kategorisi_kilitli` | Teklifte kullanılan ürünün kategorisini değiştirmez |
+
+### İş sırası
+
+Her fonksiyon aynı kalıpla yazılır:
+
+1. Yetki ve sahiplik kontrolü. Geçmezse `42501`.
+2. Satırı kilitleyerek oku, durumunu kontrol et.
+3. Alan sınırlarını kontrol et. Geçmezse `P0001`, Türkçe mesaj ve kural numarası.
+4. Yaz.
+5. Bildirim ve işlem kaydı. Metinde fiyat ve rakip adı yok.
+6. `execute` iznini `public` ve `anon` rollerinden al, `authenticated` rolüne ver.
+
+Önce `ihale_kaydet`, sonra ona bağlı olan `teklif_ver` ve `kazanan_sec` yazılır. Tetikleyiciler en sona kalır.
+
+### Verilecek prompt
 
 ```text
 docs/02 iş kurallarını, docs/04 "İşlem fonksiyonları" ve "Tetikleyiciler" bölümlerini,
@@ -127,13 +249,44 @@ BİTİNCE
 Her fonksiyon için: hangi yetkiye, hangi sahipliğe ve hangi kurallara baktığını tablo olarak yaz.
 ```
 
-Kabul ölçütleri:
+### Kontrol
+
+```
+select proname from pg_proc
+where pronamespace = 'public'::regnamespace order by proname;
+
+select proname from pg_proc
+where pronamespace in ('public'::regnamespace, 'ozel'::regnamespace)
+  and prosecdef and proconfig is null;
+```
+
+İlk sorgu 13 ad verir. İkincisi boş olmalıdır: `search_path` ayarı unutulan fonksiyonu bulur. Ayrıca dosyada `birim_fiyat` geçen her satır elle okunur.
+
+### Kabul ölçütleri
 
 - [ ] Dosya hatasız çalışıyor, 13 fonksiyon görünüyor.
 - [ ] Her fonksiyonda yetki kontrolü ilk işlemlerde.
 - [ ] Hiçbir metinde fiyat yok (dosyada `birim_fiyat` geçen satırlar elle incelendi).
 
 ## Adım 4: Görünümler, özetler ve sabit veri
+
+**Bitince:** Uygulama listeleri tek istekle okuyabilir. Sabit veriler yüklüdür, kayıt formu için şehirler hazırdır.
+
+### Çıktılar
+
+| Dosya | Durum | İçindekiler |
+|---|---|---|
+| `supabase/migrations/0005_gorunumler.sql` | Yeni | `ihale_ozeti` ve `teklif_ozeti` görünümleri, `ana_sayfa_ozeti()` ve `rapor_ozeti()` fonksiyonları |
+| `supabase/migrations/0006_sabit_veri.sql` | Yeni | 4 rol, 15 yetki, rol ve yetki eşleşmeleri, 81 il, 6 kategori, 18 ürün türü |
+
+### İş sırası
+
+1. `ihale_ozeti`: durum ve kalan gün burada hesaplanır, telefon saatine güvenilmez.
+2. `teklif_ozeti`: toplam kuruş burada hesaplanır. `security_invoker` unutulursa bütün teklifler herkese açılır.
+3. İki özet fonksiyonu. Rolü parametre almazlar, oturumdan bulurlar.
+4. Sabit veri, tablolar arası sırayla: rol, yetki, eşleşme, şehir, kategori, ürün türü.
+
+### Verilecek prompt
 
 ```text
 docs/04 "Görünümler" ve "Sabit kategoriler" bölümlerini, docs/modules/dashboard.md ve
@@ -152,13 +305,49 @@ docs/modules/reporting.md dosyalarını, docs/06 yetki tablosunu oku.
 - Yeniden çalıştırılınca hata vermesin: on conflict do nothing.
 ```
 
-Kabul ölçütleri:
+### Kontrol
+
+```
+select relname, reloptions from pg_class
+where relkind = 'v' and relnamespace = 'public'::regnamespace;
+
+select (select count(*) from public.rol) as rol,
+       (select count(*) from public.yetki) as yetki,
+       (select count(*) from public.sehir) as sehir,
+       (select count(*) from public.kategori) as kategori,
+       (select count(*) from public.urun_turu) as urun_turu;
+```
+
+İki görünümde de `security_invoker=true` yazar. Sayılar 4, 15, 81, 6 ve 18 çıkar. `0006` ikinci kez çalıştırılınca hata vermez.
+
+### Kabul ölçütleri
 
 - [ ] İki görünümde de `security_invoker` açık.
 - [ ] 81 il, 6 kategori, 18 ürün türü, 15 yetki var.
 - [ ] `rol_yetki` satırları `docs/06` tablosuyla aynı.
 
 ## Adım 5: Örnek veri ve güvenlik testleri
+
+**Bitince:** İki projede de denenebilir hesaplar vardır ve gizliliğin çalıştığı testle kanıtlanmıştır.
+
+### Çıktılar
+
+| Dosya | Durum | İçindekiler |
+|---|---|---|
+| `tool/ornek_veri.dart` | Yeni | 7 hesap, 7 ürün, 8 ihale ve teklifleri. Aynı projede ikinci kez çalışmaz |
+| `test/backend/ortak.dart` | Yeni | Role göre giriş (`giris`), yönetici istemcisi (`servis`), deneme ihalesi açma ve kapatma (`ihaleAc`, `kapat`), reddedilme kontrolü (`reddedilir`, `yetkisiz`), temizlik |
+| `test/backend/hesap_test.dart` | Yeni | Kayıt, onaysız hesap, kendi ve başkasının hesabı, oturumsuz istek |
+| `test/backend/gizlilik_test.dart` | Yeni | Firma, kurum, denetçi ve yöneticinin teklifte ne gördüğü |
+
+### İş sırası
+
+1. Örnek veri aracını yaz ve test projesinde çalıştır.
+2. Ortak test adımlarını yaz. Deneme ihalesi, tarihi geriye alınarak kapatılır.
+3. Önce hesap, sonra gizlilik testleri.
+4. Testler geçince kuralı bilerek boz, testlerin kaldığını gör, geri al.
+5. Aynı dosyaları sırayla uygulama projesinde çalıştır, sonra iki projeyi karşılaştır. Testler uygulama projesinde çalıştırılmaz.
+
+### Verilecek prompt
 
 ```text
 docs/04 "Örnek veri" ve docs/06 "Yetki testleri" bölümlerini oku.
@@ -190,7 +379,22 @@ SINIRLAR
 flutter test test/backend --dart-define-from-file=env/test.json --concurrency=1
 ```
 
-Kabul ölçütleri:
+### Kontrol
+
+```
+dart run tool/ornek_veri.dart env/test.json
+flutter test test/backend --dart-define-from-file=env/test.json --concurrency=1
+dart run tool/ornek_veri.dart env/yonetim.json
+```
+
+İki projede de çalıştırılıp sonucu karşılaştırılan sorgu:
+
+```
+select tablename, policyname, cmd, qual, with_check
+from pg_policies where schemaname = 'public' order by 1, 2;
+```
+
+### Kabul ölçütleri
 
 - [ ] Bütün backend testleri geçiyor.
 - [ ] Bozma denemesi: test projesinde `teklif_oku` kuralı `using (true)` yapılınca gizlilik testleri kalıyor, geri alınınca geçiyor.

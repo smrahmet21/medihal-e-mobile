@@ -24,6 +24,35 @@
 
 ## Adım 1: Liste
 
+**Bitince:** Yönetici bütün hesapları durumuna göre görür, arar ve role göre süzer.
+
+### Çıktılar
+
+| Dosya | Durum | İçindekiler |
+|---|---|---|
+| `lib/models/kullanici.dart` | Yeni | `Kullanici`, arama ve rol süzgeci |
+| `lib/repositories/kullanici_repository.dart` | Yeni | `kullanicilar(durum, atla:)`, `sayisi(durum)` |
+| `lib/providers/sayfali_liste.dart` | Yeni | `SayfaliNotifier`: uzun listelerin ortak davranışı. İhaleler listesi de buna geçer |
+| `lib/providers/yonetim_provider.dart` | Yeni | `kullanicilarProvider`, `bekleyenHesapProvider` |
+| `lib/providers/ihale_provider.dart` | Genişler | İhale listesi ortak sınıfı kullanır |
+| `lib/widgets/devam_gostergesi.dart` | Yeni | Liste sonuna gelince sonraki sayfayı ister |
+| `lib/screens/yonetim/kullanicilar_screen.dart` | Yeni | E25 |
+| `lib/screens/ihale/ihaleler_screen.dart` | Genişler | Ortak devam göstergesini kullanır |
+| `lib/core/router.dart` | Genişler | E25 |
+| `test/birim/yonetim_test.dart` | Yeni | `fromJson`, arama |
+| `test/widget/kullanici_test.dart` | Yeni | Sekmeler, arama, uzun liste |
+| `test/backend/kullanici_test.dart` | Yeni | Sıra, sayfalar, diğer rollerin yalnızca kendini görmesi |
+
+### İş sırası
+
+1. Model. Denetçinin kuruluşu olmadığı için `kurulusAdi` boş olabilir.
+2. Repository: hesap, kurum veya firma adı ve şehir tek istekte.
+3. Sayfalı listeyi ortak sınıfa taşı. İkinci kez yazılan kod burada birleştirilir.
+4. Ekran ve sekmeler.
+5. Arama henüz yüklenmemiş sayfalardaki hesabı da bulmalıdır.
+
+### Verilecek prompt
+
 ```text
 docs/modules/user-management.md dosyasını oku. E25 ekranını yaz.
 
@@ -35,11 +64,59 @@ docs/modules/user-management.md dosyasını oku. E25 ekranını yaz.
 TEST: üç sekme, üç durum, denetçi satırı.
 ```
 
-Kabul ölçütleri:
+### Kontrol
+
+```
+flutter test test/birim/yonetim_test.dart test/widget/kullanici_test.dart test/widget/ihale_test.dart
+flutter test test/backend/kullanici_test.dart --dart-define-from-file=env/test.json --concurrency=1
+```
+
+İhale testleri de çalıştırılır, çünkü o listenin sayfalama kodu taşındı.
+
+### Kabul ölçütleri
 
 - [ ] Yönetici bütün hesapları görüyor, kurum hesabıyla `/yonetim/kullanicilar` adresi Ana Sayfa'ya dönüyor.
 
 ## Adım 2: Detay ve durum değiştirme
+
+**Bitince:** Yönetici hesabı onaylar, reddeder, askıya alır ve askıdan çıkarır. Hesabın sahibi nedenini görür.
+
+### Çıktılar
+
+| Dosya | Durum | İçindekiler |
+|---|---|---|
+| `lib/repositories/kullanici_repository.dart` | Genişler | `kullanici(id)`, `durumDegistir` |
+| `lib/providers/yonetim_provider.dart` | Genişler | `kullaniciProvider`: detay ve durum değiştirme |
+| `lib/widgets/etiketler.dart` | Genişler | `HesapEtiketi` |
+| `lib/widgets/alt_islemler.dart` | Genişler | Düğmenin yerine veya altına açıklama |
+| `lib/screens/yonetim/kullanici_detay_screen.dart` | Yeni | E26 |
+| `lib/core/router.dart` | Genişler | E26 |
+| `test/widget/kullanici_test.dart` | Genişler | Duruma göre düğmeler, kendi hesabı |
+| `test/backend/kullanici_test.dart` | Genişler | Durum geçişleri, bildirim ve kayıt |
+| `test/backend/hesap_test.dart` | Aynı kalır | Onaydan önce ve sonra ihale açma Faz 2'de yazıldı, burada yeniden çalıştırılır |
+
+Hesabın durumları:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Beklemede: Kayıt
+    Beklemede --> Onaylı: Onayla
+    Beklemede --> Askıda: Reddet, nedeniyle
+    Onaylı --> Askıda: Askıya al, nedeniyle
+    Askıda --> Onaylı: Askıdan çıkar
+```
+
+Hiçbir hesap yeniden beklemeye dönmez ve silinmez.
+
+### İş sırası
+
+1. Detay sorgusu ve ekranın bilgi bölümü.
+2. Duruma göre düğmeler, kendi hesabında açıklama.
+3. Onay ve neden pencereleri.
+4. İşlemden sonra listelerin yenilenmesi. İşlem sürerken sayfadan çıkılsa da yenilenmelidir.
+5. Backend testleri.
+
+### Verilecek prompt
 
 ```text
 docs/modules/user-management.md dosyasındaki E26 bölümünü oku, ekranı yaz.
@@ -54,7 +131,16 @@ TEST: test/backend/hesap_test.dart içine: beklemedeki kurum ihale açamaz, onay
 kullanıcı aynı oturumla veri göremez; yönetici kendini askıya alamaz; diğer üç rol fonksiyonu çağıramaz.
 ```
 
-Kabul ölçütleri:
+### Kontrol
+
+```
+flutter test test/widget/kullanici_test.dart
+flutter test test/backend/kullanici_test.dart test/backend/hesap_test.dart --dart-define-from-file=env/test.json --concurrency=1
+```
+
+Emülatörde: yeni kurum kaydı aç, `yonetici` ile vergi numarasını görüp onayla, kurum hesabında Yenile'ye bas. Ana Sayfa açılmalıdır. Sonra aynı hesap askıya alınır ve neden E03'te okunur.
+
+### Kabul ölçütleri
 
 - [ ] Yeni kayıt olan kurum, yönetici onayından sonra Yenile'ye basınca uygulamaya giriyor.
 - [ ] Askıya alınan hesap yöneticinin yazdığı nedeni görüyor.

@@ -24,6 +24,44 @@
 
 ## Adım 1: Oturum
 
+**Bitince:** Uygulama kimin girdiğini, rolünü ve yetkilerini bilir. Kapanıp açılınca oturum sürer.
+
+### Çıktılar
+
+| Dosya | Durum | İçindekiler |
+|---|---|---|
+| `lib/services/supabase_service.dart` | Yeni | `supabaseProvider`, `supabaseBaslat()`. 10 saniyelik istek süresi |
+| `lib/services/auth_service.dart` | Yeni | `girisYap`, `kayitOl`, `cikisYap`, `oturumDegisimi` |
+| `lib/models/profil.dart` | Yeni | `Profil` |
+| `lib/models/sehir.dart` | Yeni | `Sehir`, kayıt formundaki liste için |
+| `lib/repositories/profil_repository.dart` | Yeni | `kendim(id)`: profil ve rolünün yetkileri tek istekte |
+| `lib/repositories/katalog_repository.dart` | Yeni | `sehirler()` |
+| `lib/providers/oturum_provider.dart` | Yeni | `kullaniciKimligiProvider`, `oturumProvider`, `yetkilerProvider` |
+| `lib/providers/katalog_provider.dart` | Yeni | `sehirlerProvider` |
+| `lib/core/router.dart` | Genişler | Gerçek oturuma bağlanır, oturum değişince adres yeniden kontrol edilir |
+| `lib/main.dart`, `lib/uygulama.dart` | Genişler | Supabase başlatılır, oturum öğrenilene kadar ekran açılmaz |
+| `test/birim/oturum_provider_test.dart` | Yeni | Oturum durumları, bağlantı hatası, kullanıcı değişince sıfırlanma |
+| `test/birim/modeller_test.dart` | Yeni | `Profil.fromJson`, bilinmeyen rol ve durum |
+
+### İş sırası
+
+1. Supabase bağlantısı ve giriş servisi.
+2. Modeller, sonra repository.
+3. `kullaniciKimligiProvider`. Kullanıcıya ait her sağlayıcı bunu izler, çıkışta hepsi kendiliğinden sıfırlanır.
+4. `oturumProvider`: kimlik, profil, yetkiler ve hesap durumu buradan okunur.
+5. Yönlendiriciyi bağla.
+
+```mermaid
+flowchart LR
+    K[kullaniciKimligi] --> O[oturum]
+    O --> R[rol]
+    O --> Y[yetkiler]
+    R --> T[Sekmeler ve adresler]
+    Y --> T
+```
+
+### Verilecek prompt
+
 ```text
 docs/06-authentication-authorization.md "Kimlik doğrulama" bölümünü oku.
 
@@ -43,12 +81,51 @@ SINIRLAR
 - Şifreyi ve oturum anahtarını loga yazma, saklama. Oturumu supabase_flutter saklar.
 ```
 
-Kabul ölçütleri:
+### Kontrol
+
+```
+flutter test test/birim/oturum_provider_test.dart test/birim/router_test.dart
+```
+
+Emülatörde: örnek kurum hesabıyla gir, uygulamayı kapat ve aç, sonra uçak modunda aç. İlkinde Ana Sayfa, ikincisinde "Bağlantı kurulamadı" ve Yeniden dene düğmesi görünür, giriş ekranı görünmez.
+
+### Kabul ölçütleri
 
 - [ ] Örnek kurum hesabıyla girişten sonra uygulama kapatılıp açılınca oturum sürüyor.
 - [ ] Uçak modunda açılınca kullanıcı çıkış yapmış sayılmıyor.
 
 ## Adım 2: Ekranlar
+
+**Bitince:** Yeni kullanıcı kayıt olur ve onay bekler. Onaylı kullanıcı girer ve rolünün sekmelerini görür.
+
+### Çıktılar
+
+| Dosya | Durum | İçindekiler |
+|---|---|---|
+| `lib/screens/giris/giris_screen.dart` | Yeni | E01: e-posta, şifre, kayıt bağlantısı |
+| `lib/screens/giris/kayit_screen.dart` | Yeni | E02: hesap türüne göre değişen alanlar |
+| `lib/screens/giris/hesap_durumu_screen.dart` | Yeni | E03: durum metni, yöneticinin notu, Yenile, Çıkış yap |
+| `lib/widgets/sifre_alani.dart` | Yeni | Göster/gizle düğmeli şifre alanı |
+| `lib/core/router.dart` | Genişler | E01-E03 geçici sayfa yerine gerçek ekranlara bağlanır |
+| `test/widget/giris_test.dart` | Yeni | Üç ekranın davranışı, sahte `AuthService` ile |
+| `test/backend/oturum_test.dart` | Yeni | Servis ve repository gerçek sunucuyla |
+| `test/backend/hesap_test.dart` | Genişler | Yönetici rolüyle kayıt ve beklemedeki hesap |
+
+Kayıt formunun alanları:
+
+| Alan | Kurum | Firma | Denetçi |
+|---|---|---|---|
+| Ad soyad, e-posta, şifre, şifre tekrar | Var | Var | Var |
+| Kuruluş adı, vergi numarası, şehir | Var | Var | Yok |
+
+### İş sırası
+
+1. `SifreAlani`, iki ekranda da kullanılır.
+2. Giriş ekranı, sonra kayıt ekranı. İkisi de `FormSayfasi` üstüne kurulur.
+3. Hesap Durumu ekranı.
+4. Widget testleri, ardından gerçek sunucuyla backend testleri.
+
+### Verilecek prompt
 
 ```text
 docs/06 "Kayıt", "Giriş ve oturum", "Hesap Durumu" bölümlerini ve docs/05 "Formlar" bölümünü oku.
@@ -69,7 +146,16 @@ TESTLER
   yeni hesap beklemede başlar ve ihale listesini boş görür (G20).
 ```
 
-Kabul ölçütleri:
+### Kontrol
+
+```
+flutter test test/widget/giris_test.dart
+flutter test test/backend/oturum_test.dart test/backend/hesap_test.dart --dart-define-from-file=env/test.json --concurrency=1
+```
+
+Emülatörde dört örnek hesapla sırayla girilir ve alt çubuktaki sekmeler `docs/05` "Gezinme" bölümüyle karşılaştırılır.
+
+### Kabul ölçütleri
 
 - [ ] Yeni kayıt, Hesap Durumu ekranına düşüyor. Durum panelden `onayli` yapılıp Yenile'ye basılınca Ana Sayfa açılıyor.
 - [ ] Dört rolle girişte doğru sekmeler görünüyor.

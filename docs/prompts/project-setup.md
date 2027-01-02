@@ -11,6 +11,30 @@ Bu adımda ekran, model ve veritabanı yazılmaz.
 
 ## Adım 1: Proje ve paketler
 
+**Bitince:** Boş ama derlenen bir Flutter projesi vardır. Paketler tamamdır, şablonun örnek kodu silinmiştir.
+
+### Çıktılar
+
+| Dosya | Durum | İçindekiler |
+|---|---|---|
+| `pubspec.yaml` | Yeni | Uygulama paketleri: `material_ui`, `flutter_riverpod`, `go_router`, `supabase_flutter`, `intl`, `flutter_localizations`. Geliştirme: `flutter_lints`, `flutter_test`, `integration_test`, `supabase` |
+| `pubspec.lock` | Yeni | Paketlerin kesin sürümleri. Repoya girer, herkes aynı sürümü kurar |
+| `analysis_options.yaml` | Yeni | `flutter_lints` ve ek kurallar: katı tür denetimi, `avoid_print`, `prefer_const_constructors`, `unawaited_futures` |
+| `android/` | Yeni | Şablonun Android projesi. Değişen tek dosya `android/app/src/main/AndroidManifest.xml`: INTERNET izni ve "MEDİHAL-E" adı |
+| `.metadata` | Yeni | Flutter'ın kendi kaydı, elle değiştirilmez |
+| `lib/` | Aynı kalır | Yedi klasör duruyor, kod henüz yok |
+
+### İş sırası
+
+1. `flutter --version` ile sürümü doğrula. 3.50.4 değilse dur ve söyle.
+2. Projeyi kur, ardından `git status` ile var olan dosyaların değişmediğini gör.
+3. Paketleri ekle, şablonun fazladan eklediğini çıkar.
+4. Kod denetimi kurallarını yaz.
+5. Manifest dosyasını düzenle.
+6. Şablonun örnek kodunu sil ve denetimi çalıştır.
+
+### Verilecek prompt
+
 ```text
 docs/03-technical-architecture.md dosyasını oku. Bu klasörde bir Flutter projesi kur.
 
@@ -36,13 +60,48 @@ BİTİNCE
 flutter analyze çıktısını ve pubspec.yaml bağımlılıklarını göster.
 ```
 
-Kabul ölçütleri:
+### Kontrol
+
+```
+flutter pub get
+flutter analyze
+git status --short
+```
+
+`git status` çıktısında `docs/`, `plan/` ve `.gitignore` görünmemelidir.
+
+### Kabul ölçütleri
 
 - [ ] `flutter analyze` hatasız.
 - [ ] `docs/`, `plan/` ve `.gitignore` değişmemiş.
 - [ ] `lib/` içinde yedi klasör duruyor: core, models, services, repositories, providers, screens, widgets.
 
 ## Adım 2: Ortam ayarları ve başlangıç
+
+**Bitince:** Uygulama emülatörde açılır ve adını gösterir. Bağlantı ayarı eksikse hangisinin eksik olduğunu söyleyip durur.
+
+### Çıktılar
+
+| Dosya | Durum | İçindekiler |
+|---|---|---|
+| `lib/core/ortam.dart` | Yeni | `Ortam.supabaseUrl`, `Ortam.supabasePublishableKey`, `Ortam.kontrolEt()` |
+| `lib/main.dart` | Yeni | Başlangıç sırası: bağlayıcı, ayar kontrolü, Türkçe tarih verisi, Supabase, `ProviderScope` |
+| `lib/uygulama.dart` | Yeni | `Uygulama`: başlık, Türkçe dil, geçici açılış sayfası |
+| `env/uygulama.ornek.json` | Yeni | Uygulamanın okuduğu iki ayar, boş |
+| `env/yonetim.ornek.json` | Yeni | Örnek veri aracının okuduğu ayarlar, boş |
+| `env/test.ornek.json` | Yeni | Backend testlerinin okuduğu ayarlar, boş |
+| `.vscode/launch.json` | Yeni | F5 ile doğru ayar dosyasıyla başlatma |
+| `test/birim/ortam_test.dart` | Yeni | Eksik ayarın adı hata metninde geçer |
+| `test/widget/uygulama_test.dart` | Yeni | Uygulama Türkçe açılır |
+
+### İş sırası
+
+1. `ortam.dart` ve testi. Hata metni kullanıcıya ne yapacağını da söyler.
+2. Üç örnek `env` dosyası. Gerçek dosyaları geliştirici kendisi doldurur.
+3. `main.dart`, sonra `uygulama.dart`. Ayar kontrolü Supabase'den önce çalışır, yoksa anlaşılmaz bir ağ hatası gelir.
+4. `launch.json` ve widget testi.
+
+### Verilecek prompt
 
 ```text
 docs/03-technical-architecture.md "Ortam ayarları" bölümünü oku.
@@ -72,13 +131,44 @@ SINIRLAR
   flutter_localizations'ı ayrıca içe aktarma, aynı sınıfları dışa aktardığı için ad çakışır.
 ```
 
-Kabul ölçütleri:
+### Kontrol
+
+```
+flutter test test/birim/ortam_test.dart test/widget/uygulama_test.dart
+flutter run --dart-define-from-file=env/uygulama.json
+flutter run
+git status --short env
+```
+
+Üçüncü komut bilerek ayarsızdır: uygulama "Eksik ayar: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY" hatasını vermelidir.
+
+### Kabul ölçütleri
 
 - [ ] Uygulama emülatörde açılıyor ve uygulama adı görünüyor.
 - [ ] `env/uygulama.json` verilmeden çalıştırılınca anlaşılır hata veriyor.
 - [ ] `git status` gerçek anahtar dosyalarını göstermiyor.
 
 ## Adım 3: Görseller
+
+**Bitince:** Ürün fotoğrafları uygulamanın içindedir ve kaynakları yazılıdır.
+
+### Çıktılar
+
+| Dosya | Durum | İçindekiler |
+|---|---|---|
+| `assets/gorsel/` | Yeni | 20 fotoğraf: 18 ürün türü için birer tane, ayrıca `kapak.jpg` ve `form.jpg` |
+| `assets/gorsel/KAYNAKLAR.md` | Yeni | Her fotoğrafın adresi, sahibi ve lisansı |
+| `pubspec.yaml` | Genişler | `assets/gorsel/` klasörü |
+
+### İş sırası
+
+1. Fotoğrafları kopyala, kaynaktakiyle aynı olduklarını dosya özetiyle karşılaştır.
+2. Kaynak listesindeki klasör yolunu düzelt.
+3. Klasörü `pubspec.yaml` dosyasına ekle.
+
+Dosya adları önemlidir: `0006_sabit_veri.sql` içindeki ürün türleri fotoğrafa adıyla başvurur.
+
+### Verilecek prompt
 
 ```text
 Web projesinin src/main/resources/gorsel klasöründeki 20 fotoğrafı assets/gorsel/ klasörüne kopyala.
@@ -87,7 +177,16 @@ klasör yolunu yeni yere göre düzelt. pubspec.yaml içine assets/gorsel/ ekle.
 Fotoğrafları yeniden boyutlandırma, adlarını değiştirme.
 ```
 
-Kabul ölçütleri:
+### Kontrol
+
+```
+ls assets/gorsel/*.jpg | wc -l
+flutter build apk --debug --dart-define-from-file=env/uygulama.json
+```
+
+İlk komut 20 yazmalıdır.
+
+### Kabul ölçütleri
 
 - [ ] 20 fotoğraf ve kaynak listesi yerinde.
 - [ ] Uygulama hâlâ derleniyor.

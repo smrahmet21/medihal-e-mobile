@@ -23,6 +23,28 @@
 
 ## Adım 1: Biçimleme, doğrulama ve hatalar
 
+**Bitince:** Para, tarih, form sınırları ve hata mesajları tek yerdedir. Ekran henüz yoktur, testler çalışır.
+
+### Çıktılar
+
+| Dosya | Durum | İçindekiler |
+|---|---|---|
+| `lib/core/bicim.dart` | Yeni | `paraOku`, `paraYaz`, `sayiYaz`, `tarihYaz`, `turkceKucult`, `turkceKarsilastir` |
+| `lib/core/dogrulama.dart` | Yeni | Form alanı başına bir kontrol. Hata varsa mesaj, yoksa `null` döner |
+| `lib/core/hatalar.dart` | Yeni | `UygulamaHatasi` ve dört türü, `hatayaCevir`, `hatayiCevirerek`, kısıt adından mesaj bulan tablo |
+| `test/birim/bicim_test.dart` | Yeni | Kabul edilen ve reddedilen tutarlar, Türkçe harfler |
+| `test/birim/dogrulama_test.dart` | Yeni | Her sınırın altı, kendisi ve üstü |
+| `test/birim/hatalar_test.dart` | Yeni | Supabase hata kodlarının çevirisi |
+
+### İş sırası
+
+1. `hatalar.dart` içindeki türler. `bicim.dart` geçersiz tutarda `KuralHatasi` fırlattığı için önce gelir.
+2. `bicim.dart` ve testi.
+3. `dogrulama.dart` ve testi. Mesajları `hatalar.dart` ile aynı fonksiyondan üretir, form ile veritabanı aynı cümleyi kurar.
+4. `0001_tablolar.sql` içindeki kısıt adlarını `hatalar.dart` tablosuna işle.
+
+### Verilecek prompt
+
 ```text
 docs/02, docs/03 "Hata yönetimi" ve docs/05 "Yazım" bölümlerini oku.
 
@@ -53,12 +75,53 @@ TESTLER: test/birim/bicim_test.dart, dogrulama_test.dart, hatalar_test.dart
 - Her sınırın altı, kendisi ve üstü denenir: 2, 3, 150, 151 gibi.
 ```
 
-Kabul ölçütleri:
+### Kontrol
+
+```
+flutter test test/birim
+```
+
+| Girdi | Beklenen |
+|---|---|
+| `paraOku('48,50')` | `4850` |
+| `paraOku('1.250')` | `KuralHatasi` |
+| `paraYaz(22500000)` | `225.000,00 TL` |
+| `turkceKucult('ILIK İĞNE')` | `ılık iğne` |
+
+### Kabul ölçütleri
 
 - [ ] `flutter test test/birim` geçiyor.
 - [ ] `bicim.dart` içinde `double` geçmiyor.
 
 ## Adım 2: Tema ve ortak parçalar
+
+**Bitince:** Bütün ekranların kullanacağı renkler, form yerleşimi ve üç durum hazırdır.
+
+### Çıktılar
+
+| Dosya | Durum | İçindekiler |
+|---|---|---|
+| `lib/core/tema.dart` | Yeni | `Renkler`, `DurumRenkleri`, `uygulamaTemasi()` |
+| `lib/models/ihale_durumu.dart` | Yeni | `IhaleDurumu`: yakında, açık, kapalı, iptal |
+| `lib/widgets/uc_durum.dart` | Yeni | `UcDurum<T>`: yükleniyor, hata, boş, dolu |
+| `lib/widgets/bos_durum.dart` | Yeni | Neden boş olduğu ve sonraki adımın düğmesi |
+| `lib/widgets/hata_kutusu.dart` | Yeni | Hata mesajı ve Yeniden dene düğmesi |
+| `lib/widgets/etiketler.dart` | Yeni | `DurumEtiketi`, `KategoriEtiketi` |
+| `lib/widgets/bilgi_satiri.dart` | Yeni | Etiket ve değer satırı |
+| `lib/widgets/onay_penceresi.dart` | Yeni | "Emin misiniz?" penceresi, düğmesinde işlemin adı yazar |
+| `lib/widgets/form_sayfasi.dart` | Yeni | Formların ortak yerleşimi ve gönderme davranışı |
+| `test/widget/uc_durum_test.dart` | Yeni | Dört durum, yeniden deneme, yenilenirken eski listenin kalması |
+| `test/widget/form_sayfasi_test.dart` | Yeni | Kapalı düğme, sunucu hatası, değişmiş formun sorması |
+| `test/widget/tema_test.dart` | Yeni | Renkler `docs/05` tablosuyla aynı, düğmeler en az 48 dp |
+
+### İş sırası
+
+1. Tema. Parçalar rengi buradan alır.
+2. Küçük parçalar: etiket, bilgi satırı, boş durum, hata kutusu, onay penceresi.
+3. `UcDurum`, içinde boş durum ve hata kutusunu kullanır.
+4. `FormSayfasi`. En çok iş yapan parçadır, testi de en uzunudur.
+
+### Verilecek prompt
 
 ```text
 docs/05-ui-ux-guidelines.md dosyasını oku.
@@ -82,12 +145,54 @@ TESTLER: test/widget/uc_durum_test.dart
 - Dört durum, yeniden dene düğmesi, 360 dp genişlik ve 1,3 yazı boyutunda taşma olmaması.
 ```
 
-Kabul ölçütleri:
+### Kontrol
+
+```
+flutter test test/widget/uc_durum_test.dart test/widget/form_sayfasi_test.dart test/widget/tema_test.dart
+grep -rn "Color(0x" lib --include=*.dart
+```
+
+Son komut yalnızca `lib/core/tema.dart` satırlarını göstermelidir.
+
+### Kabul ölçütleri
 
 - [ ] Ekranlarda ve parçalarda doğrudan renk kodu yok, hepsi temadan geliyor.
 - [ ] Testler geçiyor.
 
 ## Adım 3: Yönlendirme
+
+**Bitince:** 30 adresin hepsi açılır, yazılmamış olanlarda ekranın adı görünür. Her rol kendi dört sekmesini görür.
+
+### Çıktılar
+
+| Dosya | Durum | İçindekiler |
+|---|---|---|
+| `lib/core/yetkiler.dart` | Yeni | `Yetki` sabitleri, `adresYetkileri` tablosu, `adresAcikMi` |
+| `lib/core/router.dart` | Yeni | `ekranlar` tablosu, `yonlendir`, `routerProvider` |
+| `lib/models/rol.dart` | Yeni | `Rol`: yönetici, kurum, firma, denetçi |
+| `lib/models/hesap_durumu.dart` | Yeni | `HesapDurumu`: beklemede, onaylı, askıda |
+| `lib/models/oturum.dart` | Yeni | `OturumYok`, `OturumBekliyor`, `OturumAcik` |
+| `lib/widgets/uygulama_iskeleti.dart` | Yeni | Role göre sekmeler, alt çubuk, `BildirimZili` |
+| `lib/screens/gecici_screen.dart` | Geçici | Yazılmamış ekranların yerinde durur. Faz 8'de son ekran yazılınca silinir |
+| `lib/uygulama.dart` | Genişler | Tema ve yönlendirici bağlanır |
+| `test/birim/router_test.dart` | Yeni | Rol başına açılan ve açılmayan adresler |
+| `test/widget/uygulama_test.dart` | Genişler | Sekmeler ve 30 adresin izinli rolde açılması |
+
+### İş sırası
+
+1. Modeller: rol, hesap durumu, oturum.
+2. `yetkiler.dart`: adres ve yetki eşleşmesi. Tabloda olmayan adres açılmaz, yeni ekran önce buraya yazılır.
+3. `yonlendir` ve testi. Yan etkisiz olduğu için arayüz olmadan denenir.
+4. Yönlendirici ve alt çubuk.
+
+| Oturum | İstenen adres | Gidilen |
+|---|---|---|
+| Yok | `/ihaleler` | `/giris` |
+| Onay bekliyor | `/ihaleler` | `/hesap-durumu` |
+| Firma | `/yonetim/roller` | `/ana-sayfa` |
+| Firma | `/urunlerim` | Değişmez |
+
+### Verilecek prompt
 
 ```text
 docs/05 "Ekran listesi" ve "Gezinme" ile docs/06 "Yetkiler" ve "Uygulamadaki kontroller" bölümlerini oku.
@@ -111,7 +216,15 @@ TESTLER: test/birim/router_test.dart
 - Dört rol, onaysız hesap ve oturumsuz kullanıcı için izinli ve izinsiz en az ikişer adres.
 ```
 
-Kabul ölçütleri:
+### Kontrol
+
+```
+flutter test test/birim/router_test.dart test/widget/uygulama_test.dart
+```
+
+Router testleri beklenen adresleri `docs/05`, yetkileri `docs/06` tablosundan okur. Doküman ile kod ayrılırsa test kalır.
+
+### Kabul ölçütleri
 
 - [ ] Router testleri geçiyor.
 - [ ] 30 ekranın adresi `docs/05` ile aynı.
